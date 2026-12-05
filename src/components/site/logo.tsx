@@ -18,11 +18,11 @@ export function Logo({
         className,
       )}
     >
-      <LogoMark className="size-10" />
+      <LogoMark className="h-9 w-auto" />
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            "text-[17px] font-extrabold tracking-tight font-wide",
+            "text-[19px] font-extrabold tracking-tight font-display",
             tone === "ink" ? "text-ink" : "text-paper",
           )}
         >

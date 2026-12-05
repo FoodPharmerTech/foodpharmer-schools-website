@@ -16,7 +16,7 @@ export function WhySchools() {
           <ul className="mt-10 space-y-8">
             {why.map((item) => (
               <li key={item.title} className="border-l-4 border-mustard pl-5">
-                <h3 className="text-xl font-extrabold text-mustard font-wide sm:text-2xl">
+                <h3 className="text-xl font-extrabold text-mustard font-display sm:text-2xl">
                   {item.title}
                 </h3>
                 <p className="mt-1.5 text-lg text-paper/75">{item.body}</p>

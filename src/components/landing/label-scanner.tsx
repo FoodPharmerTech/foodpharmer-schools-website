@@ -61,7 +61,7 @@ export function LabelScanner({ className }: { className?: string }) {
       )}
     >
       <figcaption className="flex items-baseline justify-between gap-4 border-b-[6px] border-ink pb-2">
-        <span className="text-xl font-extrabold font-wide sm:text-2xl">
+        <span className="text-xl font-extrabold font-display sm:text-2xl">
           {sampleLabel.product}
         </span>
         <span className="shrink-0 font-hand text-base text-ink-soft">

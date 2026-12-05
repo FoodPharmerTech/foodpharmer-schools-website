@@ -25,6 +25,16 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href="https://foodpharmer.health"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-mustard"
+              >
+                Better for You product picks
+              </a>
+            </li>
           </ul>
         </nav>
 

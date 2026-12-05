@@ -24,7 +24,7 @@ export function Benefits() {
                   <span className="flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-mustard">
                     <Icon aria-hidden className="size-6" strokeWidth={2.25} />
                   </span>
-                  <h3 className="mt-4 text-xl font-extrabold font-wide">
+                  <h3 className="mt-4 text-xl font-extrabold font-display">
                     {b.title}
                   </h3>
                   <p className="mt-1.5 max-w-md text-lg text-ink-soft">

@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import { Archivo, Kalam } from "next/font/google";
+import { Bricolage_Grotesque, Gochi_Hand } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
+// One family for everything: Bricolage Grotesque's optical sizes give
+// packet-print ink traps in headlines and a calm text cut for body copy.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  axes: ["wdth"],
+  axes: ["opsz", "wdth"],
 });
 
-const kalam = Kalam({
-  variable: "--font-kalam",
-  weight: ["400", "700"],
+// Marker-pen notes, like a teacher's writing on a classroom chart.
+const gochi = Gochi_Hand({
+  variable: "--font-gochi",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -27,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${kalam.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${gochi.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

@@ -16,7 +16,7 @@ type SectionTone = "paper" | "wash" | "mustard" | "ink";
 const tones: Record<SectionTone, string> = {
   paper: "bg-paper text-ink",
   wash: "bg-mustard-wash text-ink",
-  mustard: "bg-mustard text-ink",
+  mustard: "bg-mustard paper-grain text-ink",
   ink: "bg-ink text-paper",
 };
 
@@ -54,7 +54,7 @@ export function Heading({
     <Tag
       id={id}
       className={cn(
-        "text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em] text-balance font-wide",
+        "text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em] text-balance font-display",
         className,
       )}
     >

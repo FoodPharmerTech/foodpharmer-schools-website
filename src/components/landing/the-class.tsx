@@ -42,7 +42,7 @@ export function TheClass() {
               >
                 {part.minutes}
               </p>
-              <h3 className="mt-1 text-2xl font-extrabold font-wide sm:text-3xl">
+              <h3 className="mt-1 text-2xl font-extrabold font-display sm:text-3xl">
                 {part.title}
               </h3>
               <p
@@ -62,10 +62,10 @@ export function TheClass() {
           <p>{theClass.training}</p>
         </div>
 
-        <div className="mt-16 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+        <div className="mt-16 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
           {/* "What's inside" — styled like the nutrition panel it teaches */}
-          <div className="self-start rounded-sticker border-[3px] border-ink bg-paper p-6 shadow-sticker">
-            <h3 className="border-b-[8px] border-ink pb-2 text-2xl font-black font-wide sm:text-3xl">
+          <div className="rounded-sticker border-[3px] border-ink bg-paper p-6 shadow-sticker">
+            <h3 className="border-b-[8px] border-ink pb-2 text-2xl font-black font-display sm:text-3xl">
               What&rsquo;s inside the class
             </h3>
             <dl>
@@ -84,31 +84,30 @@ export function TheClass() {
             </dl>
           </div>
 
-          <div>
-            <h3 className="text-2xl font-extrabold font-wide sm:text-3xl">
-              Kids learn a simple food code
-            </h3>
-            <p className="mt-3 max-w-md text-lg text-ink-soft">
-              They sort what they eat into three groups, just by reading the
-              label.
+          <div className="relative">
+            <p className="max-w-md text-2xl font-extrabold font-display sm:text-3xl">
+              Kids leave with a food code they can use on any packet.
             </p>
-            <ul className="mt-7 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <ul className="mt-6 flex flex-wrap gap-3">
               {theClass.foodCode.map((item) => {
                 const Shape = codeShape[item.kind];
                 return (
                   <li
                     key={item.kind}
-                    className="group flex items-center gap-4 rounded-sticker border-2 border-ink bg-paper p-4 sm:flex-col sm:items-start lg:flex-row lg:items-center xl:flex-col xl:items-start"
+                    className="flex items-center gap-2 rounded-full border-2 border-ink bg-paper py-1.5 pr-4 pl-1.5 font-semibold"
                   >
-                    <Shape className="size-14 shrink-0 transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-12" />
-                    <div>
-                      <p className="text-lg font-bold">{item.title}</p>
-                      <p className="text-ink-soft">{item.body}</p>
-                    </div>
+                    <Shape className="size-8" />
+                    {item.title}
                   </li>
                 );
               })}
             </ul>
+            <a
+              href="#food-code"
+              className="mt-6 inline-block font-hand text-2xl text-ink underline decoration-avoid decoration-wavy underline-offset-6 hover:decoration-ink"
+            >
+              Try it yourself below
+            </a>
           </div>
         </div>
       </Container>

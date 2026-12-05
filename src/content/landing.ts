@@ -166,3 +166,87 @@ export const faqs = [
     a: "A QR code on a poster and in homework. They scan it to watch what their child learned.",
   },
 ];
+
+/** Names sugar hides behind on Indian ingredient lists. */
+export const sugarNames = [
+  "Sugar",
+  "Invert syrup",
+  "Maltodextrin",
+  "Liquid glucose",
+  "Dextrose",
+  "Fructose",
+  "Corn syrup",
+  "Jaggery",
+  "Honey",
+  "Malt extract",
+  "Sucrose",
+  "Fruit juice concentrate",
+  "Glucose syrup",
+  "Cane sugar",
+  "Maltose",
+  "Brown sugar",
+];
+
+export type FoodKind = "daily" | "sometimes" | "avoid";
+
+/** The food-code game. Teaching examples, not product ratings. */
+export const foodCodeGame: { food: string; answer: FoodKind; why: string }[] = [
+  {
+    food: "A banana",
+    answer: "daily",
+    why: "Whole fruit. Its natural sugar comes with fibre.",
+  },
+  {
+    food: "A cold drink",
+    answer: "avoid",
+    why: "One can has about 8 teaspoons of sugar and nothing else.",
+  },
+  {
+    food: "Roasted chana",
+    answer: "daily",
+    why: "Protein and fibre that keeps kids full.",
+  },
+  {
+    food: "Cream biscuits",
+    answer: "avoid",
+    why: "Maida, palm oil and four kinds of sugar, as you saw above.",
+  },
+  {
+    food: "Instant noodles",
+    answer: "sometimes",
+    why: "Made from maida and high in salt. Fine once in a while.",
+  },
+  {
+    food: "Home-made poha",
+    answer: "daily",
+    why: "Simple ingredients you can read without a label.",
+  },
+  {
+    food: "Packaged fruit juice",
+    answer: "avoid",
+    why: "\u201cReal fruit\u201d on the box, but mostly sugar water inside.",
+  },
+  {
+    food: "Jalebi at a festival",
+    answer: "sometimes",
+    why: "A treat for special days, not for the tiffin.",
+  },
+];
+
+/** Approximate sugar per serving. 1 teaspoon = 4 g. Varies by brand. */
+export const sugarItems = [
+  { name: "Cold drink", serving: "300 ml can", grams: 32 },
+  { name: "Mango fruit drink", serving: "250 ml pack", grams: 34 },
+  { name: "Chocolate milk", serving: "200 ml pack", grams: 22 },
+  { name: "Cream biscuits", serving: "6 biscuits", grams: 19 },
+  { name: "Chocolate cereal", serving: "1 bowl, 30 g", grams: 10 },
+  { name: "Plain chaas", serving: "1 glass", grams: 0 },
+];
+
+/** Food Pharmer's Better for You checks for a packet of biscuits. */
+export const packetChecks = [
+  "No maida",
+  "Under 20 g added sugar per 100 g",
+  "At least 5 g fibre per 100 g",
+  "No artificial flavours",
+];

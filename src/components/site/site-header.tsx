@@ -73,7 +73,7 @@ export function SiteHeader() {
                     <Link
                       href={link.href}
                       onClick={() => setOpen(false)}
-                      className="block border-b border-ink/15 py-3.5 text-xl font-extrabold font-wide"
+                      className="block border-b border-ink/15 py-3.5 text-xl font-extrabold font-display"
                     >
                       {link.label}
                     </Link>

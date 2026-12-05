@@ -46,7 +46,7 @@ export function RecipesTeaser() {
                   />
                 </div>
                 <div className="flex flex-col justify-center p-4 sm:p-5">
-                  <h3 className="text-lg font-extrabold font-wide sm:text-xl">
+                  <h3 className="text-lg font-extrabold font-display sm:text-xl">
                     {r.title}
                   </h3>
                   <p className="mt-2 flex items-center gap-1.5 text-ink-soft">

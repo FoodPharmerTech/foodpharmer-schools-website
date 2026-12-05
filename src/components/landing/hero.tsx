@@ -8,11 +8,11 @@ import { LabelScanner } from "./label-scanner";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b-[3px] border-ink bg-mustard">
+    <section className="relative overflow-hidden border-b-[3px] border-ink bg-mustard paper-grain">
       <FloatingShapes />
       <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-24">
         <div>
-          <h1 className="text-[clamp(2.6rem,6.4vw,5rem)] leading-[0.98] font-black tracking-[-0.03em] text-balance font-wide">
+          <h1 className="text-[clamp(2.6rem,6.4vw,5rem)] leading-[0.98] font-black tracking-[-0.03em] text-balance font-display">
             {hero.title}
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed sm:text-xl">

@@ -28,10 +28,10 @@ export function HowItWorks() {
                   className="absolute top-7 left-14 hidden h-[3px] w-[calc(100%-2.25rem)] bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_10px,transparent_10px_18px)] lg:block"
                 />
               )}
-              <span className="relative flex size-14 items-center justify-center rounded-full border-[3px] border-ink bg-mustard text-2xl font-black font-wide shadow-sticker-sm">
+              <span className="relative flex size-14 items-center justify-center rounded-full border-[3px] border-ink bg-mustard text-2xl font-black font-display shadow-sticker-sm">
                 {i + 1}
               </span>
-              <h3 className="mt-4 text-xl font-extrabold font-wide">
+              <h3 className="mt-4 text-xl font-extrabold font-display">
                 {step.title}
               </h3>
               <p className="mt-1.5 text-ink-soft">{step.body}</p>
