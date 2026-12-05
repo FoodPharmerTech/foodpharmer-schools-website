@@ -23,6 +23,12 @@
   --font-script: var(--font-caveat-brush), cursive;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--color-fp-cream);
   color: var(--color-fp-ink-700);
