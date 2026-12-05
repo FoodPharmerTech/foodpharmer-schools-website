@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Brand tokens: see docs/DESIGN.md §2–3. Change colours here only. */
+@theme {
+  --color-fp-black: #0b0b0b;
+  --color-fp-yellow: #f3cc56;
+  --color-fp-yellow-600: #d9a922;
+  --color-fp-yellow-ink: #8a6400;
+  --color-fp-cream: #f8f7f4;
+  --color-fp-white: #ffffff;
+  --color-fp-ink-700: #3a3a38;
+  --color-fp-ink-500: #6b6a66;
+  --color-fp-line: #e4e1d9;
+  --color-fp-grey-800: #1c1c1c;
+  --color-fp-red: #d6453d;
+  --color-fp-green: #2f9e5b;
+  --color-fp-amber: #e8902a;
+}
+
+@theme inline {
+  --font-display: var(--font-anton), Impact, sans-serif;
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-script: var(--font-caveat-brush), cursive;
+}
+
+body {
+  background: var(--color-fp-cream);
+  color: var(--color-fp-ink-700);
+  font-family: var(--font-sans);
+}
