@@ -2,29 +2,30 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "dark" | "light" | "outline" | "outline-dark";
+type Variant = "ink" | "mustard" | "paper" | "ghost";
 type Size = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fp-yellow disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink font-semibold whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-50";
 
+// Solid variants are "stickers": an offset ink shadow that presses in on click.
 const variants: Record<Variant, string> = {
-  primary: "bg-fp-yellow text-fp-black hover:bg-fp-yellow-600",
-  dark: "bg-fp-black text-white hover:bg-fp-grey-800",
-  light: "bg-white text-fp-black hover:bg-fp-cream",
-  outline: "border border-fp-line text-fp-black hover:bg-white",
-  "outline-dark": "border border-white/25 text-white hover:bg-white/10",
+  ink: "bg-ink text-paper shadow-sticker-sm sticker-press hover:bg-ink/90",
+  mustard:
+    "bg-mustard text-ink shadow-sticker-sm sticker-press hover:bg-mustard-deep",
+  paper: "bg-paper text-ink shadow-sticker-sm sticker-press",
+  ghost: "border-transparent text-ink underline-offset-4 hover:underline",
 };
 
 const sizes: Record<Size, string> = {
   md: "h-11 px-5 text-[15px]",
-  lg: "h-12 px-6 text-base sm:h-14 sm:px-7",
+  lg: "h-13 px-7 text-base sm:h-14",
 };
 
 type StyleProps = { variant?: Variant; size?: Size; className?: string };
 
 export function buttonStyles({
-  variant = "primary",
+  variant = "ink",
   size = "md",
   className,
 }: StyleProps = {}) {

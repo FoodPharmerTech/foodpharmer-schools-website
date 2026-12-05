@@ -1,46 +1,40 @@
-import { Container, Section } from "@/components/brand/layout";
-import { DisplayHeading, Eyebrow } from "@/components/brand/typography";
+import { ButtonLink } from "@/components/brand/button";
+import { Container, Heading, Section } from "@/components/brand/layout";
+import { site } from "@/config/site";
 import { steps } from "@/content/landing";
 
 export function HowItWorks() {
   return (
-    <Section
-      tone="white"
-      id="how-it-works"
-      aria-labelledby="how-title"
-      className="scroll-mt-20"
-    >
+    <Section id="how-it-works" aria-labelledby="how-title">
       <Container>
-        <Eyebrow>Five simple steps</Eyebrow>
-        <DisplayHeading
-          id="how-title"
-          className="mt-5"
-          line1="How it"
-          line2="works"
-        />
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <Heading id="how-title">How it works</Heading>
+          <ButtonLink
+            href={site.routes.signup}
+            variant="mustard"
+            className="self-start sm:self-auto"
+          >
+            Start with step 1
+          </ButtonLink>
+        </div>
 
-        <ol className="relative mt-12 grid gap-8 lg:grid-cols-5 lg:gap-6">
-          {/* connecting line (desktop: horizontal, mobile: vertical) */}
-          <span
-            aria-hidden
-            className="absolute top-7 bottom-7 left-7 w-0.5 bg-fp-line lg:top-7 lg:right-[10%] lg:bottom-auto lg:left-[10%] lg:h-0.5 lg:w-auto"
-          />
+        <ol className="mt-12 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map((step, i) => (
-            <li
-              key={step.title}
-              className="relative flex gap-5 lg:flex-col lg:gap-0"
-            >
-              <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-white bg-fp-black font-display text-2xl text-fp-yellow lg:mx-auto">
+            <li key={step.title} className="relative">
+              {/* track connecting the steps on wide screens */}
+              {i < steps.length - 1 && (
+                <span
+                  aria-hidden
+                  className="absolute top-7 left-14 hidden h-[3px] w-[calc(100%-2.25rem)] bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_10px,transparent_10px_18px)] lg:block"
+                />
+              )}
+              <span className="relative flex size-14 items-center justify-center rounded-full border-[3px] border-ink bg-mustard text-2xl font-black font-wide shadow-sticker-sm">
                 {i + 1}
               </span>
-              <div className="pt-1 lg:mt-5 lg:pt-0 lg:text-center">
-                <h3 className="text-lg font-bold text-fp-black">
-                  {step.title}
-                </h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-fp-ink-500">
-                  {step.body}
-                </p>
-              </div>
+              <h3 className="mt-4 text-xl font-extrabold font-wide">
+                {step.title}
+              </h3>
+              <p className="mt-1.5 text-ink-soft">{step.body}</p>
             </li>
           ))}
         </ol>

@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
-/* Brand tokens: see docs/DESIGN.md §2–3. Change colours here only. */
+/*
+ * Design tokens — "Sticker label" system (see docs/DESIGN.md).
+ * Change the brand here only: every component reads these variables
+ * through Tailwind utilities (bg-mustard, text-ink, shadow-sticker, ...).
+ */
 @theme {
-  --color-fp-black: #0b0b0b;
-  --color-fp-yellow: #f3cc56;
-  --color-fp-yellow-600: #d9a922;
-  --color-fp-yellow-ink: #8a6400;
-  --color-fp-cream: #f8f7f4;
-  --color-fp-white: #ffffff;
-  --color-fp-ink-700: #3a3a38;
-  --color-fp-ink-500: #6b6a66;
-  --color-fp-line: #e4e1d9;
-  --color-fp-grey-800: #1c1c1c;
-  --color-fp-red: #d6453d;
-  --color-fp-green: #2f9e5b;
-  --color-fp-amber: #e8902a;
+  /* Core palette */
+  --color-ink: #17140f; /* label ink: text, outlines, sticker shadows */
+  --color-ink-soft: #4a443a; /* body text on light backgrounds */
+  --color-mustard: #f3c33c; /* brand yellow */
+  --color-mustard-deep: #d9a21b; /* pressed / hover yellow */
+  --color-mustard-wash: #fff6d6; /* pale yellow section background */
+  --color-paper: #ffffff;
+
+  /* Food code taught in class: daily / sometimes / avoid */
+  --color-leaf: #2f9e5b;
+  --color-turmeric: #ee8a1e;
+  --color-chilli: #e2412e;
+
+  /* Semantic aliases (point these at other palette colours to re-theme) */
+  --color-brand: var(--color-mustard);
+  --color-surface: var(--color-paper);
+  --color-surface-alt: var(--color-mustard-wash);
+  --color-fg: var(--color-ink);
+  --color-fg-muted: var(--color-ink-soft);
+  --color-daily: var(--color-leaf);
+  --color-sometimes: var(--color-turmeric);
+  --color-avoid: var(--color-chilli);
+
+  /* Shape */
+  --radius-sticker: 1.25rem;
+  --radius-sticker-lg: 2rem;
+  --shadow-sticker-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-sticker: 5px 5px 0 0 var(--color-ink);
+  --shadow-sticker-lg: 10px 10px 0 0 var(--color-ink);
+
+  /* Motion */
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-float-slow: float 13s ease-in-out infinite;
+  --animate-scan: scan 1.1s ease-in-out 1;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(var(--float-rotate, 0deg));
+    }
+    50% {
+      transform: translate(6px, -14px)
+        rotate(calc(var(--float-rotate, 0deg) + 8deg));
+    }
+  }
+
+  @keyframes scan {
+    from {
+      top: -3rem;
+    }
+    to {
+      top: 100%;
+    }
+  }
 }
 
 @theme inline {
-  --font-display: var(--font-anton), Impact, sans-serif;
-  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
-  --font-script: var(--font-caveat-brush), cursive;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-hand: var(--font-kalam), cursive;
+}
+
+/* Wide "packaging" cut of Archivo for headlines. */
+@utility font-wide {
+  font-stretch: 125%;
+}
+
+/* Sticker press: lifts on hover, presses into its shadow on click. */
+@utility sticker-press {
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0 0 var(--color-ink);
+  }
+  &:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -29,8 +94,21 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .sticker-press,
+  .sticker-press:hover,
+  .sticker-press:active {
+    transform: none;
+  }
+}
+
 body {
-  background: var(--color-fp-cream);
-  color: var(--color-fp-ink-700);
+  background: var(--color-surface);
+  color: var(--color-fg);
   font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-mustard);
+  color: var(--color-ink);
 }

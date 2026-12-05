@@ -1,73 +1,60 @@
-import { ArrowRight, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
+import Link from "next/link";
 import { ButtonLink } from "@/components/brand/button";
-import { Container, Section } from "@/components/brand/layout";
-import { DisplayHeading, Eyebrow } from "@/components/brand/typography";
+import { Container, Heading, Section } from "@/components/brand/layout";
+import { TiffinArt } from "@/components/brand/tiffin-art";
 import { site } from "@/config/site";
 import { recipeTeasers } from "@/content/landing";
 
+const foodColours = [
+  "var(--color-daily)",
+  "var(--color-sometimes)",
+  "var(--color-mustard)",
+];
+
 export function RecipesTeaser() {
   return (
-    <Section
-      tone="white"
-      id="recipes"
-      aria-labelledby="recipes-title"
-      className="scroll-mt-20"
-    >
+    <Section tone="wash" id="recipes" aria-labelledby="recipes-title">
       <Container>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow>For parents and kids</Eyebrow>
-            <DisplayHeading
-              id="recipes-title"
-              className="mt-5"
-              line1="Healthy tiffin"
-              line2="recipes"
-            />
-            <p className="mt-5 max-w-xl text-lg leading-relaxed">
-              Simple, label-smart lunchbox ideas that kids enjoy and parents can
-              make on a busy morning.
+            <Heading id="recipes-title">Healthy tiffin ideas</Heading>
+            <p className="mt-4 max-w-xl text-lg text-ink-soft">
+              Quick lunchbox recipes kids enjoy. Free for parents and teachers.
             </p>
           </div>
           <ButtonLink
             href={site.routes.recipes}
-            variant="dark"
+            variant="paper"
             className="self-start sm:self-auto"
           >
             See all recipes
-            <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
         </div>
 
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {recipeTeasers.map((r) => (
-            <li
-              key={r.title}
-              className="flex flex-col overflow-hidden rounded-xl border border-b-4 border-fp-line border-b-fp-yellow bg-fp-cream"
-            >
-              {/* Photo placeholder until real recipe photos arrive (PRD Q4). */}
-              <div
-                aria-hidden
-                className="flex aspect-[4/3] items-center justify-center bg-[repeating-linear-gradient(45deg,var(--color-fp-cream),var(--color-fp-cream)_14px,var(--color-fp-white)_14px,var(--color-fp-white)_28px)]"
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {recipeTeasers.map((r, i) => (
+            <li key={r.title}>
+              <Link
+                href={site.routes.recipes}
+                className="group flex sticker-press overflow-hidden rounded-sticker-lg border-[3px] border-ink bg-paper shadow-sticker focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink sm:block"
               >
-                <span className="font-script text-3xl text-fp-ink-500">
-                  photo coming soon
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-center gap-2 text-sm font-medium text-fp-ink-500">
-                  <span className="rounded-full bg-fp-black px-2.5 py-0.5 text-white">
-                    {r.tag}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-4" aria-hidden />
-                    {r.time}
-                  </span>
+                <div className="w-32 shrink-0 border-r-[3px] border-ink bg-mustard px-3 pt-4 pb-1 sm:w-auto sm:border-r-0 sm:border-b-[3px] sm:px-10 sm:pt-6 sm:pb-2">
+                  <TiffinArt
+                    food={foodColours[i % foodColours.length]}
+                    className="transition-transform duration-300 motion-safe:group-hover:-translate-y-1"
+                  />
                 </div>
-                <h3 className="mt-3 text-xl font-bold text-fp-black">
-                  {r.title}
-                </h3>
-                <p className="mt-1 text-[15px] text-fp-ink-500">{r.note}</p>
-              </div>
+                <div className="flex flex-col justify-center p-4 sm:p-5">
+                  <h3 className="text-lg font-extrabold font-wide sm:text-xl">
+                    {r.title}
+                  </h3>
+                  <p className="mt-2 flex items-center gap-1.5 text-ink-soft">
+                    <Clock aria-hidden className="size-4" />
+                    {r.time}
+                  </p>
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

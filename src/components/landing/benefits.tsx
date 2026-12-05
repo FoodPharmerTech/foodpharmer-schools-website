@@ -1,47 +1,51 @@
 import Image from "next/image";
-import { Container, Section } from "@/components/brand/layout";
-import { DisplayHeading, Eyebrow } from "@/components/brand/typography";
+import { Award, Clapperboard, Flag, Heart, Landmark } from "lucide-react";
+import { OctagonShape } from "@/components/brand/food-shapes";
+import { Container, Heading, Section } from "@/components/brand/layout";
 import { benefits } from "@/content/landing";
 import labelPadhegaKids from "../../../public/images/label-padhega-kids.jpg";
+
+const icons = [Award, Heart, Clapperboard, Flag, Landmark];
 
 export function Benefits() {
   return (
     <Section aria-labelledby="benefits-title">
-      <Container className="grid gap-12 lg:grid-cols-[0.8fr_1fr] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <Eyebrow>What your school gets</Eyebrow>
-          <DisplayHeading
-            id="benefits-title"
-            className="mt-5"
-            line1="Benefits of"
-            line2="signing up"
-          />
+      <Container className="grid items-start gap-14 lg:grid-cols-[1fr_0.85fr] lg:gap-20">
+        <div>
+          <Heading id="benefits-title">What your school gets</Heading>
+          <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+            {benefits.map((b, i) => {
+              const Icon = icons[i];
+              return (
+                <li
+                  key={b.title}
+                  className={i === 0 ? "sm:col-span-2" : undefined}
+                >
+                  <span className="flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-mustard">
+                    <Icon aria-hidden className="size-6" strokeWidth={2.25} />
+                  </span>
+                  <h3 className="mt-4 text-xl font-extrabold font-wide">
+                    {b.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-md text-lg text-ink-soft">
+                    {b.body}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="relative lg:sticky lg:top-28">
           <Image
             src={labelPadhegaKids}
             alt="A group of school children wearing Label Padhega India t-shirts"
             sizes="(min-width: 1024px) 40vw, 90vw"
             placeholder="blur"
-            className="mt-10 aspect-[4/3] w-full rounded-2xl border-[3px] border-fp-yellow object-cover"
+            className="aspect-[4/3] w-full rotate-2 rounded-sticker-lg border-[3px] border-ink object-cover shadow-sticker-lg"
           />
+          <OctagonShape className="absolute -bottom-6 -left-5 size-14 -rotate-12" />
         </div>
-
-        <ol className="divide-y divide-fp-line border-fp-yellow lg:border-l-4 lg:pl-10">
-          {benefits.map((b, i) => (
-            <li key={b.title} className="flex gap-6 py-7 first:pt-0 last:pb-0">
-              <span className="w-8 shrink-0 font-display text-5xl leading-none text-fp-yellow-600">
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="text-xl font-bold text-fp-black sm:text-2xl">
-                  {b.title}
-                </h3>
-                <p className="mt-2 text-base leading-relaxed sm:text-lg">
-                  {b.body}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </Container>
     </Section>
   );

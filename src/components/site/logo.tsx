@@ -1,12 +1,12 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { cn } from "@/lib/cn";
 
-// Text wordmark until Food Pharmer's logo files arrive (PRD Q7).
 export function Logo({
-  tone = "dark",
+  tone = "ink",
   className,
 }: {
-  tone?: "dark" | "light";
+  tone?: "ink" | "paper";
   className?: string;
 }) {
   return (
@@ -14,25 +14,28 @@ export function Logo({
       href="/"
       aria-label="Food Pharmer Health in Schools, home"
       className={cn(
-        "flex flex-col font-display leading-[0.9] uppercase",
+        "group flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
         className,
       )}
     >
-      <span
-        className={cn(
-          "text-[22px] tracking-tight",
-          tone === "dark" ? "text-white" : "text-fp-black",
-        )}
-      >
-        Food Pharmer
-      </span>
-      <span
-        className={cn(
-          "text-[11px] tracking-[0.18em]",
-          tone === "dark" ? "text-fp-yellow" : "text-fp-yellow-ink",
-        )}
-      >
-        Health in Schools
+      <LogoMark className="size-10" />
+      <span className="flex flex-col leading-none">
+        <span
+          className={cn(
+            "text-[17px] font-extrabold tracking-tight font-wide",
+            tone === "ink" ? "text-ink" : "text-paper",
+          )}
+        >
+          Food Pharmer
+        </span>
+        <span
+          className={cn(
+            "mt-1 text-[13px] font-medium",
+            tone === "ink" ? "text-ink-soft" : "text-paper/70",
+          )}
+        >
+          Health in Schools
+        </span>
       </span>
     </Link>
   );

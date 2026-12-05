@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /** Centred page-width wrapper with mobile gutters. */
@@ -11,38 +11,71 @@ export function Container({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-type SectionTone = "cream" | "white" | "dark" | "yellow";
+type SectionTone = "paper" | "wash" | "mustard" | "ink";
 
 const tones: Record<SectionTone, string> = {
-  cream: "bg-fp-cream text-fp-ink-700",
-  white: "bg-white text-fp-ink-700",
-  dark: "bg-fp-black text-white/80",
-  yellow: "bg-fp-yellow text-fp-black",
+  paper: "bg-paper text-ink",
+  wash: "bg-mustard-wash text-ink",
+  mustard: "bg-mustard text-ink",
+  ink: "bg-ink text-paper",
 };
 
 /** Full-width page section with consistent vertical rhythm. */
 export function Section({
-  tone = "cream",
+  tone = "paper",
   className,
   ...props
 }: ComponentProps<"section"> & { tone?: SectionTone }) {
   return (
     <section
-      className={cn("py-16 sm:py-24 lg:py-28", tones[tone], className)}
+      className={cn(
+        "scroll-mt-20 py-16 sm:py-24 lg:py-28",
+        tones[tone],
+        className,
+      )}
       {...props}
     />
   );
 }
 
-/** Subtle dot-grid texture used on dark sections (as on the deck cover). */
-export function DotGrid({ className }: { className?: string }) {
+/** Section heading: wide Archivo, sentence case. */
+export function Heading({
+  as: Tag = "h2",
+  className,
+  id,
+  children,
+}: {
+  as?: "h1" | "h2" | "h3";
+  className?: string;
+  id?: string;
+  children: ReactNode;
+}) {
   return (
-    <div
-      aria-hidden
+    <Tag
+      id={id}
       className={cn(
-        "pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.07)_1.5px,transparent_1.5px)] [background-size:28px_28px]",
+        "text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em] text-balance font-wide",
         className,
       )}
-    />
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/** Handwritten "teacher's marker" note. */
+export function HandNote({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn("inline-block font-hand text-xl leading-tight", className)}
+    >
+      {children}
+    </span>
   );
 }

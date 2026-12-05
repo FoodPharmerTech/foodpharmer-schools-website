@@ -1,35 +1,26 @@
 import { Plus } from "lucide-react";
-import { Container, Section } from "@/components/brand/layout";
-import { DisplayHeading, Eyebrow } from "@/components/brand/typography";
+import { Container, Heading, Section } from "@/components/brand/layout";
 import { faqs } from "@/content/landing";
 
 export function Faq() {
   return (
-    <Section id="faq" aria-labelledby="faq-title" className="scroll-mt-20">
+    <Section id="faq" aria-labelledby="faq-title">
       <Container className="grid gap-10 lg:grid-cols-[0.7fr_1fr] lg:gap-16">
-        <div>
-          <Eyebrow>Questions</Eyebrow>
-          <DisplayHeading
-            id="faq-title"
-            className="mt-5"
-            line1="Frequently"
-            line2="asked"
-          />
-        </div>
+        <Heading id="faq-title">Questions schools ask</Heading>
 
-        <div className="divide-y divide-fp-line border-y border-fp-line">
+        <div className="space-y-3">
           {faqs.map((f) => (
-            <details key={f.q} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold text-fp-black [&::-webkit-details-marker]:hidden">
+            <details
+              key={f.q}
+              className="group rounded-sticker border-2 border-ink bg-paper open:bg-mustard-wash open:shadow-sticker-sm"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sticker px-5 py-4 text-lg font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <Plus
-                  aria-hidden
-                  className="size-6 shrink-0 text-fp-ink-500 transition-transform group-open:rotate-45"
-                />
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mustard transition-transform duration-200 group-open:rotate-45">
+                  <Plus aria-hidden className="size-4" strokeWidth={3} />
+                </span>
               </summary>
-              <p className="-mt-1 pr-10 pb-6 text-base leading-relaxed sm:text-lg">
-                {f.a}
-              </p>
+              <p className="px-5 pb-5 text-lg text-ink-soft">{f.a}</p>
             </details>
           ))}
         </div>

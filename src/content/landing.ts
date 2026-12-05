@@ -1,196 +1,168 @@
 /**
- * Landing page copy, taken from the "Food Pharmer – Health in Schools"
- * pilot deck. Edit text here; the page layout reads from this file.
+ * Landing page copy, based on the pilot deck. Keep it short and plain:
+ * teachers and parents read English as a second language.
  */
 
 export const hero = {
-  eyebrow: "An introduction for schools",
-  pitch:
-    "that teaches every child to read a food label, run by your own educators.",
-  chips: ["Free for schools", "1 hour · 2 periods", "Student certificates"],
+  title: "Every child can learn to read a food label.",
+  body: "A free one-hour class by Revant Himatsingka, the Label Man of India. Your teachers run it in class. We train them online first.",
+  facts: [
+    "Free for schools",
+    "1 hour (2 periods)",
+    "Certificate for every student",
+  ],
 };
 
-export const about = {
-  bullets: [
-    "Left Corporate America to make every Indian health-literate",
-    "Forced several MNCs to improve their products after fighting legal battles",
-    "Launched India's 2nd largest consumer awareness movement (Label Padhega India)",
-    "Conferred an Honorary Doctorate for his contribution to a healthier India",
+/** Sample label for the hero demo. Illustrative only, not a real product. */
+export const sampleLabel = {
+  product: "Chocolate cream biscuits",
+  nutrition: [
+    { name: "Energy", value: "490 kcal" },
+    { name: "Total sugars", value: "32 g", sugar: true },
+    { name: "Protein", value: "6 g" },
   ],
-  stats: [
-    { value: "7M", label: "Total followers" },
-    { value: "100M", label: "Average monthly views" },
-    { value: "500+", label: "Health literacy talks" },
+  ingredients: [
+    { text: "Refined wheat flour (maida)" },
+    { text: "Sugar", sugar: true },
+    { text: "Palm oil" },
+    { text: "Invert syrup", sugar: true },
+    { text: "Cocoa solids" },
+    { text: "Maltodextrin", sugar: true },
+    { text: "Milk solids" },
+    { text: "Liquid glucose", sugar: true },
+    { text: "Salt" },
+    { text: "Emulsifier (322)" },
   ],
+};
+
+export const revant = {
+  facts: [
+    "Left a corporate job in the US to make every Indian health-literate.",
+    "Took big food brands to court, and got products changed.",
+    "Started Label Padhega India, now followed by 7 million people.",
+    "Received an honorary doctorate for his work on public health.",
+  ],
+};
+
+export const theClass = {
+  timeline: [
+    {
+      minutes: "First 30 minutes",
+      title: "Video class by Revant",
+      body: "Played in your classroom. Your teacher guides the room.",
+    },
+    {
+      minutes: "Next 30 minutes",
+      title: "Activities",
+      body: "Run by your teacher, so the lesson sticks.",
+    },
+  ],
+  inside: [
+    { name: "Reading a food label", note: "The core skill" },
+    { name: "The marketing game", note: "Spotting tricks on the packet" },
+    { name: "Understanding ingredients", note: "Daily, sometimes, avoid" },
+    { name: "Creative activities", note: "Make it stick" },
+  ],
+  foodCode: [
+    { kind: "daily", title: "Daily foods", body: "Good to eat every day." },
+    {
+      kind: "sometimes",
+      title: "Sometimes foods",
+      body: "Fine once in a while.",
+    },
+    { kind: "avoid", title: "Avoid foods", body: "Best left on the shelf." },
+  ],
+  training:
+    "Before class, your teachers join a 1-hour live training on Google Meet. No travel needed.",
 } as const;
 
-export const why = {
-  intro:
-    "Food Pharmer runs this programme to put health literacy inside schools at scale, in a way that:",
-  points: [
-    {
-      title: "It reaches home",
-      body: "The child carries the lesson home and the parent notices a change.",
-    },
-    {
-      title: "Educators love it",
-      body: "The passionate educator is empowered to teach students about consumer movements, social impact and health in a practical way.",
-    },
-    {
-      title: "Kids are captivated and learn",
-      body: "Children enjoy the class, learn to read and understand labels, and make more conscious choices about the food they consume.",
-    },
-  ],
-};
-
-export const classDetails = {
-  intro:
-    "A 30-minute class taught by Revant on video and facilitated by a school educator, followed by 30 minutes of activities conducted by the school educator.",
-  split: [
-    {
-      value: "30 min",
-      label: "Video class by Revant, facilitated by your educator",
-    },
-    { value: "30 min", label: "Activities conducted by your educator" },
-  ],
-  training: {
-    title: "1-hour live online educator training.",
-    body: "We run a short live online session for the educators you select, so they can facilitate the recorded class and the in-person activities with confidence.",
-  },
-  topics: [
-    {
-      title: "Reading a food label",
-      body: "The skill at the heart of the class.",
-    },
-    {
-      title: "The marketing game",
-      body: "How to identify misleading marketing.",
-    },
-    {
-      title: "Understanding ingredients",
-      body: "Daily foods, sometimes foods and avoid foods.",
-    },
-    {
-      title: "Creative activities",
-      body: "Engaging activities that drive the impact home.",
-    },
-  ],
-};
-
-export const steps = [
+export const why = [
   {
-    title: "Sign up",
-    body: "Create your account with your name, school and email.",
+    title: "It reaches home",
+    body: "Children take the lesson home. Parents notice the change.",
   },
   {
-    title: "Register your school",
-    body: "Tell us about your school and the educators who will teach.",
+    title: "Teachers enjoy it",
+    body: "It's a practical way to teach health, consumer rights and social impact.",
   },
   {
-    title: "Train on Google Meet",
-    body: "Pick a time for the 1-hour live training. We send the Meet link.",
-  },
-  {
-    title: "Run the class",
-    body: "On class day, play Revant's video class and run the activities.",
-  },
-  {
-    title: "Certificates & parents",
-    body: "Print Label Aware certificates and share the parent QR poster.",
+    title: "Kids remember it",
+    body: "They learn to read labels and make better food choices on their own.",
   },
 ];
 
-export const principles = [
+export const steps = [
+  { title: "Sign up", body: "Create an account for your school." },
+  { title: "Register", body: "Tell us about your school and your teachers." },
+  { title: "Train", body: "Pick a time for the 1-hour Google Meet training." },
   {
-    title: "Awareness, not selling",
-    body: "The class may show real packets to teach the trick. No direct or indirect promotion is ever done.",
+    title: "Run the class",
+    body: "Play the video on class day and do the activities.",
   },
-  {
-    title: "No charge to the school",
-    body: "Free for the school, in any direct or indirect way.",
-  },
-  {
-    title: "Revant teaches, educators lead",
-    body: "Revant teaches through the recorded video and the school educator facilitates every activity.",
-  },
-  {
-    title: "Live online educator training",
-    body: "Educator activity trainings happen as a live online session, so no one has to travel.",
-  },
-  {
-    title: "Simple, secure video access",
-    body: "Class videos play through this portal, using a special sign-in we give each educator. An offline copy is given on special request.",
-  },
+  { title: "Share", body: "Print certificates. Send the parent QR code home." },
+];
+
+export const promises = [
+  "We never sell or promote any product.",
+  "It's free for your school. No hidden costs.",
+  "Revant teaches on video. Your teachers lead the room.",
+  "Teacher training is online. No one travels.",
+  "Videos play safely on this website. Offline copy on request.",
 ];
 
 export const benefits = [
   {
-    title: "Empowering every student with a skill for life",
-    body: "Students take home certificates issued by Food Pharmer for being Label Aware. Reading a label is a skill they will use every time they pick up a packet, at the canteen, at a shop or at home.",
+    title: "A skill for life",
+    body: "Every student gets a Label Aware certificate from Food Pharmer.",
   },
   {
-    title: "Appreciation from parents",
-    body: "Every child goes home with a family mission and a note for parents. Parents see their child checking labels and swapping sugary snacks, and they credit the school for the change.",
+    title: "Parents notice",
+    body: "Kids take home a family mission. Parents see them swap sugary snacks.",
   },
   {
-    title: "Shareable videos edited by the Food Pharmer team",
-    body: "Give us the photos and videos taken on the day of the event, and we will give you a shareable video to post in parent communities and on social media, with a special thank-you message from us at Food Pharmer.",
+    title: "A video of your day",
+    body: "Send us your photos and clips. We edit a video you can share with parents.",
   },
   {
-    title: "Recognition as an early adopter school",
-    body: "The Food Pharmer health movement in schools is just starting. We plan to launch several initiatives to take schools from Label Aware (Level 1) to Health Pro (Level 4). As a pilot school, you get the first call for every initiative as we build it.",
+    title: "First in line",
+    body: "Pilot schools get first access as we build Levels 2 to 4.",
   },
   {
-    title: "A seat at the policy table",
-    body: "We work with regulators and policymakers on food labelling and school food. Pilot schools are invited into these conversations, so what you see in your classrooms and canteen helps shape the rules.",
+    title: "A say in policy",
+    body: "We bring pilot schools into talks with regulators on labels and school food.",
   },
 ];
 
-// Placeholder teaser cards until the team adds real recipes (PRD Q4).
+// Placeholder ideas until the team adds real recipes (PRD Q4).
 export const recipeTeasers = [
-  {
-    title: "Vegetable besan chilla",
-    tag: "Tiffin",
-    time: "20 min",
-    note: "Protein-rich, no maida",
-  },
-  {
-    title: "Sprouts chaat cup",
-    tag: "Snack",
-    time: "10 min",
-    note: "Crunchy, zero added sugar",
-  },
-  {
-    title: "Ragi banana pancakes",
-    tag: "Tiffin",
-    time: "25 min",
-    note: "Sweetened only by fruit",
-  },
-];
+  { title: "Vegetable besan chilla", time: "20 min", kind: "daily" },
+  { title: "Sprouts chaat cup", time: "10 min", kind: "daily" },
+  { title: "Ragi banana pancakes", time: "25 min", kind: "daily" },
+] as const;
 
 export const faqs = [
   {
     q: "Is it really free?",
-    a: "Yes. The programme is free for the school in every direct and indirect way, and there is no promotion of any brand.",
+    a: "Yes. There is no cost to your school, and no brand is ever promoted.",
   },
   {
     q: "How long is the class?",
-    a: "One hour, or two periods: a 30-minute video class by Revant, then 30 minutes of activities led by your educator.",
+    a: "One hour, or two periods: a 30-minute video by Revant, then 30 minutes of activities.",
   },
   {
-    q: "Who teaches the class?",
-    a: "Revant teaches through the recorded video. Your own educator facilitates the class and runs the activities.",
+    q: "Who teaches it?",
+    a: "Revant teaches on video. One of your teachers guides the class and runs the activities.",
   },
   {
-    q: "How are our educators trained?",
-    a: "Through a 1-hour live online session on Google Meet. You suggest times, our team confirms one, and the Meet link appears on your dashboard.",
+    q: "How are teachers trained?",
+    a: "In a 1-hour live session on Google Meet. You suggest times, we confirm one, and the link shows up in your account.",
   },
   {
-    q: "How do we play the video in class?",
-    a: "Log in to this portal on your class day and press play, on a laptop, projector or smart board. An offline copy is available on special request.",
+    q: "How do we play the video?",
+    a: "Log in on class day and press play. It works on a laptop, projector or smart board.",
   },
   {
-    q: "What do students and parents get?",
-    a: "Every student gets a Label Aware certificate. Parents get a QR code, through posters and homework, to watch what their child learnt.",
+    q: "What do parents get?",
+    a: "A QR code on a poster and in homework. They scan it to watch what their child learned.",
   },
 ];
