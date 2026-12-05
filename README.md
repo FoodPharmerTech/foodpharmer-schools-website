@@ -2,9 +2,7 @@
 
 Web portal for the Food Pharmer _Health in Schools_ pilot programme: school sign-up and registration, educator training booking with Google Meet, the class-day video, parent QR codes, healthy tiffin recipes and certificate generation.
 
-- **Product requirements:** [docs/PRD.md](docs/PRD.md)
-- **Technical design and roadmap:** [docs/TRD.md](docs/TRD.md)
-- **Visual design:** [docs/DESIGN.md](docs/DESIGN.md)
+Planning documents (PRD, TRD, DESIGN) are kept locally in `docs/` and are not committed to this repository.
 
 ## Tech stack
 
