@@ -15,7 +15,8 @@ export function FinalCta() {
             Bring the class to your school.
           </h2>
           <p className="mt-5 max-w-lg text-lg">
-            It&rsquo;s free and takes one hour. Sign-up takes two minutes.
+            It&rsquo;s free and fits into two periods. Sign-up takes two
+            minutes.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:justify-end">

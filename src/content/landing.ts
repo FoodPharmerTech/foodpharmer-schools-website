@@ -6,10 +6,10 @@
 export const hero = {
   eyebrow: "A free pilot programme for Indian schools",
   title: "Every child can learn to read a food label.",
-  body: "A free one-hour class by Revant Himatsingka, the Label Man of India. Your teachers run it in class. We train them online first.",
+  body: "A 30-minute video class by Revant Himatsingka, the Label Man of India, followed by 30 minutes of activities led by your teachers. We train your teachers online beforehand.",
   facts: [
     "Free for schools",
-    "1 hour (2 periods)",
+    "30-min video + 30-min activities",
     "Certificate for every student",
   ],
 };

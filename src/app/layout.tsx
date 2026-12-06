@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s · Food Pharmer Health in Schools",
   },
   description:
-    "A free one-hour class by Revant Himatsingka that teaches every child to read a food label. Your teachers run it; we train them online.",
+    "A free school class that teaches every child to read a food label: a 30-minute video by Revant Himatsingka, then 30 minutes of activities led by your teachers.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

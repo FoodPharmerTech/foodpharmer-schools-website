@@ -18,7 +18,7 @@ export function TheClass() {
         <SectionIntro
           number="01"
           label="The class"
-          title="One hour. Two periods. A skill for life."
+          title="Two periods. One video. A skill for life."
           titleId="class-title"
         >
           Revant teaches the first half on video. Your teacher runs the second

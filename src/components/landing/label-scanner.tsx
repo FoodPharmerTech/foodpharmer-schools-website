@@ -9,7 +9,7 @@ type Phase = "idle" | "scanning" | "found";
 
 const sugarCount = sampleLabel.ingredients.filter((i) => i.sugar).length;
 
-// Stagger: each sugar word is underlined 160 ms after the previous one.
+// Stagger: each sugar word is circled 160 ms after the previous one.
 const markDelays = sampleLabel.ingredients.map(
   (ing, i) =>
     sampleLabel.ingredients.slice(0, i).filter((x) => x.sugar).length *
@@ -17,7 +17,7 @@ const markDelays = sampleLabel.ingredients.map(
 );
 
 /**
- * A real-looking "Nutrition Information" panel that scans itself and marks
+ * A real-looking "Nutrition Information" panel that scans itself and circles
  * every name for sugar: the skill the class teaches. Plays once on load
  * (unless the visitor prefers reduced motion); the button replays it.
  */
@@ -84,8 +84,8 @@ export function LabelScanner({ className }: { className?: string }) {
         ))}
       </dl>
 
-      <div className="relative mt-3 overflow-hidden border-t-4 border-ink pt-2">
-        <p className="text-[13px] leading-[1.75]">
+      <div className="relative mt-3 overflow-y-clip border-t-4 border-ink pt-2">
+        <p className="text-[13px] leading-[2.2]">
           <strong>Ingredients: </strong>
           {sampleLabel.ingredients.map((ing, i) => {
             const isSugar = Boolean(ing.sugar);
@@ -93,16 +93,38 @@ export function LabelScanner({ className }: { className?: string }) {
               <span key={ing.text}>
                 <span
                   className={cn(
-                    "bg-no-repeat transition-[background-size,color] duration-500",
-                    isSugar &&
-                      "bg-[linear-gradient(var(--color-chilli),var(--color-chilli))] bg-[position:0_100%]",
-                    isSugar && found
-                      ? "bg-[size:100%_2px] font-bold text-avoid"
-                      : "bg-[size:0%_2px]",
+                    "relative inline-block transition-colors duration-300",
+                    isSugar && found && "font-bold text-avoid",
                   )}
                   style={{ transitionDelay: `${markDelays[i]}ms` }}
                 >
                   {ing.text}
+                  {isSugar && (
+                    // Hand-drawn pen circle, like a teacher marking the label.
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 100 40"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute -top-1 -left-2 h-[calc(100%+0.5rem)] w-[calc(100%+1rem)] overflow-visible"
+                    >
+                      <path
+                        d="M8 22C6 8 40 3 70 5s32 14 22 24-58 12-78 2C4 25 8 13 30 8"
+                        fill="none"
+                        stroke="var(--color-avoid)"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
+                        pathLength={1}
+                        style={{
+                          strokeDasharray: 1,
+                          strokeDashoffset: found ? 0 : 1,
+                          transition: found
+                            ? `stroke-dashoffset 450ms ease-out ${markDelays[i]}ms`
+                            : "none",
+                        }}
+                      />
+                    </svg>
+                  )}
                 </span>
                 {i < sampleLabel.ingredients.length - 1 && ", "}
               </span>
