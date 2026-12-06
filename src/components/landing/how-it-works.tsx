@@ -1,40 +1,47 @@
 import { ButtonLink } from "@/components/brand/button";
-import { Container, Heading, Section } from "@/components/brand/layout";
+import { Container, Section, SectionIntro } from "@/components/brand/layout";
 import { site } from "@/config/site";
 import { steps } from "@/content/landing";
 
+/** The PRD's school journey, in the same order as the dashboard tracker. */
 export function HowItWorks() {
   return (
-    <Section id="how-it-works" aria-labelledby="how-title">
+    <Section tone="cream" id="how-it-works" aria-labelledby="how-title">
       <Container>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <Heading id="how-title">How it works</Heading>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <SectionIntro
+            number="03"
+            label="How it works"
+            title="From sign-up to certificates, in five steps"
+            titleId="how-title"
+          >
+            Everything happens in one place. No back-and-forth emails.
+          </SectionIntro>
           <ButtonLink
             href={site.routes.signup}
-            variant="mustard"
-            className="self-start sm:self-auto"
+            variant="ink"
+            size="lg"
+            className="self-start lg:self-auto"
           >
-            Start with step 1
+            Start step one
           </ButtonLink>
         </div>
 
-        <ol className="mt-12 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-16 grid gap-px bg-line lg:grid-cols-5">
           {steps.map((step, i) => (
-            <li key={step.title} className="relative">
-              {/* track connecting the steps on wide screens */}
-              {i < steps.length - 1 && (
-                <span
-                  aria-hidden
-                  className="absolute top-7 left-14 hidden h-[3px] w-[calc(100%-2.25rem)] bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_10px,transparent_10px_18px)] lg:block"
-                />
-              )}
-              <span className="relative flex size-14 items-center justify-center rounded-full border-[3px] border-ink bg-mustard text-2xl font-black font-display shadow-sticker-sm">
-                {i + 1}
+            <li
+              key={step.title}
+              className="group relative reveal bg-cream py-8 lg:px-6 lg:py-10 lg:first:pl-0"
+            >
+              <span
+                aria-hidden
+                className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-mustard transition-transform duration-500 group-hover:scale-x-100"
+              />
+              <span className="font-display text-5xl text-ink/20 transition-colors duration-300 group-hover:text-mustard-ink">
+                {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-4 text-xl font-extrabold font-display">
-                {step.title}
-              </h3>
-              <p className="mt-1.5 text-ink-soft">{step.body}</p>
+              <h3 className="mt-6 text-xl font-semibold">{step.title}</h3>
+              <p className="mt-2 text-ink-soft">{step.body}</p>
             </li>
           ))}
         </ol>

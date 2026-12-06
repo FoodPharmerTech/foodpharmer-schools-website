@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Gochi_Hand } from "next/font/google";
+import {
+  Instrument_Sans,
+  JetBrains_Mono,
+  Playfair_Display,
+} from "next/font/google";
 import "./globals.css";
 
-// One family for everything: Bricolage Grotesque's optical sizes give
-// packet-print ink traps in headlines and a calm text cut for body copy.
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Same families as foodpharmer.health, so the two sites read as one brand:
+// Playfair for headlines, JetBrains Mono for labels. Instrument Sans keeps
+// body text and forms easy to read for teachers and parents.
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
 });
 
-// Marker-pen notes, like a teacher's writing on a classroom chart.
-const gochi = Gochi_Hand({
-  variable: "--font-gochi",
-  weight: "400",
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+});
+
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
 });
 
@@ -30,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${gochi.variable} h-full antialiased`}
+      className={`${playfair.variable} ${instrument.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

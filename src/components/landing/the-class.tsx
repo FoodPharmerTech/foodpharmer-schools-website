@@ -1,113 +1,114 @@
 import { Video } from "lucide-react";
-import {
-  LeafShape,
-  OctagonShape,
-  TriangleShape,
-} from "@/components/brand/food-shapes";
-import { Container, Heading, Section } from "@/components/brand/layout";
+import Image from "next/image";
+import { Container, Section, SectionIntro } from "@/components/brand/layout";
 import { theClass } from "@/content/landing";
-import { cn } from "@/lib/cn";
+import classroomSession from "../../../public/images/classroom-session.jpg";
+import { FoodCodeGame } from "./food-code-game";
 
-const codeShape = {
-  daily: LeafShape,
-  sometimes: TriangleShape,
-  avoid: OctagonShape,
+const codeDot = {
+  daily: "bg-daily",
+  sometimes: "bg-sometimes",
+  avoid: "bg-avoid",
 } as const;
 
 export function TheClass() {
   return (
-    <Section tone="wash" id="the-class" aria-labelledby="class-title">
+    <Section id="the-class" aria-labelledby="class-title">
       <Container>
-        <Heading id="class-title" className="max-w-3xl">
-          One hour. Two periods. A skill for life.
-        </Heading>
+        <SectionIntro
+          number="01"
+          label="The class"
+          title="One hour. Two periods. A skill for life."
+          titleId="class-title"
+        >
+          Revant teaches the first half on video. Your teacher runs the second
+          half, so the lesson belongs to your school.
+        </SectionIntro>
 
-        {/* The hour, drawn to scale: 30 min video + 30 min activities */}
-        <ol className="mt-10 grid overflow-hidden rounded-sticker-lg border-[3px] border-ink shadow-sticker sm:grid-cols-2">
+        {/* The 30 + 30 split, read like a timetable. */}
+        <ol className="mt-14 grid reveal border-t-2 border-ink sm:grid-cols-2">
           {theClass.timeline.map((part, i) => (
             <li
               key={part.title}
-              className={cn(
-                "p-6 sm:p-8",
+              className={
                 i === 0
-                  ? "bg-ink text-paper"
-                  : "border-t-[3px] border-ink bg-paper sm:border-t-0 sm:border-l-[3px]",
-              )}
+                  ? "py-8 sm:pr-10"
+                  : "border-t border-line py-8 sm:border-t-0 sm:border-l sm:pl-10"
+              }
             >
-              <p
-                className={cn(
-                  "font-hand text-xl",
-                  i === 0 ? "text-mustard" : "text-ink-soft",
-                )}
-              >
-                {part.minutes}
-              </p>
-              <h3 className="mt-1 text-2xl font-extrabold font-display sm:text-3xl">
-                {part.title}
-              </h3>
-              <p
-                className={cn(
-                  "mt-2 text-lg",
-                  i === 0 ? "text-paper/75" : "text-ink-soft",
-                )}
-              >
-                {part.body}
-              </p>
+              <p className="eyebrow text-mustard-ink">{part.minutes}</p>
+              <h3 className="mt-3 font-display text-3xl">{part.title}</h3>
+              <p className="mt-2 max-w-md text-lg text-ink-soft">{part.body}</p>
             </li>
           ))}
         </ol>
 
-        <div className="mt-6 flex items-start gap-3 rounded-sticker border-2 border-dashed border-ink/50 p-4 text-lg sm:items-center">
-          <Video aria-hidden className="mt-0.5 size-6 shrink-0 sm:mt-0" />
-          <p>{theClass.training}</p>
-        </div>
+        <figure className="mt-4 reveal">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-photo sm:aspect-[21/9]">
+            <Image
+              src={classroomSession}
+              alt="Revant holds out a juice pack while a student answers into a microphone"
+              fill
+              placeholder="blur"
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              className="object-cover object-[50%_40%]"
+            />
+          </div>
+          <figcaption className="mt-3 eyebrow text-ink-muted">
+            Reading a juice pack with students
+          </figcaption>
+        </figure>
 
-        <div className="mt-16 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-          {/* "What's inside" — styled like the nutrition panel it teaches */}
-          <div className="rounded-sticker border-[3px] border-ink bg-paper p-6 shadow-sticker">
-            <h3 className="border-b-[8px] border-ink pb-2 text-2xl font-black font-display sm:text-3xl">
-              What&rsquo;s inside the class
+        <div className="mt-20 grid gap-14 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <h3 className="border-b-2 border-ink pb-3 eyebrow">
+              What students learn
             </h3>
-            <dl>
-              {theClass.inside.map((row, i) => (
-                <div
-                  key={row.name}
-                  className={cn(
-                    "flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6",
-                    i < theClass.inside.length - 1 && "border-b border-ink/30",
-                  )}
+            <ol className="divide-y divide-line">
+              {theClass.inside.map((topic, i) => (
+                <li
+                  key={topic.name}
+                  className="grid grid-cols-[3rem_1fr] items-baseline py-5"
                 >
-                  <dt className="text-lg font-bold">{row.name}</dt>
-                  <dd className="text-ink-soft sm:text-right">{row.note}</dd>
-                </div>
+                  <span className="font-display text-2xl text-mustard-ink">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span>
+                    <span className="block text-xl font-semibold">
+                      {topic.name}
+                    </span>
+                    <span className="mt-1 block text-ink-soft">
+                      {topic.note}
+                    </span>
+                  </span>
+                </li>
               ))}
-            </dl>
+            </ol>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+              {theClass.foodCode.map((c) => (
+                <span
+                  key={c.kind}
+                  className="flex items-center gap-2 text-[15px]"
+                >
+                  <span
+                    aria-hidden
+                    className={`size-2.5 rounded-full ${codeDot[c.kind]}`}
+                  />
+                  <strong>{c.title}</strong>
+                  <span className="text-ink-muted">{c.body}</span>
+                </span>
+              ))}
+            </div>
+
+            <p className="mt-8 flex gap-3 border-l-2 border-mustard pl-4 text-ink-soft">
+              <Video aria-hidden className="mt-0.5 size-5 shrink-0" />
+              {theClass.training}
+            </p>
           </div>
 
-          <div className="relative">
-            <p className="max-w-md text-2xl font-extrabold font-display sm:text-3xl">
-              Kids leave with a food code they can use on any packet.
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-3">
-              {theClass.foodCode.map((item) => {
-                const Shape = codeShape[item.kind];
-                return (
-                  <li
-                    key={item.kind}
-                    className="flex items-center gap-2 rounded-full border-2 border-ink bg-paper py-1.5 pr-4 pl-1.5 font-semibold"
-                  >
-                    <Shape className="size-8" />
-                    {item.title}
-                  </li>
-                );
-              })}
-            </ul>
-            <a
-              href="#food-code"
-              className="mt-6 inline-block font-hand text-2xl text-ink underline decoration-avoid decoration-wavy underline-offset-6 hover:decoration-ink"
-            >
-              Try it yourself below
-            </a>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <FoodCodeGame />
           </div>
         </div>
       </Container>

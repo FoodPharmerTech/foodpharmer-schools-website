@@ -4,6 +4,7 @@
  */
 
 export const hero = {
+  eyebrow: "A free pilot programme for Indian schools",
   title: "Every child can learn to read a food label.",
   body: "A free one-hour class by Revant Himatsingka, the Label Man of India. Your teachers run it in class. We train them online first.",
   facts: [
@@ -34,6 +35,14 @@ export const sampleLabel = {
     { text: "Emulsifier (322)" },
   ],
 };
+
+/** Reach of Food Pharmer, from the pilot deck. */
+export const stats = [
+  { value: 7, suffix: "M", label: "people follow Food Pharmer" },
+  { value: 100, suffix: "M", label: "views every month" },
+  { value: 500, suffix: "+", label: "talks and school sessions" },
+  { value: 0, prefix: "₹", label: "cost to your school" },
+];
 
 export const revant = {
   facts: [
@@ -75,21 +84,6 @@ export const theClass = {
   training:
     "Before class, your teachers join a 1-hour live training on Google Meet. No travel needed.",
 } as const;
-
-export const why = [
-  {
-    title: "It reaches home",
-    body: "Children take the lesson home. Parents notice the change.",
-  },
-  {
-    title: "Teachers enjoy it",
-    body: "It's a practical way to teach health, consumer rights and social impact.",
-  },
-  {
-    title: "Kids remember it",
-    body: "They learn to read labels and make better food choices on their own.",
-  },
-];
 
 export const steps = [
   { title: "Sign up", body: "Create an account for your school." },
@@ -133,13 +127,6 @@ export const benefits = [
   },
 ];
 
-// Placeholder ideas until the team adds real recipes (PRD Q4).
-export const recipeTeasers = [
-  { title: "Vegetable besan chilla", time: "20 min", kind: "daily" },
-  { title: "Sprouts chaat cup", time: "10 min", kind: "daily" },
-  { title: "Ragi banana pancakes", time: "25 min", kind: "daily" },
-] as const;
-
 export const faqs = [
   {
     q: "Is it really free?",
@@ -165,26 +152,6 @@ export const faqs = [
     q: "What do parents get?",
     a: "A QR code on a poster and in homework. They scan it to watch what their child learned.",
   },
-];
-
-/** Names sugar hides behind on Indian ingredient lists. */
-export const sugarNames = [
-  "Sugar",
-  "Invert syrup",
-  "Maltodextrin",
-  "Liquid glucose",
-  "Dextrose",
-  "Fructose",
-  "Corn syrup",
-  "Jaggery",
-  "Honey",
-  "Malt extract",
-  "Sucrose",
-  "Fruit juice concentrate",
-  "Glucose syrup",
-  "Cane sugar",
-  "Maltose",
-  "Brown sugar",
 ];
 
 export type FoodKind = "daily" | "sometimes" | "avoid";
@@ -231,22 +198,4 @@ export const foodCodeGame: { food: string; answer: FoodKind; why: string }[] = [
     answer: "sometimes",
     why: "A treat for special days, not for the tiffin.",
   },
-];
-
-/** Approximate sugar per serving. 1 teaspoon = 4 g. Varies by brand. */
-export const sugarItems = [
-  { name: "Cold drink", serving: "300 ml can", grams: 32 },
-  { name: "Mango fruit drink", serving: "250 ml pack", grams: 34 },
-  { name: "Chocolate milk", serving: "200 ml pack", grams: 22 },
-  { name: "Cream biscuits", serving: "6 biscuits", grams: 19 },
-  { name: "Chocolate cereal", serving: "1 bowl, 30 g", grams: 10 },
-  { name: "Plain chaas", serving: "1 glass", grams: 0 },
-];
-
-/** Food Pharmer's Better for You checks for a packet of biscuits. */
-export const packetChecks = [
-  "No maida",
-  "Under 20 g added sugar per 100 g",
-  "At least 5 g fibre per 100 g",
-  "No artificial flavours",
 ];

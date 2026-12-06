@@ -14,24 +14,20 @@ export function Logo({
       href="/"
       aria-label="Food Pharmer Health in Schools, home"
       className={cn(
-        "group flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
+        "group flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current",
+        tone === "ink" ? "text-ink" : "text-paper",
         className,
       )}
     >
-      <LogoMark className="h-9 w-auto" />
+      <LogoMark className="h-8 w-auto" />
       <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            "text-[19px] font-extrabold tracking-tight font-display",
-            tone === "ink" ? "text-ink" : "text-paper",
-          )}
-        >
+        <span className="font-display text-[20px] font-semibold tracking-tight">
           Food Pharmer
         </span>
         <span
           className={cn(
-            "mt-1 text-[13px] font-medium",
-            tone === "ink" ? "text-ink-soft" : "text-paper/70",
+            "mt-1 eyebrow text-[10px]!",
+            tone === "ink" ? "text-ink-muted" : "text-paper/60",
           )}
         >
           Health in Schools

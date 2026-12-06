@@ -53,7 +53,7 @@ export function LogoMark({ className }: { className?: string }) {
       {/* stem */}
       <path
         d="M6.5 24C4 25.5 2.5 28.5 2.5 32"
-        stroke="var(--color-ink)"
+        stroke="currentColor"
         strokeWidth="3"
         strokeLinecap="round"
       />
@@ -90,7 +90,7 @@ export function LogoMark({ className }: { className?: string }) {
       {/* outline drawn last so the iris sits inside it */}
       <path
         d="M6 24C14 8 36 4 49 14C42 34 18 40 6 24Z"
-        stroke="var(--color-ink)"
+        stroke="currentColor"
         strokeWidth="3"
         strokeLinejoin="round"
       />

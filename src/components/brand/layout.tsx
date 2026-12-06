@@ -5,22 +5,21 @@ import { cn } from "@/lib/cn";
 export function Container({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8", className)}
+      className={cn("mx-auto w-full max-w-7xl px-5 sm:px-8", className)}
       {...props}
     />
   );
 }
 
-type SectionTone = "paper" | "wash" | "mustard" | "ink";
+type SectionTone = "paper" | "cream" | "ink";
 
 const tones: Record<SectionTone, string> = {
   paper: "bg-paper text-ink",
-  wash: "bg-mustard-wash text-ink",
-  mustard: "bg-mustard paper-grain text-ink",
+  cream: "bg-cream text-ink",
   ink: "bg-ink text-paper",
 };
 
-/** Full-width page section with consistent vertical rhythm. */
+/** Full-width page section with one vertical rhythm for the whole site. */
 export function Section({
   tone = "paper",
   className,
@@ -29,7 +28,7 @@ export function Section({
   return (
     <section
       className={cn(
-        "scroll-mt-20 py-16 sm:py-24 lg:py-28",
+        "scroll-mt-16 py-20 sm:py-28 lg:py-32",
         tones[tone],
         className,
       )}
@@ -38,7 +37,28 @@ export function Section({
   );
 }
 
-/** Section heading: wide Archivo, sentence case. */
+/** Mono label with a number, like a report chapter: "01 · The class". */
+export function Eyebrow({
+  number,
+  children,
+  className,
+}: {
+  number?: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <p className={cn("flex items-center gap-3 eyebrow", className)}>
+      {number && <span className="text-mustard-ink">{number}</span>}
+      {number && (
+        <span aria-hidden className="h-px w-8 bg-current opacity-30" />
+      )}
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/** Section heading: serif, sentence case. */
 export function Heading({
   as: Tag = "h2",
   className,
@@ -54,7 +74,7 @@ export function Heading({
     <Tag
       id={id}
       className={cn(
-        "text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em] text-balance font-display",
+        "font-display text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance",
         className,
       )}
     >
@@ -63,19 +83,33 @@ export function Heading({
   );
 }
 
-/** Handwritten "teacher's marker" note. */
-export function HandNote({
+/** Section opener: eyebrow, heading and an optional intro, left-aligned. */
+export function SectionIntro({
+  number,
+  label,
+  title,
+  titleId,
   children,
   className,
 }: {
-  children: ReactNode;
+  number?: string;
+  label: string;
+  title: ReactNode;
+  titleId: string;
+  children?: ReactNode;
   className?: string;
 }) {
   return (
-    <span
-      className={cn("inline-block font-hand text-xl leading-tight", className)}
-    >
-      {children}
-    </span>
+    <div className={cn("max-w-3xl", className)}>
+      <Eyebrow number={number}>{label}</Eyebrow>
+      <Heading id={titleId} className="mt-5">
+        {title}
+      </Heading>
+      {children && (
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed opacity-80">
+          {children}
+        </p>
+      )}
+    </div>
   );
 }

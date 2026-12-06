@@ -19,7 +19,8 @@ export const site = {
 
 export const navLinks = [
   { href: "/#the-class", label: "The class" },
+  { href: "/#about", label: "About Revant" },
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/#recipes", label: "Recipes" },
+  { href: "/recipes", label: "Recipes" },
   { href: "/#faq", label: "FAQ" },
 ] as const;

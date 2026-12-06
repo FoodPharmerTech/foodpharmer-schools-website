@@ -1,50 +1,75 @@
+import { Check } from "lucide-react";
 import Image from "next/image";
-import { Award, Clapperboard, Flag, Heart, Landmark } from "lucide-react";
-import { OctagonShape } from "@/components/brand/food-shapes";
-import { Container, Heading, Section } from "@/components/brand/layout";
-import { benefits } from "@/content/landing";
+import { Container, Section, SectionIntro } from "@/components/brand/layout";
+import { benefits, promises } from "@/content/landing";
 import labelPadhegaKids from "../../../public/images/label-padhega-kids.jpg";
 
-const icons = [Award, Heart, Clapperboard, Flag, Landmark];
-
+/** What schools get, and the promises we make in return. */
 export function Benefits() {
   return (
     <Section aria-labelledby="benefits-title">
-      <Container className="grid items-start gap-14 lg:grid-cols-[1fr_0.85fr] lg:gap-20">
-        <div>
-          <Heading id="benefits-title">What your school gets</Heading>
-          <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
-            {benefits.map((b, i) => {
-              const Icon = icons[i];
-              return (
-                <li
-                  key={b.title}
-                  className={i === 0 ? "sm:col-span-2" : undefined}
-                >
-                  <span className="flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-mustard">
-                    <Icon aria-hidden className="size-6" strokeWidth={2.25} />
-                  </span>
-                  <h3 className="mt-4 text-xl font-extrabold font-display">
-                    {b.title}
-                  </h3>
-                  <p className="mt-1.5 max-w-md text-lg text-ink-soft">
+      <Container className="grid gap-16 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-6">
+          <SectionIntro
+            number="04"
+            label="For your school"
+            title="What your school gets"
+            titleId="benefits-title"
+          />
+          <ol className="mt-12 border-t-2 border-ink">
+            {benefits.map((b, i) => (
+              <li
+                key={b.title}
+                className="grid reveal grid-cols-[3rem_1fr] border-b border-line py-6"
+              >
+                <span className="font-display text-2xl text-mustard-ink">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span>
+                  <span className="block font-display text-2xl">{b.title}</span>
+                  <span className="mt-1.5 block text-lg text-ink-soft">
                     {b.body}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        <div className="relative lg:sticky lg:top-28">
-          <Image
-            src={labelPadhegaKids}
-            alt="A group of school children wearing Label Padhega India t-shirts"
-            sizes="(min-width: 1024px) 40vw, 90vw"
-            placeholder="blur"
-            className="aspect-[4/3] w-full rotate-2 rounded-sticker-lg border-[3px] border-ink object-cover shadow-sticker-lg"
-          />
-          <OctagonShape className="absolute -bottom-6 -left-5 size-14 -rotate-12" />
+        <div className="lg:col-span-5 lg:col-start-8">
+          <figure>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-photo">
+              <Image
+                src={labelPadhegaKids}
+                alt="School children wearing Label Padhega India t-shirts"
+                fill
+                placeholder="blur"
+                sizes="(min-width: 1024px) 38vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="mt-3 eyebrow text-ink-muted">
+              Students after a Label Padhega India session
+            </figcaption>
+          </figure>
+
+          <div className="mt-10 border-2 border-ink p-6 sm:p-7">
+            <h3 className="border-b-8 border-ink pb-3 eyebrow">
+              Our promises to schools
+            </h3>
+            <ul className="divide-y divide-line">
+              {promises.map((p) => (
+                <li key={p} className="flex gap-3 py-3.5 text-[17px]">
+                  <Check
+                    aria-hidden
+                    className="mt-1 size-4 shrink-0 text-daily"
+                    strokeWidth={3}
+                  />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Container>
     </Section>

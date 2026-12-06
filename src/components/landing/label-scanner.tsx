@@ -1,6 +1,6 @@
 "use client";
 
-import { ScanSearch, RotateCcw } from "lucide-react";
+import { RotateCcw, ScanSearch } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sampleLabel } from "@/content/landing";
 import { cn } from "@/lib/cn";
@@ -9,16 +9,16 @@ type Phase = "idle" | "scanning" | "found";
 
 const sugarCount = sampleLabel.ingredients.filter((i) => i.sugar).length;
 
-// Stagger: each sugar word is circled 180 ms after the previous one.
-const circleDelays = sampleLabel.ingredients.map(
+// Stagger: each sugar word is underlined 160 ms after the previous one.
+const markDelays = sampleLabel.ingredients.map(
   (ing, i) =>
     sampleLabel.ingredients.slice(0, i).filter((x) => x.sugar).length *
-    (ing.sugar ? 180 : 0),
+    (ing.sugar ? 160 : 0),
 );
 
 /**
- * The hero demo: a food label that "scans" itself and circles every name
- * for sugar, which is the skill the class teaches. Plays once on load
+ * A real-looking "Nutrition Information" panel that scans itself and marks
+ * every name for sugar: the skill the class teaches. Plays once on load
  * (unless the visitor prefers reduced motion); the button replays it.
  */
 export function LabelScanner({ className }: { className?: string }) {
@@ -32,10 +32,7 @@ export function LabelScanner({ className }: { className?: string }) {
 
   const scan = useCallback(() => {
     clearTimers();
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduced) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("found");
       return;
     }
@@ -47,7 +44,7 @@ export function LabelScanner({ className }: { className?: string }) {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    if (!reduced) timers.current.push(window.setTimeout(scan, 900));
+    if (!reduced) timers.current.push(window.setTimeout(scan, 1200));
     return clearTimers;
   }, [scan]);
 
@@ -56,26 +53,29 @@ export function LabelScanner({ className }: { className?: string }) {
   return (
     <figure
       className={cn(
-        "relative rounded-sticker-lg border-[3px] border-ink bg-paper p-5 shadow-sticker-lg sm:p-7",
+        "relative border-2 border-ink bg-paper p-4 shadow-[0_24px_60px_-20px_rgb(17_17_16/0.35)] sm:p-5",
         className,
       )}
     >
-      <figcaption className="flex items-baseline justify-between gap-4 border-b-[6px] border-ink pb-2">
-        <span className="text-xl font-extrabold font-display sm:text-2xl">
-          {sampleLabel.product}
+      <figcaption className="flex items-baseline justify-between gap-4">
+        <span className="text-lg leading-tight font-extrabold">
+          Nutrition Information
         </span>
-        <span className="shrink-0 font-hand text-base text-ink-soft">
-          sample label
+        <span className="shrink-0 eyebrow text-[10px]! text-ink-muted">
+          Sample
         </span>
       </figcaption>
+      <p className="text-[13px] text-ink-soft">
+        {sampleLabel.product} · per 100 g
+      </p>
 
-      <dl className="mt-3 text-[15px] sm:text-base">
+      <dl className="mt-2 border-t-8 border-ink text-[14px]">
         {sampleLabel.nutrition.map((row) => (
           <div
             key={row.name}
             className={cn(
-              "-mx-2 flex justify-between border-b border-ink/25 px-2 py-1.5 transition-colors duration-500",
-              row.sugar && found && "rounded-md bg-mustard font-bold",
+              "flex justify-between border-b border-ink/40 px-1 py-1 transition-colors duration-500",
+              row.sugar && found && "bg-mustard font-bold",
             )}
           >
             <dt>{row.name}</dt>
@@ -84,84 +84,55 @@ export function LabelScanner({ className }: { className?: string }) {
         ))}
       </dl>
 
-      <div className="relative mt-4 overflow-hidden rounded-xl bg-mustard-wash p-4">
-        <p className="text-[15px] leading-[2.1] sm:text-base">
-          <strong className="font-bold">Ingredients: </strong>
+      <div className="relative mt-3 overflow-hidden border-t-4 border-ink pt-2">
+        <p className="text-[13px] leading-[1.75]">
+          <strong>Ingredients: </strong>
           {sampleLabel.ingredients.map((ing, i) => {
             const isSugar = Boolean(ing.sugar);
-            const delay = circleDelays[i];
             return (
               <span key={ing.text}>
                 <span
                   className={cn(
-                    "relative inline-block transition-colors duration-300",
-                    isSugar && found && "font-bold text-avoid",
+                    "bg-no-repeat transition-[background-size,color] duration-500",
+                    isSugar &&
+                      "bg-[linear-gradient(var(--color-chilli),var(--color-chilli))] bg-[position:0_100%]",
+                    isSugar && found
+                      ? "bg-[size:100%_2px] font-bold text-avoid"
+                      : "bg-[size:0%_2px]",
                   )}
-                  style={{ transitionDelay: `${delay}ms` }}
+                  style={{ transitionDelay: `${markDelays[i]}ms` }}
                 >
                   {ing.text}
-                  {isSugar && (
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 100 40"
-                      preserveAspectRatio="none"
-                      className="pointer-events-none absolute -top-1.5 -left-2.5 h-[calc(100%+0.75rem)] w-[calc(100%+1.25rem)] overflow-visible"
-                    >
-                      <path
-                        d="M8 22C6 8 40 3 70 5s32 14 22 24-58 12-78 2C4 25 8 13 30 8"
-                        fill="none"
-                        stroke="var(--color-avoid)"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                        pathLength={1}
-                        style={{
-                          strokeDasharray: 1,
-                          strokeDashoffset: found ? 0 : 1,
-                          transition: found
-                            ? `stroke-dashoffset 450ms ease-out ${delay}ms`
-                            : "none",
-                        }}
-                      />
-                    </svg>
-                  )}
                 </span>
                 {i < sampleLabel.ingredients.length - 1 && ", "}
               </span>
             );
           })}
         </p>
-
         {phase === "scanning" && (
           <div
             aria-hidden
-            className="absolute inset-x-0 h-12 animate-scan border-b-[3px] border-ink bg-gradient-to-b from-transparent to-mustard/70"
+            className="absolute inset-x-0 h-10 animate-scan border-b-2 border-mustard-deep bg-gradient-to-b from-transparent to-mustard/40"
           />
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p
-          aria-live="polite"
-          className={cn(
-            "font-hand text-xl leading-snug text-avoid transition-opacity duration-500 sm:text-2xl",
-            found ? "opacity-100" : "opacity-0",
-          )}
-        >
-          {found && `${sugarCount} names for sugar!`}
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+        <p aria-live="polite" className="text-[14px] font-semibold text-avoid">
+          {found ? `${sugarCount} names for sugar` : " "}
         </p>
         <button
           type="button"
           onClick={scan}
           disabled={phase === "scanning"}
-          className="inline-flex h-11 sticker-press items-center gap-2 rounded-full border-2 border-ink bg-mustard px-4 text-[15px] font-semibold shadow-sticker-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink disabled:opacity-60"
+          className="inline-flex h-9 items-center gap-2 rounded-card bg-ink px-3 eyebrow text-paper transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60"
         >
           {found ? (
-            <RotateCcw aria-hidden className="size-4" />
+            <RotateCcw aria-hidden className="size-3.5" />
           ) : (
-            <ScanSearch aria-hidden className="size-4" />
+            <ScanSearch aria-hidden className="size-3.5" />
           )}
-          {found ? "Scan again" : "Find the hidden sugar"}
+          {found ? "Scan again" : "Find the sugar"}
         </button>
       </div>
     </figure>

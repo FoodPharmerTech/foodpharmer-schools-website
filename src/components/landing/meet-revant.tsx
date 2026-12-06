@@ -1,53 +1,51 @@
 import Image from "next/image";
-import { LeafShape } from "@/components/brand/food-shapes";
-import {
-  Container,
-  HandNote,
-  Heading,
-  Section,
-} from "@/components/brand/layout";
+import { Container, Eyebrow, Section } from "@/components/brand/layout";
 import { revant } from "@/content/landing";
 import revantTeaching from "../../../public/images/revant-teaching.jpg";
 
 export function MeetRevant() {
   return (
-    <Section
-      id="about"
-      aria-labelledby="about-title"
-      className="overflow-x-clip"
-    >
-      <Container className="grid items-center gap-14 lg:grid-cols-[0.8fr_1fr] lg:gap-20">
-        <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
-          <Image
-            src={revantTeaching}
-            alt="Revant Himatsingka teaching on stage in a Label Padhega India t-shirt"
-            sizes="(min-width: 1024px) 38vw, 90vw"
-            placeholder="blur"
-            className="aspect-[4/5] w-full -rotate-2 rounded-sticker-lg border-[3px] border-ink object-cover object-top shadow-sticker-lg"
-          />
-          <LeafShape className="absolute -top-6 -right-5 size-16 rotate-12" />
-          <HandNote className="absolute -bottom-5 left-6 rotate-[-4deg] rounded-xl border-2 border-ink bg-paper px-4 py-1.5 text-2xl shadow-sticker-sm">
-            Label Padhega India!
-          </HandNote>
-        </div>
+    <Section tone="ink" id="about" aria-labelledby="about-title">
+      <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
+        <figure className="reveal lg:col-span-5">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-photo">
+            <Image
+              src={revantTeaching}
+              alt="Revant Himatsingka teaching on stage in a Label Padhega India t-shirt"
+              fill
+              placeholder="blur"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover object-top"
+            />
+          </div>
+          <figcaption className="mt-3 eyebrow text-paper/50">
+            Revant Himatsingka · Founder, Food Pharmer
+          </figcaption>
+        </figure>
 
-        <div>
-          <p className="text-lg font-semibold text-ink-soft">
-            Meet your teacher
+        <div className="lg:col-span-6 lg:col-start-7">
+          <Eyebrow number="02" className="text-paper/60">
+            Your teacher
+          </Eyebrow>
+          <h2
+            id="about-title"
+            className="mt-5 font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02] font-medium tracking-[-0.02em] text-balance"
+          >
+            The Label Man <em className="text-mustard">of India</em>
+          </h2>
+          <p className="mt-8 max-w-xl border-l-2 border-mustard pl-5 font-display text-2xl leading-snug text-paper/90 italic">
+            He reads the back of the packet so families don&rsquo;t get fooled
+            by the front. Now he teaches children to do it themselves.
           </p>
-          <Heading id="about-title" className="mt-3">
-            Revant Himatsingka, the Label Man of India
-          </Heading>
-          <ul className="mt-8 space-y-4">
-            {revant.facts.map((fact) => (
+          <ul className="mt-10 border-t border-paper/15">
+            {revant.facts.map((fact, i) => (
               <li
                 key={fact}
-                className="flex gap-4 text-lg leading-snug text-ink-soft"
+                className="grid grid-cols-[3rem_1fr] border-b border-paper/15 py-4 text-lg leading-snug text-paper/80"
               >
-                <span
-                  aria-hidden
-                  className="mt-1.5 size-3.5 shrink-0 rounded-[4px] border-2 border-ink bg-mustard"
-                />
+                <span className="pt-1 eyebrow text-mustard">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 {fact}
               </li>
             ))}

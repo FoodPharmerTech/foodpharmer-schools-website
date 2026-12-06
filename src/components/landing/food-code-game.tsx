@@ -2,32 +2,22 @@
 
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
-import {
-  LeafShape,
-  OctagonShape,
-  TriangleShape,
-} from "@/components/brand/food-shapes";
-import { Container, Heading, Section } from "@/components/brand/layout";
 import { foodCodeGame, type FoodKind } from "@/content/landing";
 import { cn } from "@/lib/cn";
 
-const kinds: {
-  kind: FoodKind;
-  label: string;
-  Shape: typeof LeafShape;
-  bg: string;
-}[] = [
-  { kind: "daily", label: "Daily", Shape: LeafShape, bg: "bg-daily" },
+const kinds: { kind: FoodKind; label: string; dot: string; text: string }[] = [
+  { kind: "daily", label: "Daily", dot: "bg-daily", text: "text-daily" },
   {
     kind: "sometimes",
     label: "Sometimes",
-    Shape: TriangleShape,
-    bg: "bg-sometimes",
+    dot: "bg-sometimes",
+    text: "text-sometimes",
   },
-  { kind: "avoid", label: "Avoid", Shape: OctagonShape, bg: "bg-avoid" },
+  { kind: "avoid", label: "Avoid", dot: "bg-avoid", text: "text-avoid" },
 ];
 
-export function FoodCodeGame() {
+/** "Try a lesson": sort eight foods into the class's daily / sometimes / avoid code. */
+export function FoodCodeGame({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<FoodKind | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
@@ -57,162 +47,116 @@ export function FoodCodeGame() {
   }
 
   return (
-    <Section id="food-code" aria-labelledby="game-title" className="relative">
-      <Container className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <div>
-          <Heading id="game-title">Daily, sometimes or avoid?</Heading>
-          <p className="mt-5 max-w-md text-lg text-ink-soft">
-            This is the food code kids learn in class. Sort eight foods and see
-            how you do.
-          </p>
+    <div className={cn("border border-line bg-paper", className)}>
+      <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 sm:px-6">
+        <p className="eyebrow">Try a lesson · The food code</p>
+        <ol aria-label="Your answers" className="flex gap-1.5">
+          {foodCodeGame.map((f, i) => (
+            <li
+              key={f.food}
+              className={cn(
+                "h-1.5 w-4 transition-colors duration-300",
+                results[i] === true && "bg-daily",
+                results[i] === false && "bg-avoid",
+                results[i] === undefined &&
+                  (i === index && !done ? "bg-ink" : "bg-line"),
+              )}
+            >
+              <span className="sr-only">
+                {f.food}:{" "}
+                {results[i] === undefined
+                  ? "not answered"
+                  : results[i]
+                    ? "right"
+                    : "wrong"}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
 
-          <ol aria-label="Your answers" className="mt-8 flex flex-wrap gap-2">
-            {foodCodeGame.map((f, i) => (
-              <li
-                key={f.food}
-                className={cn(
-                  "size-4 rounded-full border-2 border-ink transition-colors duration-300",
-                  results[i] === true && "bg-daily",
-                  results[i] === false && "bg-avoid",
-                  results[i] === undefined &&
-                    (i === index && !done ? "bg-mustard" : "bg-paper"),
-                )}
-              >
-                <span className="sr-only">
-                  {f.food}:{" "}
-                  {results[i] === undefined
-                    ? "not answered"
-                    : results[i]
-                      ? "right"
-                      : "wrong"}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="relative">
-          <div className="relative overflow-hidden rounded-sticker-lg border-[3px] border-ink bg-mustard-wash p-6 shadow-sticker-lg sm:p-8">
-            {done ? (
-              <div className="py-8 text-center" aria-live="polite">
-                <p className="text-6xl font-black font-display sm:text-7xl">
-                  {score}/{total}
-                </p>
-                <p className="mx-auto mt-3 max-w-xs text-lg text-ink-soft">
-                  {score === total
-                    ? "Perfect. You read food like a Label Detective."
-                    : score >= total - 2
-                      ? "Nearly there. Your students will beat you."
-                      : "That's why every child needs this class."}
-                </p>
-                <button
-                  type="button"
-                  onClick={restart}
-                  className="mt-7 inline-flex h-12 sticker-press items-center gap-2 rounded-full border-2 border-ink bg-paper px-6 font-semibold shadow-sticker-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
-                >
-                  <RotateCcw aria-hidden className="size-4" />
-                  Play again
-                </button>
-              </div>
-            ) : (
-              <>
-                {/* The plate */}
-                <div className="relative mx-auto aspect-square w-full max-w-[17rem]">
-                  <svg
-                    viewBox="0 0 200 200"
-                    aria-hidden
-                    className="absolute inset-0 size-full"
-                  >
-                    <circle
-                      cx="100"
-                      cy="100"
-                      r="94"
-                      fill="var(--color-paper)"
-                      stroke="var(--color-ink)"
-                      strokeWidth="5"
-                    />
-                    <circle
-                      cx="100"
-                      cy="100"
-                      r="70"
-                      fill="none"
-                      stroke="var(--color-ink)"
-                      strokeOpacity=".18"
-                      strokeWidth="3"
-                      strokeDasharray="2 7"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <p
-                    key={item.food}
-                    className="absolute inset-0 flex items-center justify-center px-12 text-center text-2xl leading-tight font-extrabold text-balance font-display motion-safe:animate-pop sm:text-3xl"
-                  >
-                    {item.food}
-                  </p>
-                  {picked && (
-                    <div
-                      className={cn(
-                        "absolute -top-2 -right-2 flex rotate-12 items-center gap-1.5 rounded-full border-[3px] border-ink py-1 pr-3.5 pl-1 text-lg font-black text-paper font-display shadow-sticker-sm motion-safe:animate-pop",
-                        answer.bg,
-                      )}
-                    >
-                      <answer.Shape className="size-8" />
-                      {answer.label}
-                    </div>
-                  )}
-                </div>
-
-                <div
-                  aria-live="polite"
-                  className="mt-6 min-h-[3.5rem] text-center"
-                >
-                  {picked ? (
-                    <p className="text-lg">
-                      <strong className={correct ? "text-daily" : "text-avoid"}>
-                        {correct
-                          ? "Right. "
-                          : `It's ${answer.label.toLowerCase()}. `}
-                      </strong>
-                      {item.why}
-                    </p>
-                  ) : (
-                    <p className="font-hand text-2xl text-ink-soft">
-                      Where does it go?
-                    </p>
-                  )}
-                </div>
-
-                {picked ? (
-                  <div className="mt-5 flex min-h-[6.5rem] items-center justify-center">
-                    <button
-                      type="button"
-                      onClick={next}
-                      autoFocus
-                      className="inline-flex h-12 sticker-press items-center rounded-full border-2 border-ink bg-ink px-7 font-semibold text-paper shadow-sticker-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
-                    >
-                      {index === total - 1 ? "See my score" : "Next food"}
-                    </button>
-                  </div>
-                ) : (
-                  <div className="mt-5 grid min-h-[6.5rem] grid-cols-3 gap-2 sm:gap-3">
-                    {kinds.map(({ kind, label, Shape }) => (
-                      <button
-                        key={kind}
-                        type="button"
-                        onClick={() => choose(kind)}
-                        className="group flex sticker-press flex-col items-center gap-1.5 rounded-sticker border-2 border-ink bg-paper px-2 py-3 font-semibold shadow-sticker-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
-                      >
-                        <Shape className="size-10 transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-12" />
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
+      <div className="px-5 py-8 sm:px-8 sm:py-10">
+        {done ? (
+          <div className="py-6 text-center" aria-live="polite">
+            <p className="font-display text-7xl">
+              {score}
+              <span className="text-ink-muted">/{total}</span>
+            </p>
+            <p className="mx-auto mt-4 max-w-xs text-lg text-ink-soft">
+              {score === total
+                ? "Perfect. You read food like a Label Detective."
+                : score >= total - 2
+                  ? "Nearly there. Your students will beat you."
+                  : "That's why every child needs this class."}
+            </p>
+            <button
+              type="button"
+              onClick={restart}
+              className="mt-7 inline-flex h-11 items-center gap-2 rounded-card border border-ink/25 px-5 font-semibold hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <RotateCcw aria-hidden className="size-4" />
+              Play again
+            </button>
           </div>
-        </div>
-      </Container>
-    </Section>
+        ) : (
+          <>
+            <p className="eyebrow text-ink-muted">
+              Food {index + 1} of {total}
+            </p>
+            <p
+              key={item.food}
+              className="mt-3 font-display text-[clamp(2rem,4vw,2.75rem)] leading-tight motion-safe:animate-rise"
+            >
+              {item.food}
+            </p>
+
+            <div aria-live="polite" className="mt-3 min-h-[3.5rem]">
+              {picked ? (
+                <p className="text-[17px] leading-relaxed">
+                  <strong className={correct ? "text-daily" : "text-avoid"}>
+                    {correct
+                      ? "Right. "
+                      : `It's ${answer.label.toLowerCase()}. `}
+                  </strong>
+                  {item.why}
+                </p>
+              ) : (
+                <p className="text-[17px] text-ink-muted">
+                  Daily, sometimes or avoid?
+                </p>
+              )}
+            </div>
+
+            {picked ? (
+              <button
+                type="button"
+                onClick={next}
+                autoFocus
+                className="mt-6 inline-flex h-12 items-center rounded-card bg-ink px-6 font-semibold text-paper hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                {index === total - 1 ? "See my score" : "Next food →"}
+              </button>
+            ) : (
+              <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+                {kinds.map(({ kind, label, dot }) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => choose(kind)}
+                    className="flex h-12 items-center justify-center gap-2 rounded-card border border-ink/20 text-[15px] font-semibold transition-colors hover:border-ink hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn("size-2.5 rounded-full", dot)}
+                    />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

@@ -6,21 +6,21 @@ import { Logo } from "./logo";
 export function SiteFooter() {
   return (
     <footer className="bg-ink text-paper/70">
-      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+      <Container className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
           <Logo tone="paper" />
-          <p className="mt-5 max-w-xs">
-            Teaching every child to read a food label. Part of Label Padhega
-            India.
+          <p className="mt-6 max-w-sm font-display text-2xl leading-snug text-paper">
+            Teaching every child to read a food label.
           </p>
+          <p className="mt-4 eyebrow text-mustard">Label Padhega India</p>
         </div>
 
         <nav aria-label="Footer">
-          <h2 className="font-semibold text-paper">Explore</h2>
-          <ul className="mt-4 space-y-2.5">
+          <h2 className="eyebrow text-paper/50">Explore</h2>
+          <ul className="mt-5 space-y-3">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="hover:text-mustard">
+                <Link href={link.href} className="hover:text-paper">
                   {link.label}
                 </Link>
               </li>
@@ -30,22 +30,32 @@ export function SiteFooter() {
                 href="https://foodpharmer.health"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-mustard"
+                className="hover:text-paper"
               >
-                Better for You product picks
+                Better for You picks ↗
               </a>
             </li>
           </ul>
         </nav>
 
         <div>
-          <h2 className="font-semibold text-paper">Get in touch</h2>
-          <ul className="mt-4 space-y-2.5">
+          <h2 className="eyebrow text-paper/50">Schools</h2>
+          <ul className="mt-5 space-y-3">
+            <li>
+              <Link href={site.routes.signup} className="hover:text-paper">
+                Register your school
+              </Link>
+            </li>
+            <li>
+              <Link href={site.routes.login} className="hover:text-paper">
+                Log in
+              </Link>
+            </li>
             <li>
               {site.contactEmail ? (
                 <a
                   href={`mailto:${site.contactEmail}`}
-                  className="hover:text-mustard"
+                  className="hover:text-paper"
                 >
                   {site.contactEmail}
                 </a>
@@ -53,27 +63,17 @@ export function SiteFooter() {
                 <span className="text-paper/40">Contact email coming soon</span>
               )}
             </li>
-            <li>
-              <Link href={site.routes.login} className="hover:text-mustard">
-                Log in
-              </Link>
-            </li>
-            <li>
-              <Link href={site.routes.signup} className="hover:text-mustard">
-                Register your school
-              </Link>
-            </li>
           </ul>
         </div>
       </Container>
 
-      <div className="border-t border-paper/15">
-        <Container className="flex flex-col gap-3 py-6 text-sm text-paper/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>© Food Pharmer. Free for schools, always.</p>
+      <div className="border-t border-paper/10">
+        <Container className="flex flex-col gap-3 py-6 eyebrow text-paper/40 sm:flex-row sm:items-center sm:justify-between">
+          <p>© Food Pharmer · Free for schools</p>
           <ul className="flex gap-6">
             <li>
               <Link href={site.routes.privacy} className="hover:text-paper">
-                Privacy policy
+                Privacy
               </Link>
             </li>
             <li>
