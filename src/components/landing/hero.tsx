@@ -23,10 +23,10 @@ export function Hero() {
               className="object-cover object-top"
             />
           </div>
-          <p className="mt-3 hidden eyebrow text-ink-muted sm:block xl:text-right">
+          <p className="mt-3 hidden eyebrow text-ink-muted sm:block lg:text-right">
             A Label Padhega India session in a school hall
           </p>
-          <LabelScanner className="absolute -bottom-10 -left-16 hidden w-[23rem] xl:block" />
+          <LabelScanner className="absolute -bottom-10 -left-8 hidden w-[20rem] lg:block xl:-left-16 xl:w-[23rem]" />
         </div>
 
         <div className="flex flex-col justify-center lg:order-1 lg:col-span-6 lg:pr-6">
@@ -75,8 +75,8 @@ export function Hero() {
         </div>
       </Container>
 
-      {/* Below xl the label card sits under the hero instead of over the photo. */}
-      <Container className="pb-16 xl:hidden">
+      {/* On phones and tablets the label card sits under the hero instead of over the photo. */}
+      <Container className="pb-16 lg:hidden">
         <LabelScanner className="mx-auto max-w-md" />
       </Container>
     </section>
