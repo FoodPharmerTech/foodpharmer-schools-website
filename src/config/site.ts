@@ -5,9 +5,10 @@
 export const site = {
   name: "Food Pharmer · Health in Schools",
   shortName: "Health in Schools",
-  // TODO(Q9): contact email and WhatsApp number to show on the site.
-  contactEmail: null as string | null,
-  whatsapp: null as string | null,
+  // Public contact details, shown in the footer (PRD Q9).
+  contactEmail: "pharmerfood@gmail.com" as string | null,
+  // Shown as written; `tel:` links use the digits only.
+  contactPhone: "+91 93266 58867" as string | null,
   routes: {
     signup: "/signup",
     login: "/login",

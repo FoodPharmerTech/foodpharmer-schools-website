@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { Container, Section, SectionIntro } from "@/components/brand/layout";
+import { site } from "@/config/site";
 import { faqs } from "@/content/landing";
 
 export function Faq() {
@@ -29,6 +30,23 @@ export function Faq() {
               </p>
             </details>
           ))}
+          <p className="pt-8 text-lg text-ink-soft">
+            Still have a question? Email{" "}
+            <a
+              href={`mailto:${site.contactEmail}`}
+              className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+            >
+              {site.contactEmail}
+            </a>{" "}
+            or call{" "}
+            <a
+              href={`tel:${site.contactPhone?.replace(/\s/g, "")}`}
+              className="font-semibold whitespace-nowrap text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+            >
+              {site.contactPhone}
+            </a>
+            .
+          </p>
         </div>
       </Container>
     </Section>

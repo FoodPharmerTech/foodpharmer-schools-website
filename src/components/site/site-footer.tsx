@@ -39,7 +39,7 @@ export function SiteFooter() {
         </nav>
 
         <div>
-          <h2 className="eyebrow text-paper/50">Schools</h2>
+          <h2 className="eyebrow text-paper/50">Schools &amp; contact</h2>
           <ul className="mt-5 space-y-3">
             <li>
               <Link href={site.routes.signup} className="hover:text-paper">
@@ -51,18 +51,26 @@ export function SiteFooter() {
                 Log in
               </Link>
             </li>
-            <li>
-              {site.contactEmail ? (
+            {site.contactEmail && (
+              <li>
                 <a
                   href={`mailto:${site.contactEmail}`}
                   className="hover:text-paper"
                 >
                   {site.contactEmail}
                 </a>
-              ) : (
-                <span className="text-paper/40">Contact email coming soon</span>
-              )}
-            </li>
+              </li>
+            )}
+            {site.contactPhone && (
+              <li>
+                <a
+                  href={`tel:${site.contactPhone.replace(/\s/g, "")}`}
+                  className="hover:text-paper"
+                >
+                  {site.contactPhone}
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       </Container>
