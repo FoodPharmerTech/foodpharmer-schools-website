@@ -3,7 +3,6 @@ import Image from "next/image";
 import { Container, Section, SectionIntro } from "@/components/brand/layout";
 import { theClass } from "@/content/landing";
 import classroomSession from "../../../public/images/classroom-session.jpg";
-import { FoodCodeGame } from "./food-code-game";
 
 const codeDot = {
   daily: "bg-daily",
@@ -60,7 +59,7 @@ export function TheClass() {
         </figure>
 
         <div className="mt-20 grid gap-14 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-6">
             <h3 className="border-b-2 border-ink pb-3 eyebrow">
               What students learn
             </h3>
@@ -84,31 +83,33 @@ export function TheClass() {
                 </li>
               ))}
             </ol>
+          </div>
 
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+          <div className="lg:col-span-5 lg:col-start-8">
+            <h3 className="border-b-2 border-ink pb-3 eyebrow">
+              The food code they take home
+            </h3>
+            <ul className="divide-y divide-line">
               {theClass.foodCode.map((c) => (
-                <span
-                  key={c.kind}
-                  className="flex items-center gap-2 text-[15px]"
-                >
+                <li key={c.kind} className="flex items-baseline gap-4 py-5">
                   <span
                     aria-hidden
-                    className={`size-2.5 rounded-full ${codeDot[c.kind]}`}
+                    className={`size-3 shrink-0 translate-y-[-1px] rounded-full ${codeDot[c.kind]}`}
                   />
-                  <strong>{c.title}</strong>
-                  <span className="text-ink-muted">{c.body}</span>
-                </span>
+                  <span>
+                    <span className="block text-xl font-semibold">
+                      {c.title}
+                    </span>
+                    <span className="mt-1 block text-ink-soft">{c.body}</span>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
 
             <p className="mt-8 flex gap-3 border-l-2 border-mustard pl-4 text-ink-soft">
               <Video aria-hidden className="mt-0.5 size-5 shrink-0" />
               {theClass.training}
             </p>
-          </div>
-
-          <div className="lg:col-span-6 lg:col-start-7">
-            <FoodCodeGame />
           </div>
         </div>
       </Container>

@@ -4,7 +4,6 @@ import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { MeetRevant } from "@/components/landing/meet-revant";
-import { RecipesTeaser } from "@/components/landing/recipes-teaser";
 import { StatsStrip } from "@/components/landing/stats-strip";
 import { TheClass } from "@/components/landing/the-class";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -21,7 +20,6 @@ export default function Home() {
         <MeetRevant />
         <HowItWorks />
         <Benefits />
-        <RecipesTeaser />
         <Faq />
         <FinalCta />
       </main>

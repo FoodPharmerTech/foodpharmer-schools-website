@@ -7,7 +7,7 @@ export function Faq() {
     <Section id="faq" aria-labelledby="faq-title">
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-12">
         <SectionIntro
-          number="06"
+          number="05"
           label="FAQ"
           title="Questions schools ask"
           titleId="faq-title"

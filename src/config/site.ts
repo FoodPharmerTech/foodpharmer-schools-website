@@ -11,6 +11,7 @@ export const site = {
   routes: {
     signup: "/signup",
     login: "/login",
+    parents: "/parents",
     recipes: "/recipes",
     privacy: "/privacy",
     terms: "/terms",
@@ -21,6 +22,6 @@ export const navLinks = [
   { href: "/#the-class", label: "The class" },
   { href: "/#about", label: "About Revant" },
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/recipes", label: "Recipes" },
+  { href: "/parents", label: "For parents" },
   { href: "/#faq", label: "FAQ" },
 ] as const;
