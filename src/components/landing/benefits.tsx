@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 import { Container, Section, SectionIntro } from "@/components/brand/layout";
 import { benefits, promises } from "@/content/landing";
-import labelPadhegaKids from "../../../public/images/label-padhega-kids.jpg";
+import studentsCheering from "../../../public/images/students-cheering.jpg";
 
 /** What schools get, and the promises we make in return. */
 export function Benefits() {
@@ -40,8 +40,8 @@ export function Benefits() {
           <figure>
             <div className="relative aspect-[4/3] overflow-hidden rounded-photo">
               <Image
-                src={labelPadhegaKids}
-                alt="School children wearing Label Padhega India t-shirts"
+                src={studentsCheering}
+                alt="Revant Himatsingka with a hall full of cheering school children"
                 fill
                 placeholder="blur"
                 sizes="(min-width: 1024px) 38vw, 100vw"
@@ -49,7 +49,7 @@ export function Benefits() {
               />
             </div>
             <figcaption className="mt-3 eyebrow text-ink-muted">
-              Students after a Label Padhega India session
+              Students cheering during a session with Revant
             </figcaption>
           </figure>
 
