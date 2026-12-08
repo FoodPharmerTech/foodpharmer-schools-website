@@ -2,18 +2,22 @@ import { Plus } from "lucide-react";
 import { Container, Section, SectionIntro } from "@/components/brand/layout";
 import { site } from "@/config/site";
 import { faqs } from "@/content/landing";
+import { FaqIllustration } from "./faq-illustration";
 
 export function Faq() {
   return (
     <Section id="faq" aria-labelledby="faq-title">
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-12">
-        <SectionIntro
-          number="05"
-          label="FAQ"
-          title="Questions schools ask"
-          titleId="faq-title"
-          className="lg:col-span-4"
-        />
+        <div className="lg:col-span-4">
+          <SectionIntro
+            number="05"
+            label="FAQ"
+            title="Questions schools ask"
+            titleId="faq-title"
+          />
+          {/* Fills the empty column on wide screens; hidden on phones and tablets. */}
+          <FaqIllustration className="mt-14 hidden max-w-xs lg:sticky lg:top-28 lg:block" />
+        </div>
 
         <div className="border-t-2 border-ink lg:col-span-7 lg:col-start-6">
           {faqs.map((f) => (

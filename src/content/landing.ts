@@ -69,7 +69,6 @@ export const theClass = {
   inside: [
     { name: "Reading a food label", note: "The core skill" },
     { name: "The marketing game", note: "Spotting tricks on the packet" },
-    { name: "Understanding ingredients", note: "Daily, sometimes, avoid" },
     { name: "Creative activities", note: "Make it stick" },
   ],
   foodCode: [

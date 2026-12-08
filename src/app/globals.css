@@ -25,6 +25,10 @@
   --color-turmeric: #d97b12;
   --color-chilli: #d23c2a;
 
+  /* Indian flag, for the "Label Padhega India" mark */
+  --color-saffron: #ff9933;
+  --color-india-green: #138808;
+
   /* Semantic aliases (point these elsewhere to re-theme) */
   --color-brand: var(--color-mustard);
   --color-surface: var(--color-paper);
@@ -96,7 +100,9 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Slightly see-through, so a selected line never hides the letters of
+   the line above (serif headlines have tall ascenders and descenders). */
 ::selection {
-  background: var(--color-mustard);
+  background: color-mix(in srgb, var(--color-mustard) 55%, transparent);
   color: var(--color-ink);
 }

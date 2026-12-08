@@ -39,7 +39,7 @@ export default function ParentsPage() {
           <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
               <Eyebrow className="text-ink-muted">For parents</Eyebrow>
-              <h1 className="mt-6 font-display text-[clamp(2.6rem,5.6vw,4.8rem)] leading-[1.02] font-medium tracking-[-0.02em] text-balance">
+              <h1 className="mt-6 font-display text-[clamp(2.6rem,5.6vw,4.8rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance">
                 Keep the lesson going{" "}
                 <em className="text-mustard-ink">at home</em>.
               </h1>

@@ -74,7 +74,7 @@ export function Heading({
     <Tag
       id={id}
       className={cn(
-        "font-display text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance",
+        "font-display text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[1.12] font-medium tracking-[-0.015em] text-balance",
         className,
       )}
     >

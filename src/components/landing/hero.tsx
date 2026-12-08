@@ -31,7 +31,7 @@ export function Hero() {
 
         <div className="flex flex-col justify-center lg:order-1 lg:col-span-6 lg:pr-6">
           <Eyebrow className="text-ink-muted">{hero.eyebrow}</Eyebrow>
-          <h1 className="isolate mt-6 font-display text-[clamp(2.75rem,6.2vw,5.4rem)] leading-[0.98] font-medium tracking-[-0.025em] text-balance">
+          <h1 className="isolate mt-6 font-display text-[clamp(2.75rem,6.2vw,5.4rem)] leading-[1.06] font-medium tracking-[-0.025em] text-balance">
             Every child can learn to{" "}
             <em className="relative whitespace-nowrap">
               read a food label

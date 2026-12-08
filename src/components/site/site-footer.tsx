@@ -12,7 +12,11 @@ export function SiteFooter() {
           <p className="mt-6 max-w-sm font-display text-2xl leading-snug text-paper">
             Teaching every child to read a food label.
           </p>
-          <p className="mt-4 eyebrow text-mustard">Label Padhega India</p>
+          <p className="mt-4 eyebrow">
+            <span className="text-saffron">Label</span>{" "}
+            <span className="text-paper">Padhega</span>{" "}
+            <span className="text-india-green">India</span>
+          </p>
         </div>
 
         <nav aria-label="Footer">

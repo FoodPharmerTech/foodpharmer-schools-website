@@ -78,7 +78,7 @@ async function RecipeDetail({ params }: { params: Promise<{ slug: string }> }) {
         </div>
         <div>
           <Eyebrow>{mealLabels[recipe.meal]}</Eyebrow>
-          <h1 className="mt-5 font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02] font-medium tracking-[-0.02em] text-balance">
+          <h1 className="mt-5 font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance">
             {recipe.title}
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-soft">

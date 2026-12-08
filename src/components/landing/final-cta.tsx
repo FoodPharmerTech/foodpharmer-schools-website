@@ -10,7 +10,7 @@ export function FinalCta() {
           <p className="eyebrow">Label Padhega India</p>
           <h2
             id="cta-title"
-            className="mt-5 font-display text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02] font-medium tracking-[-0.02em] text-balance"
+            className="mt-5 font-display text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance"
           >
             Bring the class to your school.
           </h2>

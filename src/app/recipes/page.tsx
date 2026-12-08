@@ -18,7 +18,7 @@ export default function RecipesPage() {
       <main id="main" className="flex-1">
         <Container className="pt-16 pb-10 sm:pt-24">
           <Eyebrow>Healthy tiffin · {recipes.length} recipes</Eyebrow>
-          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1.02] font-medium tracking-[-0.02em] text-balance">
+          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance">
             Tiffins kids finish,{" "}
             <em className="text-mustard-ink">with nothing to hide</em> on the
             label.
