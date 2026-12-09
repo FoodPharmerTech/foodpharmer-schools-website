@@ -2,30 +2,34 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { CodeForm } from "@/components/account/verify-email";
+import { CodeForm } from "@/components/account/verify-phone";
 import { Button } from "@/components/brand/button";
 import {
   Field,
   Notice,
   PasswordInput,
+  PhoneInput,
   TextInput,
   describedBy,
 } from "@/components/forms/fields";
 import { cn } from "@/lib/cn";
-import { isEmail } from "@/lib/validate";
+import { isEmail, isIndianMobile } from "@/lib/validate";
 
 type Method = "password" | "code";
 
-/** Log in with email + password, or email + a one-time code. */
+/** Log in with email + password, or mobile + a WhatsApp code. */
 export function LoginForm() {
   const router = useRouter();
   const [method, setMethod] = useState<Method>("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
   const [codeSent, setCodeSent] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
-    {},
-  );
+  const [errors, setErrors] = useState<{
+    email?: string;
+    password?: string;
+    phone?: string;
+  }>({});
   const [forgot, setForgot] = useState(false);
 
   function switchTo(next: Method) {
@@ -49,12 +53,13 @@ export function LoginForm() {
 
   function onSendCode(e: FormEvent) {
     e.preventDefault();
-    if (!isEmail(email)) {
-      setErrors({ email: "Please enter a valid email address." });
+    if (!isIndianMobile(phone)) {
+      setErrors({ phone: "Please enter a 10-digit mobile number." });
       return;
     }
     setErrors({});
-    // TODO(backend): Supabase signInWithOtp (existing accounts only).
+    // TODO(backend): Supabase signInWithOtp({ phone, channel: "whatsapp" }),
+    // existing accounts only.
     setCodeSent(true);
   }
 
@@ -85,7 +90,7 @@ export function LoginForm() {
         {(
           [
             ["password", "Password"],
-            ["code", "Email code"],
+            ["code", "WhatsApp code"],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -139,7 +144,7 @@ export function LoginForm() {
               }}
               className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
             >
-              Log in with an email code
+              Log in with a WhatsApp code
             </button>
           </p>
         </form>
@@ -154,11 +159,26 @@ export function LoginForm() {
         >
           {forgot && (
             <Notice>
-              No problem. Log in with a code from your email, then set a new
+              No problem. Log in with a code on WhatsApp, then set a new
               password from your account.
             </Notice>
           )}
-          {emailField}
+          <Field
+            id="li-phone"
+            label="Mobile number"
+            error={errors.phone}
+            hint="The WhatsApp number you signed up with."
+          >
+            <PhoneInput
+              id="li-phone"
+              value={phone}
+              onChange={(digits) => {
+                setPhone(digits);
+                setErrors((er) => ({ ...er, phone: undefined }));
+              }}
+              {...describedBy("li-phone", { hint: true, error: errors.phone })}
+            />
+          </Field>
           <Button type="submit" variant="mustard" size="lg" className="w-full">
             Send me a code
           </Button>
@@ -168,7 +188,7 @@ export function LoginForm() {
       {method === "code" && codeSent && (
         <div className="grid gap-4" role="tabpanel">
           <CodeForm
-            email={email}
+            phone={phone}
             submitLabel="Log in"
             onVerified={() => router.push("/dashboard")}
           />
@@ -177,7 +197,7 @@ export function LoginForm() {
             onClick={() => setCodeSent(false)}
             className="justify-self-center text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4"
           >
-            Use a different email
+            Use a different number
           </button>
         </div>
       )}

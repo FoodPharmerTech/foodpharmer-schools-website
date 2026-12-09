@@ -81,7 +81,7 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
       return;
     }
     setSubmitting(true);
-    // TODO(backend): create the Supabase account and send the email code.
+    // TODO(backend): create the Supabase account and send the WhatsApp code.
     // The password is never saved in the browser.
     const account = {
       name: values.name.trim(),
@@ -109,12 +109,7 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
         />
       </Field>
 
-      <Field
-        id="su-email"
-        label="Email"
-        error={errors.email}
-        hint="We'll send a 6-digit code here to confirm it's you."
-      >
+      <Field id="su-email" label="Email" error={errors.email}>
         <TextInput
           id="su-email"
           type="email"
@@ -122,16 +117,21 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
           inputMode="email"
           value={values.email}
           onChange={(e) => set("email", e.target.value)}
-          {...describedBy("su-email", { hint: true, error: errors.email })}
+          {...describedBy("su-email", { error: errors.email })}
         />
       </Field>
 
-      <Field id="su-phone" label="Mobile number" error={errors.phone}>
+      <Field
+        id="su-phone"
+        label="Mobile number"
+        error={errors.phone}
+        hint="Use your WhatsApp number. We'll send a 6-digit code there to confirm it's you."
+      >
         <PhoneInput
           id="su-phone"
           value={values.phone}
           onChange={(digits) => set("phone", digits)}
-          {...describedBy("su-phone", { error: errors.phone })}
+          {...describedBy("su-phone", { hint: true, error: errors.phone })}
         />
       </Field>
 

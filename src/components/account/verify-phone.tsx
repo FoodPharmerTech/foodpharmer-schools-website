@@ -31,14 +31,22 @@ export function useCountdown(seconds: number, key: number) {
   return state.key === key ? state.left : seconds;
 }
 
-/** Enter the 6-digit code we emailed. Shared by sign-up and code login. */
+/** Shows a 10-digit Indian mobile as "+91 98765 43210". */
+export function formatMobile(digits: string) {
+  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`.trim();
+}
+
+/**
+ * Enter the 6-digit code we sent on WhatsApp. Shared by sign-up and code
+ * login.
+ */
 export function CodeForm({
-  email,
+  phone,
   onVerified,
   onResend,
-  submitLabel = "Verify email",
+  submitLabel = "Verify number",
 }: {
-  email: string;
+  phone: string;
   onVerified: () => void;
   onResend?: () => void;
   submitLabel?: string;
@@ -52,15 +60,15 @@ export function CodeForm({
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (code.length !== 6) {
-      setError("Enter all 6 digits from the email.");
+      setError("Enter all 6 digits from WhatsApp.");
       return;
     }
-    // TODO(backend): check the code with Supabase (verifyOtp).
+    // TODO(backend): check the code with Supabase (verifyOtp, type "sms").
     onVerified();
   }
 
   function resend() {
-    // TODO(backend): ask Supabase to send a new code.
+    // TODO(backend): ask Supabase to send a new WhatsApp code.
     onResend?.();
     setSends((n) => n + 1);
     setResent(true);
@@ -71,11 +79,12 @@ export function CodeForm({
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
       <Notice>
-        We sent a 6-digit code to <strong className="break-all">{email}</strong>
-        . It can take a minute to arrive. Check your spam folder too.
+        We sent a 6-digit code on WhatsApp to{" "}
+        <strong className="whitespace-nowrap">{formatMobile(phone)}</strong>. It
+        can take a minute to arrive.
       </Notice>
 
-      <Field id="code" label="Code from the email" error={error}>
+      <Field id="code" label="Code from WhatsApp" error={error}>
         <CodeInput
           id="code"
           value={code}
@@ -115,8 +124,8 @@ export function CodeForm({
   );
 }
 
-/** Sign-up: confirm the email address before going on to the school. */
-export function VerifyEmail() {
+/** Sign-up: confirm the mobile number before going on to the school. */
+export function VerifyPhone() {
   const router = useRouter();
   const draft = useSignupDraft();
 
@@ -141,14 +150,14 @@ export function VerifyEmail() {
   return (
     <div className="grid gap-5">
       <CodeForm
-        email={draft.account.email}
+        phone={draft.account.phone}
         onVerified={() => {
           saveSignupDraft({ verified: true });
           router.push("/signup/school");
         }}
       />
       <p className="text-center text-sm text-ink-soft">
-        Wrong email?{" "}
+        Wrong number?{" "}
         <Link
           href="/signup"
           className="font-semibold text-ink underline decoration-ink/30 underline-offset-4"

@@ -171,7 +171,7 @@ export function PasswordInput({
   );
 }
 
-/** One box for the 6-digit email code; phones can fill it from the email. */
+/** One box for the 6-digit WhatsApp code; phones can fill it in for you. */
 export function CodeInput({
   onChange,
   className,
