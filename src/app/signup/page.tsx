@@ -17,10 +17,7 @@ export default function SignupPage() {
   return (
     <AccountShell>
       <StepTracker current={1} />
-      <AccountHeading
-        eyebrow="Free pilot programme"
-        title="Register your school"
-      >
+      <AccountHeading title="Register your school">
         First, a few details about you. It takes about a minute.
       </AccountHeading>
       <FormCard>
