@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {
+  Anton,
   Instrument_Sans,
   JetBrains_Mono,
   Playfair_Display,
@@ -24,6 +25,15 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// Stand-in for Impact on phones that don't have it (most Android). Not
+// preloaded, so devices with Impact never download it.
+const anton = Anton({
+  variable: "--font-anton",
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Food Pharmer · Health in Schools",
@@ -37,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${instrument.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${playfair.variable} ${instrument.variable} ${jetbrains.variable} ${anton.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

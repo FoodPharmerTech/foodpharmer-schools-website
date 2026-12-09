@@ -68,7 +68,7 @@
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-display: var(--font-playfair), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-impact: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  --font-impact: Impact, var(--font-anton), sans-serif;
 }
 
 /* Small uppercase mono label, e.g. "01 · THE CLASS". */
