@@ -137,7 +137,7 @@ function validate(v: Values): Errors<Key> {
     coName: "Please enter their name.",
     coPhone: "Please enter their mobile number.",
     coEmail: "Please enter their email.",
-    classes: "Choose at least one, or “Not sure yet”.",
+    classes: "Choose at least one.",
   };
   for (const k of requiredKeys(v)) if (!isAnswered(v, k)) e[k] = msg[k];
   if (!e.dmPhone && !v.dmIsMe && !isIndianMobile(v.dmPhone))
