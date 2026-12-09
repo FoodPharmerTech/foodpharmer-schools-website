@@ -4,7 +4,7 @@ import { ArrowRight, Building2, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { FormSkeleton } from "@/components/account/signup-start";
-import { Button, ButtonLink } from "@/components/brand/button";
+import { Button } from "@/components/brand/button";
 import { Field, Select, TextInput } from "@/components/forms/fields";
 import {
   type ListedSchool,
@@ -23,10 +23,10 @@ export function searchSchools(
   q: { name: string; state: string; city: string },
 ) {
   const name = norm(q.name);
-  if (name.length < 2) return [];
+  if (name.length < 2 || !q.state || !q.city.trim()) return [];
   return list
-    .filter((s) => !q.state || s.state === q.state)
-    .filter((s) => !q.city.trim() || norm(s.city).includes(norm(q.city)))
+    .filter((s) => s.state === q.state)
+    .filter((s) => norm(s.city).includes(norm(q.city)))
     .map((s) => ({
       school: s,
       score: norm(s.name).includes(name) ? 1 : nameSimilarity(s.name, q.name),
@@ -44,14 +44,32 @@ export function searchSchools(
 export function FindSchool() {
   const draft = useSignupDraft();
   if (draft === undefined) return <FormSkeleton rows={3} />;
-  return <FindSchoolForm initialName={draft.account?.schoolName ?? ""} />;
+  const saved = draft.school as
+    { schoolName?: string; state?: string; city?: string } | undefined;
+  return (
+    <FindSchoolForm
+      savedSchool={draft.school}
+      initial={{
+        name: saved?.schoolName || draft.account?.schoolName || "",
+        state: saved?.state ?? "",
+        city: saved?.city ?? "",
+      }}
+    />
+  );
 }
 
-function FindSchoolForm({ initialName }: { initialName: string }) {
+function FindSchoolForm({
+  initial,
+  savedSchool,
+}: {
+  initial: { name: string; state: string; city: string };
+  savedSchool?: Record<string, unknown>;
+}) {
   const router = useRouter();
-  const [name, setName] = useState(initialName);
-  const [state, setState] = useState("");
-  const [city, setCity] = useState("");
+  const [name, setName] = useState(initial.name);
+  const [state, setState] = useState(initial.state);
+  const [city, setCity] = useState(initial.city);
+  const placeChosen = Boolean(state && city.trim());
   const [picked, setPicked] = useState<ListedSchool | null>(null);
 
   // TODO(backend): search registered schools in Supabase instead.
@@ -70,6 +88,19 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
       },
     });
     router.push("/dashboard");
+  }
+
+  /** Carry what they typed into the full form, so it isn't asked twice. */
+  function registerNew() {
+    saveSignupDraft({
+      school: {
+        ...savedSchool,
+        schoolName: name.trim(),
+        state,
+        city: city.trim(),
+      },
+    });
+    router.push("/signup/school/new");
   }
 
   return (
@@ -94,10 +125,10 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
           </div>
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field id="fs-state" label="State" optional>
+          <Field id="fs-state" label="State">
             <Select
               id="fs-state"
-              placeholder="Any state"
+              placeholder="Choose a state"
               options={indianStates}
               value={state}
               onChange={(e) => {
@@ -106,9 +137,10 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
               }}
             />
           </Field>
-          <Field id="fs-city" label="City" optional>
+          <Field id="fs-city" label="City">
             <TextInput
               id="fs-city"
+              autoComplete="address-level2"
               value={city}
               onChange={(e) => {
                 setCity(e.target.value);
@@ -123,9 +155,11 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
         <h2 id="fs-results-title" className="mb-3 eyebrow text-ink-muted">
           {name.trim().length < 2
             ? "Type your school's name to search"
-            : results.length
-              ? `${results.length} ${results.length === 1 ? "school" : "schools"} found`
-              : "No registered school matches yet"}
+            : !placeChosen
+              ? "Choose your state and city to see matches"
+              : results.length
+                ? `${results.length} ${results.length === 1 ? "school" : "schools"} found`
+                : "No registered school matches yet"}
         </h2>
 
         {results.length > 0 && (
@@ -188,13 +222,9 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
           You may be the first from your school. Register it in about two
           minutes.
         </p>
-        <ButtonLink
-          href="/signup/school/new"
-          variant="mustard"
-          className="mt-4"
-        >
+        <Button variant="mustard" className="mt-4" onClick={registerNew}>
           Register your school <ArrowRight aria-hidden className="size-4" />
-        </ButtonLink>
+        </Button>
       </div>
     </div>
   );
