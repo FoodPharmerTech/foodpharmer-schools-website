@@ -1,0 +1,186 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState } from "react";
+import { CodeForm } from "@/components/account/verify-email";
+import { Button } from "@/components/brand/button";
+import {
+  Field,
+  Notice,
+  PasswordInput,
+  TextInput,
+  describedBy,
+} from "@/components/forms/fields";
+import { cn } from "@/lib/cn";
+import { isEmail } from "@/lib/validate";
+
+type Method = "password" | "code";
+
+/** Log in with email + password, or email + a one-time code. */
+export function LoginForm() {
+  const router = useRouter();
+  const [method, setMethod] = useState<Method>("password");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
+    {},
+  );
+  const [forgot, setForgot] = useState(false);
+
+  function switchTo(next: Method) {
+    setMethod(next);
+    setErrors({});
+    setCodeSent(false);
+    if (next === "password") setForgot(false);
+  }
+
+  function onPasswordLogin(e: FormEvent) {
+    e.preventDefault();
+    const next = {
+      email: isEmail(email) ? undefined : "Please enter a valid email address.",
+      password: password ? undefined : "Please enter your password.",
+    };
+    setErrors(next);
+    if (next.email || next.password) return;
+    // TODO(backend): Supabase signInWithPassword; show "wrong email or password".
+    router.push("/dashboard");
+  }
+
+  function onSendCode(e: FormEvent) {
+    e.preventDefault();
+    if (!isEmail(email)) {
+      setErrors({ email: "Please enter a valid email address." });
+      return;
+    }
+    setErrors({});
+    // TODO(backend): Supabase signInWithOtp (existing accounts only).
+    setCodeSent(true);
+  }
+
+  const emailField = (
+    <Field id="li-email" label="Email" error={errors.email}>
+      <TextInput
+        id="li-email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => {
+          setEmail(e.target.value);
+          setErrors((er) => ({ ...er, email: undefined }));
+        }}
+        {...describedBy("li-email", { error: errors.email })}
+      />
+    </Field>
+  );
+
+  return (
+    <div className="grid gap-6">
+      <div
+        role="tablist"
+        aria-label="How do you want to log in?"
+        className="grid grid-cols-2 gap-1 rounded-card bg-cream p-1"
+      >
+        {(
+          [
+            ["password", "Password"],
+            ["code", "Email code"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={method === value}
+            onClick={() => switchTo(value)}
+            className={cn(
+              "h-11 rounded-[calc(var(--radius-card)-2px)] text-[15px] font-semibold transition-colors",
+              method === value
+                ? "bg-paper text-ink shadow-[0_1px_2px_rgb(17_17_16/0.08)]"
+                : "text-ink-muted hover:text-ink",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {method === "password" && (
+        <form
+          onSubmit={onPasswordLogin}
+          noValidate
+          className="grid gap-5"
+          role="tabpanel"
+        >
+          {emailField}
+          <Field id="li-password" label="Password" error={errors.password}>
+            <PasswordInput
+              id="li-password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setErrors((er) => ({ ...er, password: undefined }));
+              }}
+              {...describedBy("li-password", { error: errors.password })}
+            />
+          </Field>
+          <Button type="submit" variant="mustard" size="lg" className="w-full">
+            Log in
+          </Button>
+          <p className="text-center text-sm text-ink-soft">
+            Forgot your password?{" "}
+            <button
+              type="button"
+              onClick={() => {
+                switchTo("code");
+                setForgot(true);
+              }}
+              className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+            >
+              Log in with an email code
+            </button>
+          </p>
+        </form>
+      )}
+
+      {method === "code" && !codeSent && (
+        <form
+          onSubmit={onSendCode}
+          noValidate
+          className="grid gap-5"
+          role="tabpanel"
+        >
+          {forgot && (
+            <Notice>
+              No problem. Log in with a code from your email, then set a new
+              password from your account.
+            </Notice>
+          )}
+          {emailField}
+          <Button type="submit" variant="mustard" size="lg" className="w-full">
+            Send me a code
+          </Button>
+        </form>
+      )}
+
+      {method === "code" && codeSent && (
+        <div className="grid gap-4" role="tabpanel">
+          <CodeForm
+            email={email}
+            submitLabel="Log in"
+            onVerified={() => router.push("/dashboard")}
+          />
+          <button
+            type="button"
+            onClick={() => setCodeSent(false)}
+            className="justify-self-center text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4"
+          >
+            Use a different email
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
