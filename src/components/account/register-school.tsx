@@ -8,7 +8,6 @@ import { Button } from "@/components/brand/button";
 import {
   ChoiceGroup,
   Field,
-  Notice,
   PhoneInput,
   Select,
   TextArea,
@@ -192,7 +191,6 @@ function RegisterSchoolForm({
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Errors<Key>>({});
   const [duplicates, setDuplicates] = useState<ListedSchool[] | null>(null);
-  const [submitError, setSubmitError] = useState(false);
 
   const required = requiredKeys(values);
   const answered = required.filter((k) => isAnswered(values, k)).length;
@@ -208,7 +206,6 @@ function RegisterSchoolForm({
       for (const k of Object.keys(patch)) delete cleared[k as Key];
       return cleared;
     });
-    setSubmitError(false);
     setDuplicates(null);
   }
 
@@ -237,7 +234,6 @@ function RegisterSchoolForm({
     const next = validate(resolve(values, me));
     setErrors(next);
     if (hasErrors(next)) {
-      setSubmitError(true);
       const first = Object.keys(next)[0];
       const el =
         document.getElementById(`rs-${first}`) ??
@@ -524,12 +520,6 @@ function RegisterSchoolForm({
             No, mine is different. Register it.
           </Button>
         </div>
-      )}
-
-      {submitError && (
-        <Notice tone="error">
-          A few answers are missing. They&rsquo;re marked in red above.
-        </Notice>
       )}
 
       {!duplicates && (
