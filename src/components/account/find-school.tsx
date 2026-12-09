@@ -44,31 +44,14 @@ export function searchSchools(
 export function FindSchool() {
   const draft = useSignupDraft();
   if (draft === undefined) return <FormSkeleton rows={3} />;
-  const saved = draft.school as
-    { schoolName?: string; state?: string; city?: string } | undefined;
-  return (
-    <FindSchoolForm
-      savedSchool={draft.school}
-      initial={{
-        name: saved?.schoolName || draft.account?.schoolName || "",
-        state: saved?.state ?? "",
-        city: saved?.city ?? "",
-      }}
-    />
-  );
+  return <FindSchoolForm initialName={draft.account?.schoolName ?? ""} />;
 }
 
-function FindSchoolForm({
-  initial,
-  savedSchool,
-}: {
-  initial: { name: string; state: string; city: string };
-  savedSchool?: Record<string, unknown>;
-}) {
+function FindSchoolForm({ initialName }: { initialName: string }) {
   const router = useRouter();
-  const [name, setName] = useState(initial.name);
-  const [state, setState] = useState(initial.state);
-  const [city, setCity] = useState(initial.city);
+  const [name, setName] = useState(initialName);
+  const [state, setState] = useState("");
+  const [city, setCity] = useState("");
   const placeChosen = Boolean(state && city.trim());
   const [picked, setPicked] = useState<ListedSchool | null>(null);
 
@@ -90,16 +73,11 @@ function FindSchoolForm({
     router.push("/dashboard");
   }
 
-  /** Carry what they typed into the full form, so it isn't asked twice. */
+  /**
+   * Search boxes may be half-filled when they give up, so nothing typed
+   * here is copied into the full form; it asks for everything itself.
+   */
   function registerNew() {
-    saveSignupDraft({
-      school: {
-        ...savedSchool,
-        schoolName: name.trim(),
-        state,
-        city: city.trim(),
-      },
-    });
     router.push("/signup/school/new");
   }
 
