@@ -25,6 +25,10 @@
   --color-turmeric: #d97b12;
   --color-chilli: #d23c2a;
 
+  /* Illustration skin tones (the pointing kid) */
+  --color-skin: #c98d62;
+  --color-skin-shade: #a8704a;
+
   /* Indian flag, for the "Label Padhega India" mark */
   --color-saffron: #ff9933;
   --color-india-green: #138808;

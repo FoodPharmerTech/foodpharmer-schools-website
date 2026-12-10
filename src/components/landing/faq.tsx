@@ -6,7 +6,11 @@ import { FaqIllustration } from "./faq-illustration";
 
 export function Faq() {
   return (
-    <Section id="faq" aria-labelledby="faq-title">
+    <Section
+      id="faq"
+      aria-labelledby="faq-title"
+      className="pt-12 sm:pt-16 lg:pt-16"
+    >
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
           <SectionIntro

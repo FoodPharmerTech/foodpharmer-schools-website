@@ -1,13 +1,17 @@
 import { Check } from "lucide-react";
 import Image from "next/image";
 import { Container, Section, SectionIntro } from "@/components/brand/layout";
+import { PointingKid } from "@/components/landing/pointing-kid";
 import { benefits, promises } from "@/content/landing";
 import studentsCheering from "../../../public/images/students-cheering.jpg";
 
 /** What schools get, and the promises we make in return. */
 export function Benefits() {
   return (
-    <Section aria-labelledby="benefits-title">
+    <Section
+      aria-labelledby="benefits-title"
+      className="pb-12 sm:pb-16 lg:pb-16"
+    >
       <Container className="grid gap-16 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
           <SectionIntro
@@ -34,6 +38,7 @@ export function Benefits() {
               </li>
             ))}
           </ol>
+          <PointingKid className="mt-10 ml-auto hidden w-full max-w-[400px] lg:block" />
         </div>
 
         <div className="lg:col-span-5 lg:col-start-8">
