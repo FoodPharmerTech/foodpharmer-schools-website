@@ -57,7 +57,7 @@ export function PointingKid({ className }: { className?: string }) {
         />
         {/* Relaxed arm at the side (viewer's left) */}
         <path
-          d="M86 160 C76 186 73 210 79 231"
+          d="M83 176 C76 196 74 214 79 231"
           stroke={skin}
           strokeWidth="15"
           strokeLinecap="round"
@@ -69,7 +69,7 @@ export function PointingKid({ className }: { className?: string }) {
           d="M92 152 C95 145 104 142 114 142 H146 C156 142 165 145 168 152 L174 242 C150 248 110 248 86 242 Z"
           fill={ink}
         />
-        <path d="M94 148 C84 154 77 166 72 182 L93 188 L102 156 Z" fill={ink} />
+        <path d="M97 146 C83 150 73 164 68 185 L92 191 L102 156 Z" fill={ink} />
 
         {/* Neck and collar */}
         <path d="M120 130 H140 V148 C134 153 126 153 120 148 Z" fill={shade} />
