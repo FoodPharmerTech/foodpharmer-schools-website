@@ -37,7 +37,7 @@
   --color-fg-muted: var(--color-ink-soft);
   --color-daily: var(--color-leaf);
   --color-regular: var(--color-leaf);
-  --color-limited: var(--color-chilli);
+  --color-limited: var(--color-turmeric);
   --color-avoid: var(--color-chilli);
 
   /* Shape: near-square, printed-report corners */
@@ -68,13 +68,13 @@
 @theme inline {
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-display: var(--font-playfair), Georgia, serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-impact: Impact, var(--font-anton), sans-serif;
+  --font-logo: var(--font-bebas), Impact, sans-serif;
 }
 
-/* Small uppercase mono label, e.g. "01 · THE CLASS". */
+/* Small uppercase label, e.g. "01 · THE CLASS". */
 @utility eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: 0.75rem;
   line-height: 1.2;
   letter-spacing: 0.14em;

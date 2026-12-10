@@ -309,7 +309,9 @@ function RegisterSchoolForm({
           <span className="font-semibold text-ink">
             {answered} of {required.length} questions answered
           </span>
-          <span className="font-mono text-ink-muted">{percent}%</span>
+          <span className="font-sans text-ink-muted tabular-nums">
+            {percent}%
+          </span>
         </div>
         <div
           className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"

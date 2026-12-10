@@ -94,7 +94,7 @@ export function StepTracker({ current }: { current: 1 | 2 }) {
           <li key={label} className="flex flex-1 items-center gap-3">
             <span
               className={cn(
-                "inline-flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs",
+                "inline-flex size-7 shrink-0 items-center justify-center rounded-full font-sans text-xs tabular-nums",
                 done && "bg-ink text-paper",
                 active && "bg-mustard text-ink",
                 !done && !active && "border border-ink/25 text-ink-muted",

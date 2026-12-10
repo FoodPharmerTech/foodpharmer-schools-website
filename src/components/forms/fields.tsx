@@ -128,7 +128,7 @@ export function PhoneInput({
 }) {
   return (
     <div className={cn("flex", className)}>
-      <span className="inline-flex h-12 items-center rounded-l-card border border-r-0 border-ink/20 bg-cream px-3 font-mono text-sm text-ink-soft">
+      <span className="inline-flex h-12 items-center rounded-l-card border border-r-0 border-ink/20 bg-cream px-3 font-sans text-sm text-ink-soft tabular-nums">
         +91
       </span>
       <input
@@ -187,7 +187,7 @@ export function CodeInput({
       placeholder="••••••"
       className={cn(
         inputBase,
-        "h-16 text-center font-mono text-3xl tracking-[0.5em] placeholder:tracking-[0.5em]",
+        "h-16 text-center font-sans text-3xl tracking-[0.5em] tabular-nums placeholder:tracking-[0.5em]",
         className,
       )}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}

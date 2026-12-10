@@ -5,9 +5,9 @@ import { useState } from "react";
 import { foodCodeGame, type FoodKind } from "@/content/landing";
 import { cn } from "@/lib/cn";
 
-const kinds: { kind: FoodKind; label: string; dot: string }[] = [
-  { kind: "regular", label: "Regular", dot: "bg-regular" },
-  { kind: "limited", label: "Limited", dot: "bg-limited" },
+const kinds: { kind: FoodKind; label: string; button: string }[] = [
+  { kind: "regular", label: "Regular", button: "bg-regular" },
+  { kind: "limited", label: "Limited", button: "bg-limited" },
 ];
 
 /** "Try a lesson": sort eight foods into the class's regular / limited code. */
@@ -132,17 +132,16 @@ export function FoodCodeGame({ className }: { className?: string }) {
               </button>
             ) : (
               <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-3">
-                {kinds.map(({ kind, label, dot }) => (
+                {kinds.map(({ kind, label, button }) => (
                   <button
                     key={kind}
                     type="button"
                     onClick={() => choose(kind)}
-                    className="flex h-12 items-center justify-center gap-2 rounded-card border border-ink/20 text-[15px] font-semibold transition-colors hover:border-ink hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className={cn(
+                      "flex h-12 items-center justify-center rounded-card text-lg font-bold text-paper transition-[filter] hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                      button,
+                    )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn("size-2.5 rounded-full", dot)}
-                    />
                     {label}
                   </button>
                 ))}

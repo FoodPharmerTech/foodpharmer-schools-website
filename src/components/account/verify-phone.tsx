@@ -105,7 +105,7 @@ export function CodeForm({
         {left > 0 ? (
           <>
             {resent ? "New code sent. " : "Didn\u2019t get it? "}You can ask for
-            another in <span className="font-mono">{left}s</span>.
+            another in <span className="font-sans tabular-nums">{left}s</span>.
           </>
         ) : (
           <>

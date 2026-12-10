@@ -142,7 +142,7 @@ export function SortIllustration({ className }: { className?: string }) {
             x="190"
             y="36"
             textAnchor="middle"
-            className="fill-current font-mono text-[11px] tracking-[0.12em] uppercase"
+            className="fill-current font-sans text-[11px] tracking-[0.12em] uppercase tabular-nums"
           >
             Regular or limited?
           </text>
@@ -172,7 +172,7 @@ export function SortIllustration({ className }: { className?: string }) {
               x={x + 70}
               y="307"
               textAnchor="middle"
-              className="fill-paper font-mono text-[11px] font-semibold tracking-[0.14em] uppercase"
+              className="fill-paper font-sans text-[11px] font-semibold tracking-[0.14em] uppercase tabular-nums"
             >
               {label}
             </text>
@@ -196,7 +196,7 @@ export function SortIllustration({ className }: { className?: string }) {
             <text
               y="44"
               textAnchor="middle"
-              className="fp-sort-label fill-current font-mono text-[10px] tracking-[0.1em] uppercase"
+              className="fp-sort-label fill-current font-sans text-[10px] tracking-[0.1em] uppercase tabular-nums"
               style={{ animationDelay: `${(i * CYCLE) / foods.length}s` }}
             >
               {f.label}

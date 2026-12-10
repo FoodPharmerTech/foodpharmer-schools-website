@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import {
-  Anton,
+  Bebas_Neue,
   Instrument_Sans,
-  JetBrains_Mono,
   Playfair_Display,
 } from "next/font/google";
 import "./globals.css";
 
-// Same families as foodpharmer.health, so the two sites read as one brand:
-// Playfair for headlines, JetBrains Mono for labels. Instrument Sans keeps
-// body text and forms easy to read for teachers and parents.
+// Two fonts across the site: Playfair for headlines, Instrument Sans for
+// everything else (body, forms and the small uppercase labels). The logo
+// alone is set in Bebas Neue.
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
@@ -20,18 +19,11 @@ const instrument = Instrument_Sans({
   subsets: ["latin"],
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-});
-
-// Stand-in for Impact on phones that don't have it (most Android). Not
-// preloaded, so devices with Impact never download it.
-const anton = Anton({
-  variable: "--font-anton",
+// Logo wordmark only.
+const bebas = Bebas_Neue({
+  variable: "--font-bebas",
   subsets: ["latin"],
   weight: "400",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -47,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${instrument.variable} ${jetbrains.variable} ${anton.variable} h-full antialiased`}
+      className={`${playfair.variable} ${instrument.variable} ${bebas.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

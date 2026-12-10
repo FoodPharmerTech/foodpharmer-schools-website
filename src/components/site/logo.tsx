@@ -19,12 +19,12 @@ export function Logo({
       )}
     >
       <span className="flex flex-col leading-none">
-        <span className="font-impact text-[20px] font-normal tracking-normal">
+        <span className="font-logo text-[26px] leading-none font-normal tracking-[0.02em]">
           Food Pharmer
         </span>
         <span
           className={cn(
-            "mt-1 eyebrow font-impact! text-[10px]!",
+            "mt-1 eyebrow font-logo! text-[11px]! font-normal!",
             tone === "ink" ? "text-ink-muted" : "text-paper/60",
           )}
         >

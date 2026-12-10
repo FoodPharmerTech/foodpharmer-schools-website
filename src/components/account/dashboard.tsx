@@ -82,7 +82,7 @@ export function Dashboard() {
               key={s.title}
               className="flex items-start gap-4 rounded-card border border-line bg-paper p-5"
             >
-              <span className="font-mono text-sm text-mustard-ink">
+              <span className="font-sans text-sm text-mustard-ink tabular-nums">
                 0{i + 1}
               </span>
               <div className="flex-1">
