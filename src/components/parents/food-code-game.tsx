@@ -5,12 +5,28 @@ import { useState } from "react";
 import { foodCodeGame, type FoodKind } from "@/content/landing";
 import { cn } from "@/lib/cn";
 
-const kinds: { kind: FoodKind; label: string; button: string }[] = [
-  { kind: "regular", label: "Regular", button: "bg-regular" },
-  { kind: "limited", label: "Limited", button: "bg-limited" },
+const kinds: {
+  kind: FoodKind;
+  label: string;
+  /** Shown when the player picked the other one. */
+  verdict: string;
+  button: string;
+}[] = [
+  {
+    kind: "regular",
+    label: "Regularly",
+    verdict: "This one is fine regularly. ",
+    button: "bg-regular",
+  },
+  {
+    kind: "limited",
+    label: "In Limit",
+    verdict: "This one is best in limit. ",
+    button: "bg-limited",
+  },
 ];
 
-/** "Try a lesson": sort eight foods into the class's regular / limited code. */
+/** "Try a lesson": decide if eight foods are for eating regularly or in limit. */
 export function FoodCodeGame({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<FoodKind | null>(null);
@@ -108,15 +124,13 @@ export function FoodCodeGame({ className }: { className?: string }) {
               {picked ? (
                 <p className="text-[17px] leading-relaxed">
                   <strong className={correct ? "text-daily" : "text-avoid"}>
-                    {correct
-                      ? "Right. "
-                      : `It's ${answer.label.toLowerCase()}. `}
+                    {correct ? "Right. " : answer.verdict}
                   </strong>
                   {item.why}
                 </p>
               ) : (
                 <p className="text-[17px] text-ink-muted">
-                  Regular or limited?
+                  Should your child eat this regularly, or only in limit?
                 </p>
               )}
             </div>

@@ -21,6 +21,9 @@ export const hero = {
  */
 export const sampleLabel = {
   product: "Chocolate cream biscuits",
+  question: "What is this chocolate biscuit mostly made of?",
+  options: ["Chocolate", "Maida", "Milk"],
+  answer: "Maida",
   nutrition: [
     { name: "Energy", value: "490 kcal" },
     { name: "Total sugars", value: "32 g" },
@@ -79,11 +82,15 @@ export const theClass = {
     },
   ],
   foodCode: [
-    { kind: "regular", title: "Regular foods", body: "Good to eat every day." },
+    {
+      kind: "regular",
+      title: "Eat regularly",
+      body: "Fine to eat every day, like fruit, dal or curd.",
+    },
     {
       kind: "limited",
-      title: "Limited foods",
-      body: "Keep for once in a while, in small amounts.",
+      title: "Keep in limit",
+      body: "Only once in a while, in small amounts, like chips or cold drinks.",
     },
   ],
   training:

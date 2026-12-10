@@ -79,11 +79,13 @@ export default function ParentsPage() {
               <SectionIntro
                 number="01"
                 label="Try it together"
-                title="Regular or limited?"
+                title="Regularly or in limit?"
                 titleId="game-title"
               >
-                This is the food code your child learns in class. Sort eight
-                foods and see who scores higher.
+                In class, your child learns a simple food code: some foods are
+                fine to eat regularly, and some are best kept in limit. Go
+                through eight everyday foods together, decide which is which,
+                and see who scores higher.
               </SectionIntro>
               <ul className="mt-10 divide-y divide-line border-t-2 border-ink">
                 {theClass.foodCode.map((c) => (

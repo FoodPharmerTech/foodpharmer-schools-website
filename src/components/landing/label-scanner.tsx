@@ -1,11 +1,11 @@
 "use client";
 
-import { RotateCcw, ScanSearch } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { sampleLabel } from "@/content/landing";
 import { cn } from "@/lib/cn";
 
-type Phase = "idle" | "scanning" | "found";
+type Phase = "ask" | "scanning" | "found";
 
 // Stagger: each of the top ingredients is circled 220 ms after the last.
 const markDelays = sampleLabel.ingredients.map((ing, i) =>
@@ -13,39 +13,36 @@ const markDelays = sampleLabel.ingredients.map((ing, i) =>
 );
 
 /**
- * A real-looking "Nutrition Information" panel that scans itself and circles
- * the first three ingredients, which make up most of the packet: the skill
- * the class teaches. Plays once on load
- * (unless the visitor prefers reduced motion); the button replays it.
+ * A real-looking "Nutrition Information" panel with a one-question quiz:
+ * what is this "chocolate" biscuit mostly made of? After an answer it scans
+ * the label and circles the first three ingredients, which make up most of
+ * the packet: the skill the class teaches.
  */
 export function LabelScanner({ className }: { className?: string }) {
-  const [phase, setPhase] = useState<Phase>("idle");
-  const timers = useRef<number[]>([]);
+  const [phase, setPhase] = useState<Phase>("ask");
+  const [picked, setPicked] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
 
-  const clearTimers = () => {
-    timers.current.forEach((t) => window.clearTimeout(t));
-    timers.current = [];
-  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const scan = useCallback(() => {
-    clearTimers();
+  function choose(option: string) {
+    setPicked(option);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("found");
       return;
     }
     setPhase("scanning");
-    timers.current.push(window.setTimeout(() => setPhase("found"), 1100));
-  }, []);
+    timer.current = window.setTimeout(() => setPhase("found"), 1100);
+  }
 
-  useEffect(() => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (!reduced) timers.current.push(window.setTimeout(scan, 1200));
-    return clearTimers;
-  }, [scan]);
+  function reset() {
+    window.clearTimeout(timer.current);
+    setPicked(null);
+    setPhase("ask");
+  }
 
   const found = phase === "found";
+  const correct = picked === sampleLabel.answer;
 
   return (
     <figure
@@ -134,23 +131,47 @@ export function LabelScanner({ className }: { className?: string }) {
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-        <p aria-live="polite" className="text-[14px] font-semibold text-avoid">
-          {found ? "Mostly maida, sugar and palm oil" : " "}
-        </p>
-        <button
-          type="button"
-          onClick={scan}
-          disabled={phase === "scanning"}
-          className="inline-flex h-9 items-center gap-2 rounded-card bg-ink px-3 eyebrow text-paper transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60"
-        >
-          {found ? (
-            <RotateCcw aria-hidden className="size-3.5" />
-          ) : (
-            <ScanSearch aria-hidden className="size-3.5" />
-          )}
-          {found ? "Scan again" : "Check the top 3"}
-        </button>
+      {/* The quiz */}
+      <div className="mt-4 border-t border-line pt-3" aria-live="polite">
+        {phase === "ask" ? (
+          <>
+            <p className="text-[15px] leading-snug font-semibold">
+              {sampleLabel.question}
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {sampleLabel.options.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => choose(option)}
+                  className="h-10 rounded-card border border-ink/25 text-[14px] font-semibold transition-colors hover:border-ink hover:bg-mustard-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : phase === "scanning" ? (
+          <p className="py-2 text-[14px] text-ink-muted">Reading the label…</p>
+        ) : (
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[14px] leading-snug">
+              <strong className={correct ? "text-daily" : "text-avoid"}>
+                {correct ? "Right! " : `Not ${picked?.toLowerCase()}. `}
+              </strong>
+              Ingredients are listed from most to least, so it&rsquo;s mostly
+              maida, sugar and palm oil.
+            </p>
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-card bg-ink px-3 eyebrow text-paper transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <RotateCcw aria-hidden className="size-3.5" />
+              Again
+            </button>
+          </div>
+        )}
       </div>
     </figure>
   );
