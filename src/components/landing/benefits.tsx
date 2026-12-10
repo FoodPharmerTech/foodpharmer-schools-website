@@ -38,7 +38,7 @@ export function Benefits() {
               </li>
             ))}
           </ol>
-          <PointingKid className="mt-8 ml-auto hidden w-full max-w-[460px] translate-x-[18%] lg:block" />
+          <PointingKid className="mt-8 ml-auto hidden w-full max-w-[460px] translate-x-[26%] lg:block" />
         </div>
 
         <div className="lg:col-span-5 lg:col-start-8">
