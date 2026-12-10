@@ -238,7 +238,7 @@ export const recipes: Recipe[] = [
       "Roll into small laddoos and coat in coconut.",
       "Keeps in a closed box for a week. One or two is enough for a tiffin.",
     ],
-    tip: "No sugar or jaggery added: the dates do the sweetening. If the school is nut-free, use roasted seeds instead.",
+    tip: "No sugar or jaggery added: the dates do the sweetening. If your school doesn’t allow nuts, use roasted seeds instead.",
     swap: { from: "A chocolate bar", to: "Two date and nut laddoos" },
   },
   {

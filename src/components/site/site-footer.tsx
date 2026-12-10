@@ -81,7 +81,7 @@ export function SiteFooter() {
 
       <div className="border-t border-paper/10">
         <Container className="flex flex-col gap-3 py-6 eyebrow text-paper/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© Food Pharmer · Free for schools</p>
+          <p>© Food Pharmer · Label Padhega India</p>
           <ul className="flex gap-6">
             <li>
               <Link href={site.routes.privacy} className="hover:text-paper">

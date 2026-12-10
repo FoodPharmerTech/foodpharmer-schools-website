@@ -4,11 +4,11 @@
  */
 
 export const hero = {
-  eyebrow: "A free pilot programme for Indian schools",
+  eyebrow: "A pilot programme for Indian schools",
   title: "Every child can learn to read a food label.",
   body: "A 30-minute video class by Revant Himatsingka, the Label Man of India, followed by 30 minutes of activities led by your teachers. We train your teachers online beforehand.",
   facts: [
-    "Free for schools",
+    "Online teacher training",
     "30-min video + 30-min activities",
     "Certificate for every student",
   ],
@@ -113,7 +113,7 @@ export const steps = [
 
 export const promises = [
   "We never sell or promote any product.",
-  "It's free for your school. No hidden costs.",
+  "There is no cost to your school.",
   "Revant teaches on video. Your teachers lead the room.",
   "Teacher training is online. No one travels.",
   "Videos play safely on this website. Offline copy on request.",
@@ -140,8 +140,8 @@ export const faqs = [
     a: "Revant started Food Pharmer because he kept seeing how easily all of us get fooled by what\u2019s written on the front of a packet: \u201c100% real\u201d, \u201cfresh\u201d, \u201cmade with real fruit\u201d. Children are the most targeted of all. This class teaches them the tricks companies use, and how to read the label instead, so it becomes a habit from an early age. It\u2019s a skill a school can give a child for life.",
   },
   {
-    q: "Is it really free?",
-    a: "Yes. There is no cost to your school, and no brand is ever promoted.",
+    q: "Is there any cost?",
+    a: "No. There is no cost to your school, and no brand is ever promoted.",
   },
   {
     q: "How long is the class?",

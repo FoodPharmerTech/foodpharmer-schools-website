@@ -8,7 +8,7 @@ import { recipes } from "@/content/recipes";
 export const metadata: Metadata = {
   title: "Healthy tiffin recipes",
   description:
-    "Quick, label-smart Indian tiffin recipes for school lunchboxes. Free for parents and teachers.",
+    "Quick, label-smart Indian tiffin recipes for school lunchboxes, for parents and teachers.",
 };
 
 export default function RecipesPage() {
@@ -41,8 +41,8 @@ export default function RecipesPage() {
             >
               Unsplash
             </a>
-            , free to use. Recipes are for general guidance. Check for allergies
-            before packing.
+            . Recipes are for general guidance. Check for allergies before
+            packing.
           </p>
         </Container>
       </main>
