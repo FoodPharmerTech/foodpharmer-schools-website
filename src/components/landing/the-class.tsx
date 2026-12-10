@@ -81,7 +81,7 @@ export function TheClass() {
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8">
-            <SortIllustration className="hidden -translate-x-[3%] -translate-y-[3%] lg:block" />
+            <SortIllustration className="hidden -translate-x-[4%] -translate-y-[4%] lg:block" />
 
             <p className="flex gap-3 border-l-2 border-mustard pl-4 text-ink-soft lg:mt-10">
               <Video aria-hidden className="mt-0.5 size-5 shrink-0" />
