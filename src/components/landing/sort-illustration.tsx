@@ -1,6 +1,6 @@
 /**
  * Line drawing for the class section on wide screens: foods drop in one at
- * a time and are sorted into "Regular" or "Limited", the food code students
+ * a time and are sorted into "Regularly" or "In limit", the food code students
  * learn in class. Pure SVG + CSS, decorative only. With reduced motion it
  * shows the finished sort, still.
  */
@@ -129,9 +129,9 @@ export function SortIllustration({ className }: { className?: string }) {
         {/* The question, like a card held up in class */}
         <g className="fp-sort-q">
           <rect
-            x="110"
+            x="90"
             y="14"
-            width="160"
+            width="200"
             height="34"
             rx="3"
             fill="var(--color-paper)"
@@ -144,15 +144,15 @@ export function SortIllustration({ className }: { className?: string }) {
             textAnchor="middle"
             className="fill-current font-sans text-[11px] tracking-[0.12em] uppercase tabular-nums"
           >
-            Regular or limited?
+            Regularly or in limit?
           </text>
         </g>
 
         {/* Two trays */}
         {(
           [
-            ["regular", 40, "Regular", "var(--color-regular)"],
-            ["limited", 200, "Limited", "var(--color-limited)"],
+            ["regular", 40, "Regularly", "var(--color-regular)"],
+            ["limited", 200, "In limit", "var(--color-limited)"],
           ] as const
         ).map(([id, x, label, colour]) => (
           <g key={id}>
@@ -241,7 +241,8 @@ export function SortIllustration({ className }: { className?: string }) {
         `}</style>
       </svg>
       <figcaption className="mt-4 eyebrow text-ink-muted">
-        In class, students sort real foods into regular and limited.
+        In class, students sort real foods into what to eat regularly and what
+        to keep in limit.
       </figcaption>
     </figure>
   );
