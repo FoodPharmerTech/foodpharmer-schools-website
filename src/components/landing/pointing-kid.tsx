@@ -15,7 +15,7 @@ const shade = "var(--color-skin-shade)";
 
 export function PointingKid({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 420 330" fill="none" aria-hidden className={className}>
+    <svg viewBox="50 30 300 300" fill="none" aria-hidden className={className}>
       {/* Ground shadow */}
       <ellipse
         className="kid-shadow"
@@ -153,44 +153,46 @@ export function PointingKid({ className }: { className?: string }) {
           />
         </g>
 
-        {/* Pointing arm: eases up and down from the shoulder */}
+        {/* Pointing arm. Drawn along +x from the shoulder, then placed.
+            Outer group eases up and down; inner group does the poke. */}
         <g className="kid-arm">
-          <path
-            d="M176 157 L206 150"
-            stroke={skin}
-            strokeWidth="15"
-            strokeLinecap="round"
-          />
-          {/* Sleeve over the upper arm */}
-          <path
-            d="M146 146 L186.5 140.9 C193 152 194 159 192.1 166.3 L160 175 C152 166 148 156 146 146 Z"
-            fill={ink}
-          />
-
-          {/* Forearm + hand: a small poke from the elbow */}
-          <g className="kid-forearm">
-            <path
-              d="M206 150 L246 138"
-              stroke={skin}
-              strokeWidth="14"
-              strokeLinecap="round"
-            />
-            <g transform="translate(246 138) rotate(-17)">
-              {/* Fist */}
-              <rect x="-4" y="-9" width="25" height="20" rx="9" fill={skin} />
-              {/* Index finger */}
-              <rect x="14" y="-9" width="28" height="8" rx="4" fill={skin} />
-              {/* Thumb resting on the curled fingers */}
-              <rect x="3" y="-13" width="15" height="7" rx="3.5" fill={skin} />
+          <g transform="translate(160 158) rotate(-10) scale(.92)">
+            <g className="kid-jab">
+              {/* Arm, tapering from shoulder to wrist */}
               <path
-                d="M4 -6 C9 -5 14 -5 18 -6"
+                d="M0 -8.5 C16 -9.5 34 -8.5 48 -7.5 C62 -7 78 -6.4 92 -5.8 L92 5.8 C78 6.4 62 7 48 7.5 C34 8.5 16 9.5 0 9.5 Z"
+                fill={skin}
+              />
+              <path
+                d="M52 5.5 C66 5 78 4.6 90 4.2"
                 stroke={shade}
-                strokeWidth="1.4"
+                strokeOpacity=".45"
+                strokeWidth="2"
                 strokeLinecap="round"
               />
-              {/* Finger creases */}
+
+              {/* Hand: back of the hand, curled fingers, thumb on top,
+                  index finger out */}
               <path
-                d="M17 -1 H30 M15 4 H20 M14 8 H19"
+                d="M89 -6 C96 -9.5 106 -9.5 112.5 -7 L114 3 C112.5 9.5 104 11.5 97 10.5 C93 9.8 90 7.5 89 4.5 Z"
+                fill={skin}
+              />
+              <path
+                d="M109 -6.8 L134 -5.6 C138.6 -5.4 138.6 1.4 134 1.6 L109 2.2 Z"
+                fill={skin}
+              />
+              <path
+                d="M112 2.2 C115 3.5 115.5 7 112.5 8.6 M106.5 3 C109.5 4.2 110 7.8 107 9.6"
+                stroke={shade}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M95 -7.5 C101 -11.5 109.5 -11.5 113 -9.2 C114.6 -8 113.6 -5.8 111.4 -5.8 C106 -5.6 100.5 -4.8 96.5 -4 Z"
+                fill={skin}
+              />
+              <path
+                d="M97.5 -4.4 C102.5 -5.4 107.5 -5.8 111.4 -5.8"
                 stroke={shade}
                 strokeWidth="1.4"
                 strokeLinecap="round"
@@ -203,11 +205,24 @@ export function PointingKid({ className }: { className?: string }) {
                 strokeWidth="3.5"
                 strokeLinecap="round"
               >
-                <path d="M51 -15 L62 -25" pathLength={1} />
-                <path d="M53 -5 H68" pathLength={1} />
-                <path d="M51 5 L62 15" pathLength={1} />
+                <path d="M146 -11 L156 -20" pathLength={1} />
+                <path d="M148 -2 H162" pathLength={1} />
+                <path d="M146 7 L156 16" pathLength={1} />
               </g>
             </g>
+
+            {/* Short sleeve over the shoulder (stays put during the poke) */}
+            <path
+              d="M-16 -14 C0 -16.5 18 -15.5 30 -12.5 C33.5 -4.5 33.5 6.5 30 13.5 C16 15.5 0 16.5 -14 15 Z"
+              fill={ink}
+            />
+            <path
+              d="M28.5 -11 C31.5 -4 31.5 6 28.5 12"
+              stroke="var(--color-paper)"
+              strokeOpacity=".15"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </g>
         </g>
       </g>
@@ -215,7 +230,7 @@ export function PointingKid({ className }: { className?: string }) {
       <style>{`
         .kid-ping path { stroke-dasharray: 1; stroke-dashoffset: 1; }
         @media (prefers-reduced-motion: no-preference) {
-          .kid-body, .kid-head, .kid-arm, .kid-forearm, .kid-shadow {
+          .kid-body, .kid-head, .kid-arm, .kid-jab, .kid-shadow {
             will-change: transform;
           }
           /* Breath: 2.6s each way, sine-like */
@@ -232,13 +247,10 @@ export function PointingKid({ className }: { className?: string }) {
             animation: kid-tilt 5.2s cubic-bezier(.37,0,.63,1) infinite alternate;
           }
           .kid-arm {
-            transform-origin: 160px 160px;
+            transform-origin: 160px 158px;
             animation: kid-arm 2.6s cubic-bezier(.37,0,.63,1) infinite alternate;
           }
-          .kid-forearm {
-            transform-origin: 206px 150px;
-            animation: kid-poke 4s infinite;
-          }
+          .kid-jab { animation: kid-poke 4s infinite; }
           .kid-eyes {
             transform-box: fill-box;
             transform-origin: center;
@@ -267,13 +279,13 @@ export function PointingKid({ className }: { className?: string }) {
           from { transform: rotate(1deg); }
           to   { transform: rotate(-2.5deg); }
         }
-        /* Two soft pokes, then a rest */
+        /* Two soft pokes along the arm, then a rest */
         @keyframes kid-poke {
-          0%, 50%, 100% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.33,0,.2,1); }
-          58%           { transform: rotate(-7deg); animation-timing-function: cubic-bezier(.5,0,.5,1); }
-          67%           { transform: rotate(0deg); animation-timing-function: cubic-bezier(.33,0,.2,1); }
-          75%           { transform: rotate(-7deg); animation-timing-function: cubic-bezier(.5,0,.5,1); }
-          85%           { transform: rotate(0deg); }
+          0%, 50%, 100% { transform: translateX(0); animation-timing-function: cubic-bezier(.33,0,.2,1); }
+          58%           { transform: translateX(5px); animation-timing-function: cubic-bezier(.5,0,.5,1); }
+          67%           { transform: translateX(0); animation-timing-function: cubic-bezier(.33,0,.2,1); }
+          75%           { transform: translateX(5px); animation-timing-function: cubic-bezier(.5,0,.5,1); }
+          85%           { transform: translateX(0); }
         }
         /* Lines draw out on the second poke, then fade */
         @keyframes kid-ping {
