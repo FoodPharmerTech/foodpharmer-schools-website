@@ -48,7 +48,7 @@ export const revant = {
   facts: [
     "Left a corporate job in the US to make every Indian health-literate.",
     "Took big food brands to court, and got products changed.",
-    "Started the Sugar Board movement, which CBSE asked its schools to adopt.",
+    "Started Label Padhega India and the Sugar Board movement.",
     "Received an honorary doctorate for his work on public health.",
   ],
 };
@@ -63,7 +63,7 @@ export const theClass = {
     {
       minutes: "Next 30 minutes",
       title: "Activities",
-      body: "Students put the video into practice. They read real food packets, find the hidden sugar and spot the marketing tricks. Your teacher runs it with our simple step-by-step notes.",
+      body: "Students put the video into practice. They read real food packets and spot the marketing tricks. Your teacher runs it with our simple step-by-step notes.",
     },
   ],
   inside: [
@@ -96,7 +96,7 @@ export const steps = [
   },
   {
     title: "Take it home",
-    body: "Students get certificates and a take-home mission to do with their parents. Parents scan the QR code on it to watch the video.",
+    body: "Students get certificates and a take-home mission to do with their parents.",
   },
 ];
 
@@ -115,7 +115,7 @@ export const benefits = [
   },
   {
     title: "Parents notice",
-    body: "Kids take home a family mission. Parents see them swap sugary snacks.",
+    body: "Kids take home a family mission. Parents see them swap highly processed foods for better choices.",
   },
   {
     title: "A video of your day",
@@ -126,7 +126,7 @@ export const benefits = [
 export const faqs = [
   {
     q: "Why are we doing this?",
-    a: "Revant started Food Pharmer because he kept seeing how easily all of us get fooled by what\u2019s written on the front of a packet: \u201chealthy\u201d, \u201cno added sugar\u201d, \u201cmade with real fruit\u201d. Children are the most targeted of all. This class teaches them the tricks companies use, and how to read the label instead, so it becomes a habit from an early age. It\u2019s a skill a school can give a child for life.",
+    a: "Revant started Food Pharmer because he kept seeing how easily all of us get fooled by what\u2019s written on the front of a packet: \u201c100% real\u201d, \u201cfresh\u201d, \u201cmade with real fruit\u201d. Children are the most targeted of all. This class teaches them the tricks companies use, and how to read the label instead, so it becomes a habit from an early age. It\u2019s a skill a school can give a child for life.",
   },
   {
     q: "Is it really free?",

@@ -20,106 +20,98 @@ const ink = "currentColor";
 
 const foods: Food[] = [
   {
-    id: "banana",
-    label: "Banana",
+    id: "apple",
+    label: "Apple",
     to: "regular",
     rest: [92, 262],
     art: (
       <g strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
         <path
-          d="M-26 -6 C-18 16 14 20 28 -4 C18 6 -10 8 -22 -10 Z"
-          fill="var(--color-mustard)"
+          d="M0 -12 C-8 -20 -24 -16 -24 0 C-24 14 -12 24 -4 20 C-2 19 2 19 4 20 C12 24 24 14 24 0 C24 -16 8 -20 0 -12 Z"
+          fill="var(--color-leaf)"
+          fillOpacity=".8"
           stroke={ink}
         />
-        <path d="M28 -4 L32 -10" stroke={ink} />
+        <path d="M0 -12 C0 -18 2 -22 4 -24" stroke={ink} />
+        <path
+          d="M3 -19 C8 -26 16 -24 18 -20 C12 -16 6 -16 3 -19 Z"
+          fill="var(--color-leaf)"
+          stroke={ink}
+        />
       </g>
     ),
   },
   {
-    id: "juice",
-    label: "Fruit juice",
+    id: "chips",
+    label: "Potato chips",
     to: "limited",
     rest: [290, 258],
     art: (
       <g strokeWidth="1.75" strokeLinejoin="round">
-        <rect
-          x="-16"
-          y="-26"
-          width="32"
-          height="50"
+        <path
+          d="M-20 -26 L-14 -30 L-8 -26 L-2 -30 L4 -26 L10 -30 L16 -26 L20 -28 C24 -6 24 6 20 26 L14 22 L8 26 L2 22 L-4 26 L-10 22 L-16 26 L-20 24 C-24 6 -24 -6 -20 -26 Z"
           fill="var(--color-paper)"
           stroke={ink}
         />
-        <path d="M-16 -16 H16" stroke={ink} />
-        <path d="M6 -26 L12 -40 L20 -40" stroke={ink} strokeLinecap="round" />
-        <circle cx="0" cy="2" r="8" fill="var(--color-chilli)" opacity=".85" />
-        <rect x="-10" y="14" width="20" height="3" fill={ink} opacity=".4" />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="11"
+          ry="8"
+          fill="var(--color-chilli)"
+          opacity=".85"
+        />
+        <rect x="-10" y="13" width="20" height="3" fill={ink} opacity=".4" />
       </g>
     ),
   },
   {
-    id: "chana",
-    label: "Roasted chana",
+    id: "carrot",
+    label: "Carrot",
     to: "regular",
     rest: [146, 262],
     art: (
-      <g strokeWidth="1.75" strokeLinecap="round">
-        {[
-          [-12, -6],
-          [-2, -9],
-          [8, -6],
-          [-7, -1],
-          [3, -2],
-          [13, -1],
-        ].map(([x, y]) => (
-          <circle
-            key={`${x}${y}`}
-            cx={x}
-            cy={y}
-            r="4"
-            fill="var(--color-mustard-wash)"
-            stroke={ink}
-          />
-        ))}
+      <g strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
         <path
-          d="M-22 0 H22 C20 16 10 20 0 20 C-10 20 -20 16 -22 0 Z"
-          fill="var(--color-paper)"
-          stroke={ink}
-          strokeLinejoin="round"
+          d="M-6 -14 C-10 -22 -8 -28 -4 -30 M0 -14 C0 -24 2 -30 6 -32 M6 -14 C10 -20 14 -24 18 -24"
+          stroke="var(--color-leaf)"
+          strokeWidth="2.5"
         />
+        <path
+          d="M-10 -14 C-4 -18 6 -18 10 -14 C10 0 4 16 0 26 C-4 16 -10 0 -10 -14 Z"
+          fill="var(--color-mustard)"
+          stroke={ink}
+        />
+        <path d="M-6 -4 H-1 M2 6 H6 M-4 14 H0" stroke={ink} />
       </g>
     ),
   },
   {
-    id: "biscuits",
-    label: "Cream biscuits",
+    id: "chocolate",
+    label: "Chocolate bar",
     to: "limited",
     rest: [238, 262],
     art: (
       <g strokeWidth="1.75" strokeLinejoin="round">
-        <path
-          d="M-30 -14 L-26 -18 L-22 -14 L-18 -18 L-14 -14 L-10 -18 L-6 -14 L-2 -18 L2 -14 L6 -18 L10 -14 L14 -18 L18 -14 L22 -18 L26 -14 L30 -18"
-          stroke={ink}
-          fill="none"
-        />
+        {/* Bare squares of chocolate on the left */}
         <rect
           x="-30"
           y="-14"
-          width="60"
+          width="34"
           height="30"
-          fill="var(--color-paper)"
+          rx="2"
+          fill="var(--color-chilli)"
+          fillOpacity=".55"
           stroke={ink}
         />
-        {[-14, 0, 14].map((x) => (
-          <circle
-            key={x}
-            cx={x}
-            cy="1"
-            r="6"
-            fill="var(--color-mustard)"
-            stroke={ink}
-          />
-        ))}
+        <path d="M-13 -14 V16 M-30 1 H4" stroke={ink} strokeWidth="1.25" />
+        {/* Wrapper still on the right, with a torn edge */}
+        <path
+          d="M-2 -16 L4 -10 L-2 -4 L4 2 L-2 8 L4 14 L-2 18 H30 V-16 Z"
+          fill="var(--color-mustard)"
+          stroke={ink}
+        />
+        <path d="M10 -4 H24 M10 4 H20" stroke={ink} strokeLinecap="round" />
       </g>
     ),
   },
