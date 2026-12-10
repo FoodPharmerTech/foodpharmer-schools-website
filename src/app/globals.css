@@ -32,6 +32,7 @@
   /* Indian flag, for the "Label Padhega India" mark */
   --color-saffron: #ff9933;
   --color-india-green: #138808;
+  --color-india-green-light: #3fbf4a; /* green that reads on black */
 
   /* Semantic aliases (point these elsewhere to re-theme) */
   --color-brand: var(--color-mustard);
