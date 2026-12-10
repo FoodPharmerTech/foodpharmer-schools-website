@@ -4,7 +4,7 @@
  */
 
 export const hero = {
-  eyebrow: "A pilot programme for Indian schools",
+  eyebrow: "A food-label programme for Indian schools",
   title: "Every child can learn to read a food label.",
   body: "A 30-minute video class by Revant Himatsingka, the Label Man of India, followed by 30 minutes of activities led by your teachers. We train your teachers online beforehand.",
   facts: [

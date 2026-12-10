@@ -10,7 +10,7 @@ import { SignupStart } from "@/components/account/signup-start";
 export const metadata: Metadata = {
   title: "Register your school",
   description:
-    "Sign up for the Food Pharmer Health in Schools pilot. It takes about two minutes.",
+    "Sign up your school for Food Pharmer Health in Schools. It takes about two minutes.",
 };
 
 export default function SignupPage() {
