@@ -7,18 +7,15 @@ import { cn } from "@/lib/cn";
 
 type Phase = "idle" | "scanning" | "found";
 
-const sugarCount = sampleLabel.ingredients.filter((i) => i.sugar).length;
-
-// Stagger: each sugar word is circled 160 ms after the previous one.
-const markDelays = sampleLabel.ingredients.map(
-  (ing, i) =>
-    sampleLabel.ingredients.slice(0, i).filter((x) => x.sugar).length *
-    (ing.sugar ? 160 : 0),
+// Stagger: each of the top ingredients is circled 220 ms after the last.
+const markDelays = sampleLabel.ingredients.map((ing, i) =>
+  ing.top ? i * 220 : 0,
 );
 
 /**
  * A real-looking "Nutrition Information" panel that scans itself and circles
- * every name for sugar: the skill the class teaches. Plays once on load
+ * the first three ingredients, which make up most of the packet: the skill
+ * the class teaches. Plays once on load
  * (unless the visitor prefers reduced motion); the button replays it.
  */
 export function LabelScanner({ className }: { className?: string }) {
@@ -73,10 +70,7 @@ export function LabelScanner({ className }: { className?: string }) {
         {sampleLabel.nutrition.map((row) => (
           <div
             key={row.name}
-            className={cn(
-              "flex justify-between border-b border-ink/40 px-1 py-1 transition-colors duration-500",
-              row.sugar && found && "bg-mustard font-bold",
-            )}
+            className="flex justify-between border-b border-ink/40 px-1 py-1"
           >
             <dt>{row.name}</dt>
             <dd className="tabular-nums">{row.value}</dd>
@@ -88,40 +82,41 @@ export function LabelScanner({ className }: { className?: string }) {
         <p className="text-[13px] leading-[2.2]">
           <strong>Ingredients: </strong>
           {sampleLabel.ingredients.map((ing, i) => {
-            const isSugar = Boolean(ing.sugar);
+            const isTop = Boolean(ing.top);
             return (
               <span key={ing.text}>
                 <span
                   className={cn(
                     "relative inline-block transition-colors duration-300",
-                    isSugar && found && "font-bold text-avoid",
+                    isTop && found && "font-bold text-avoid",
                   )}
                   style={{ transitionDelay: `${markDelays[i]}ms` }}
                 >
                   {ing.text}
-                  {isSugar && (
+                  {isTop && (
                     // Hand-drawn pen circle, like a teacher marking the label.
                     <svg
                       aria-hidden
                       viewBox="0 0 100 40"
                       preserveAspectRatio="none"
                       className="pointer-events-none absolute -top-1 -left-2 h-[calc(100%+0.5rem)] w-[calc(100%+1rem)] overflow-visible"
+                      // Revealed left to right, like a pen going round it.
+                      style={{
+                        clipPath: found
+                          ? "inset(-4px -4px -4px -4px)"
+                          : "inset(-4px 100% -4px -4px)",
+                        transition: found
+                          ? `clip-path 500ms ease-out ${markDelays[i]}ms`
+                          : "none",
+                      }}
                     >
                       <path
-                        d="M8 22C6 8 40 3 70 5s32 14 22 24-58 12-78 2C4 25 8 13 30 8"
+                        d="M12 5C40 1 78 2 92 6C99 11 99 30 92 35C78 40 22 40 8 35C1 30 1 11 8 6C10 5 16 3 24 3"
                         fill="none"
                         stroke="var(--color-avoid)"
                         strokeWidth="2"
                         strokeLinecap="round"
                         vectorEffect="non-scaling-stroke"
-                        pathLength={1}
-                        style={{
-                          strokeDasharray: 1,
-                          strokeDashoffset: found ? 0 : 1,
-                          transition: found
-                            ? `stroke-dashoffset 450ms ease-out ${markDelays[i]}ms`
-                            : "none",
-                        }}
                       />
                     </svg>
                   )}
@@ -141,7 +136,7 @@ export function LabelScanner({ className }: { className?: string }) {
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
         <p aria-live="polite" className="text-[14px] font-semibold text-avoid">
-          {found ? `${sugarCount} names for sugar` : " "}
+          {found ? "Mostly maida, sugar and palm oil" : " "}
         </p>
         <button
           type="button"
@@ -154,7 +149,7 @@ export function LabelScanner({ className }: { className?: string }) {
           ) : (
             <ScanSearch aria-hidden className="size-3.5" />
           )}
-          {found ? "Scan again" : "Find the sugar"}
+          {found ? "Scan again" : "Check the top 3"}
         </button>
       </div>
     </figure>

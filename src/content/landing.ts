@@ -14,23 +14,27 @@ export const hero = {
   ],
 };
 
-/** Sample label for the hero demo. Illustrative only, not a real product. */
+/**
+ * Sample label for the hero demo. Illustrative only, not a real product.
+ * Ingredients are listed by weight, so the first three (`top`) make up most
+ * of the packet: that is what the demo circles.
+ */
 export const sampleLabel = {
   product: "Chocolate cream biscuits",
   nutrition: [
     { name: "Energy", value: "490 kcal" },
-    { name: "Total sugars", value: "32 g", sugar: true },
+    { name: "Total sugars", value: "32 g" },
     { name: "Protein", value: "6 g" },
   ],
   ingredients: [
-    { text: "Refined wheat flour (maida)" },
-    { text: "Sugar", sugar: true },
-    { text: "Palm oil" },
-    { text: "Invert syrup", sugar: true },
+    { text: "Refined wheat flour (maida)", top: true },
+    { text: "Sugar", top: true },
+    { text: "Palm oil", top: true },
+    { text: "Invert syrup" },
     { text: "Cocoa solids" },
-    { text: "Maltodextrin", sugar: true },
+    { text: "Maltodextrin" },
     { text: "Milk solids" },
-    { text: "Liquid glucose", sugar: true },
+    { text: "Liquid glucose" },
     { text: "Salt" },
     { text: "Emulsifier (322)" },
   ],
