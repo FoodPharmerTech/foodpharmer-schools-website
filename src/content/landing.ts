@@ -48,7 +48,7 @@ export const revant = {
   facts: [
     "Left a corporate job in the US to make every Indian health-literate.",
     "Took big food brands to court, and got products changed.",
-    "Started Label Padhega India, now followed by 7 million people.",
+    "Started the Sugar Board movement, which CBSE asked its schools to adopt.",
     "Received an honorary doctorate for his work on public health.",
   ],
 };
@@ -58,30 +58,32 @@ export const theClass = {
     {
       minutes: "First 30 minutes",
       title: "Video class by Revant",
-      body: "Played in your classroom. Your teacher guides the room.",
+      body: "Revant shows students how to read a food label and how packets trick us. Your teacher plays it in class and keeps the room with him.",
     },
     {
       minutes: "Next 30 minutes",
       title: "Activities",
-      body: "Run by your teacher, so the lesson sticks.",
+      body: "Students put the video into practice. They read real food packets, find the hidden sugar and spot the marketing tricks. Your teacher runs it with our simple step-by-step notes.",
     },
   ],
   inside: [
     { name: "Reading a food label", note: "The core skill" },
     { name: "The marketing game", note: "Spotting tricks on the packet" },
-    { name: "Creative activities", note: "Make it stick" },
+    {
+      name: "Hands-on activities",
+      note: "Reading real packets in class, so the skill sticks",
+    },
   ],
   foodCode: [
-    { kind: "daily", title: "Daily foods", body: "Good to eat every day." },
+    { kind: "regular", title: "Regular foods", body: "Good to eat every day." },
     {
-      kind: "sometimes",
-      title: "Sometimes foods",
-      body: "Fine once in a while.",
+      kind: "limited",
+      title: "Limited foods",
+      body: "Keep for once in a while, in small amounts.",
     },
-    { kind: "avoid", title: "Avoid foods", body: "Best left on the shelf." },
   ],
   training:
-    "Before class, your teachers join a 1-hour live training on Google Meet. No travel needed.",
+    "Before class day, your teachers join a 1-hour live training on Google Meet with the Food Pharmer team. We walk through the video, show them how to run each activity and answer their questions. No travel, and nothing to prepare.",
 } as const;
 
 export const steps = [
@@ -92,7 +94,10 @@ export const steps = [
     title: "Run the class",
     body: "Play the video on class day and do the activities.",
   },
-  { title: "Share", body: "Print certificates. Send the parent QR code home." },
+  {
+    title: "Take it home",
+    body: "Students get certificates and a take-home mission to do with their parents. Parents scan the QR code on it to watch the video.",
+  },
 ];
 
 export const promises = [
@@ -116,24 +121,20 @@ export const benefits = [
     title: "A video of your day",
     body: "Send us your photos and clips. We edit a video you can share with parents.",
   },
-  {
-    title: "First in line",
-    body: "Pilot schools get first access as we build Levels 2 to 4.",
-  },
-  {
-    title: "A say in policy",
-    body: "We bring pilot schools into talks with regulators on labels and school food.",
-  },
 ];
 
 export const faqs = [
+  {
+    q: "Why are we doing this?",
+    a: "Revant started Food Pharmer because he kept seeing how easily all of us get fooled by what\u2019s written on the front of a packet: \u201chealthy\u201d, \u201cno added sugar\u201d, \u201cmade with real fruit\u201d. Children are the most targeted of all. This class teaches them the tricks companies use, and how to read the label instead, so it becomes a habit from an early age. It\u2019s a skill a school can give a child for life.",
+  },
   {
     q: "Is it really free?",
     a: "Yes. There is no cost to your school, and no brand is ever promoted.",
   },
   {
     q: "How long is the class?",
-    a: "One hour, or two periods: a 30-minute video by Revant, then 30 minutes of activities.",
+    a: "One hour, or two periods: a 30-minute video by Revant, then 30 minutes of hands-on activities where students read real food packets.",
   },
   {
     q: "Who teaches it?",
@@ -149,52 +150,52 @@ export const faqs = [
   },
   {
     q: "What do parents get?",
-    a: "A QR code on a poster and in homework. They scan it to watch what their child learned.",
+    a: "Their child brings home a take-home mission to do together. It has a QR code parents scan to watch the video and see what their child learned.",
   },
 ];
 
-export type FoodKind = "daily" | "sometimes" | "avoid";
+export type FoodKind = "regular" | "limited";
 
 /** The food-code game. Teaching examples, not product ratings. */
 export const foodCodeGame: { food: string; answer: FoodKind; why: string }[] = [
   {
     food: "A banana",
-    answer: "daily",
+    answer: "regular",
     why: "Whole fruit. Its natural sugar comes with fibre.",
   },
   {
     food: "A cold drink",
-    answer: "avoid",
+    answer: "limited",
     why: "One can has about 8 teaspoons of sugar and nothing else.",
   },
   {
     food: "Roasted chana",
-    answer: "daily",
+    answer: "regular",
     why: "Protein and fibre that keeps kids full.",
   },
   {
     food: "Cream biscuits",
-    answer: "avoid",
-    why: "Maida, palm oil and four kinds of sugar, as you saw above.",
+    answer: "limited",
+    why: "Maida, palm oil and four kinds of sugar on one label.",
   },
   {
     food: "Instant noodles",
-    answer: "sometimes",
-    why: "Made from maida and high in salt. Fine once in a while.",
+    answer: "limited",
+    why: "Made from maida and very high in salt.",
   },
   {
     food: "Home-made poha",
-    answer: "daily",
+    answer: "regular",
     why: "Simple ingredients you can read without a label.",
   },
   {
     food: "Packaged fruit juice",
-    answer: "avoid",
+    answer: "limited",
     why: "\u201cReal fruit\u201d on the box, but mostly sugar water inside.",
   },
   {
-    food: "Jalebi at a festival",
-    answer: "sometimes",
-    why: "A treat for special days, not for the tiffin.",
+    food: "Plain curd",
+    answer: "regular",
+    why: "Protein and calcium, with no added sugar. Flavoured yoghurt is a different story.",
   },
 ];

@@ -1,14 +1,9 @@
 import { Video } from "lucide-react";
 import Image from "next/image";
 import { Container, Section, SectionIntro } from "@/components/brand/layout";
+import { SortIllustration } from "@/components/landing/sort-illustration";
 import { theClass } from "@/content/landing";
 import classroomSession from "../../../public/images/classroom-session.jpg";
-
-const codeDot = {
-  daily: "bg-daily",
-  sometimes: "bg-sometimes",
-  avoid: "bg-avoid",
-} as const;
 
 export function TheClass() {
   return (
@@ -86,27 +81,9 @@ export function TheClass() {
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8">
-            <h3 className="border-b-2 border-ink pb-3 eyebrow">
-              The food code they take home
-            </h3>
-            <ul className="divide-y divide-line">
-              {theClass.foodCode.map((c) => (
-                <li key={c.kind} className="flex items-baseline gap-4 py-5">
-                  <span
-                    aria-hidden
-                    className={`size-3 shrink-0 translate-y-[-1px] rounded-full ${codeDot[c.kind]}`}
-                  />
-                  <span>
-                    <span className="block text-xl font-semibold">
-                      {c.title}
-                    </span>
-                    <span className="mt-1 block text-ink-soft">{c.body}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <SortIllustration className="hidden lg:block" />
 
-            <p className="mt-8 flex gap-3 border-l-2 border-mustard pl-4 text-ink-soft">
+            <p className="flex gap-3 border-l-2 border-mustard pl-4 text-ink-soft lg:mt-10">
               <Video aria-hidden className="mt-0.5 size-5 shrink-0" />
               {theClass.training}
             </p>

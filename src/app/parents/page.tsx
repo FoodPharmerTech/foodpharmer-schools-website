@@ -24,9 +24,8 @@ export const metadata: Metadata = {
 };
 
 const codeDot = {
-  daily: "bg-daily",
-  sometimes: "bg-sometimes",
-  avoid: "bg-avoid",
+  regular: "bg-regular",
+  limited: "bg-limited",
 } as const;
 
 export default function ParentsPage() {
@@ -80,7 +79,7 @@ export default function ParentsPage() {
               <SectionIntro
                 number="01"
                 label="Try it together"
-                title="Daily, sometimes or avoid?"
+                title="Regular or limited?"
                 titleId="game-title"
               >
                 This is the food code your child learns in class. Sort eight

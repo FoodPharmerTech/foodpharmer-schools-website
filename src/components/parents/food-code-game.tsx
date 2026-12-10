@@ -5,18 +5,12 @@ import { useState } from "react";
 import { foodCodeGame, type FoodKind } from "@/content/landing";
 import { cn } from "@/lib/cn";
 
-const kinds: { kind: FoodKind; label: string; dot: string; text: string }[] = [
-  { kind: "daily", label: "Daily", dot: "bg-daily", text: "text-daily" },
-  {
-    kind: "sometimes",
-    label: "Sometimes",
-    dot: "bg-sometimes",
-    text: "text-sometimes",
-  },
-  { kind: "avoid", label: "Avoid", dot: "bg-avoid", text: "text-avoid" },
+const kinds: { kind: FoodKind; label: string; dot: string }[] = [
+  { kind: "regular", label: "Regular", dot: "bg-regular" },
+  { kind: "limited", label: "Limited", dot: "bg-limited" },
 ];
 
-/** "Try a lesson": sort eight foods into the class's daily / sometimes / avoid code. */
+/** "Try a lesson": sort eight foods into the class's regular / limited code. */
 export function FoodCodeGame({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<FoodKind | null>(null);
@@ -122,7 +116,7 @@ export function FoodCodeGame({ className }: { className?: string }) {
                 </p>
               ) : (
                 <p className="text-[17px] text-ink-muted">
-                  Daily, sometimes or avoid?
+                  Regular or limited?
                 </p>
               )}
             </div>
@@ -137,7 +131,7 @@ export function FoodCodeGame({ className }: { className?: string }) {
                 {index === total - 1 ? "See my score" : "Next food →"}
               </button>
             ) : (
-              <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-3">
                 {kinds.map(({ kind, label, dot }) => (
                   <button
                     key={kind}

@@ -20,7 +20,7 @@
   --color-mustard-wash: #fdf5dc; /* highlighted row on a label */
   --color-mustard-ink: #8a6400; /* mustard-family text on white (AA) */
 
-  /* Food code taught in class: daily / sometimes / avoid */
+  /* Good / warning colours; the food code taught in class is regular / limited */
   --color-leaf: #2f8f55;
   --color-turmeric: #d97b12;
   --color-chilli: #d23c2a;
@@ -36,7 +36,8 @@
   --color-fg: var(--color-ink);
   --color-fg-muted: var(--color-ink-soft);
   --color-daily: var(--color-leaf);
-  --color-sometimes: var(--color-turmeric);
+  --color-regular: var(--color-leaf);
+  --color-limited: var(--color-chilli);
   --color-avoid: var(--color-chilli);
 
   /* Shape: near-square, printed-report corners */
