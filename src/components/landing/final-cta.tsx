@@ -12,11 +12,11 @@ export function FinalCta() {
             id="cta-title"
             className="mt-5 font-display text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance"
           >
-            Bring the class to your school.
+            Do you share our vision of a healthier India?
           </h2>
           <p className="mt-5 max-w-lg text-lg">
-            It&rsquo;s free and fits into two periods. Sign-up takes two
-            minutes.
+            Help your students see past the packet. It&rsquo;s free and fits
+            into two periods.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:justify-end">
