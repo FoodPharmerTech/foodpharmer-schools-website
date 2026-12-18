@@ -51,7 +51,7 @@ export function StatsStrip() {
       <Container>
         {/* 1px gaps over a line-coloured background draw the rules. */}
         {/* Phones and tablets: one compact row of four. */}
-        <ul className="grid grid-cols-4 gap-px bg-line">
+        <ul className="-mx-5 grid grid-cols-4 gap-px bg-line sm:-mx-8 lg:mx-0">
           {stats.map((s) => (
             <li
               key={s.label}
