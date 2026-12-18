@@ -65,7 +65,7 @@ export const theClass = {
     {
       minutes: "First 30 minutes",
       title: "Video class by Revant",
-      body: "Revant shows students how to read a food label and how packets trick us. Your teacher plays it in class and keeps the room with him.",
+      body: "Revant shows students how to read a food label and how packets trick us.",
     },
     {
       minutes: "Next 30 minutes",
