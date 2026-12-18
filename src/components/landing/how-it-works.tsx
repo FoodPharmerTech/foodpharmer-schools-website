@@ -27,24 +27,30 @@ export function HowItWorks() {
           </ButtonLink>
         </div>
 
-        <ol className="mt-16 grid gap-px bg-line lg:grid-cols-5">
+        {/* Phones and tablets: five cards side by side that swipe sideways. */}
+        <ol className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:mt-16 lg:grid lg:grid-cols-5 lg:gap-px lg:overflow-visible lg:bg-line lg:px-0 lg:pb-0">
           {steps.map((step, i) => (
             <li
               key={step.title}
-              className="group relative reveal bg-cream py-8 lg:px-6 lg:py-10 lg:first:pl-0"
+              className="group relative w-[62%] shrink-0 reveal snap-start rounded-card border border-line bg-paper p-5 sm:w-[40%] lg:w-auto lg:rounded-none lg:border-0 lg:bg-cream lg:px-6 lg:py-10 lg:first:pl-0"
             >
               <span
                 aria-hidden
                 className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-mustard transition-transform duration-500 group-hover:scale-x-100"
               />
-              <span className="font-display text-5xl text-ink/20 transition-colors duration-300 group-hover:text-mustard-ink">
+              <span className="font-display text-4xl text-ink/20 transition-colors duration-300 group-hover:text-mustard-ink lg:text-5xl">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-6 text-xl font-semibold">{step.title}</h3>
+              <h3 className="mt-3 text-lg font-semibold lg:mt-6 lg:text-xl">
+                {step.title}
+              </h3>
               <p className="mt-2 text-ink-soft">{step.body}</p>
             </li>
           ))}
         </ol>
+        <p aria-hidden className="mt-2 eyebrow text-ink-muted lg:hidden">
+          Swipe to see all five →
+        </p>
       </Container>
     </Section>
   );

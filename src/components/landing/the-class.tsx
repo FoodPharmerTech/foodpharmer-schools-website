@@ -85,7 +85,8 @@ export function TheClass() {
 
             <p className="mt-8 flex gap-3 border-l-2 border-mustard pl-4 text-ink-soft">
               <Video aria-hidden className="mt-0.5 size-5 shrink-0" />
-              {theClass.training}
+              <span className="lg:hidden">{theClass.trainingShort}</span>
+              <span className="hidden lg:inline">{theClass.training}</span>
             </p>
           </div>
 

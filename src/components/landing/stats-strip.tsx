@@ -50,18 +50,21 @@ export function StatsStrip() {
     <section aria-label="Food Pharmer in numbers" className="bg-cream">
       <Container>
         {/* 1px gaps over a line-coloured background draw the rules. */}
-        <ul className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+        {/* Phones and tablets: one compact row of four. */}
+        <ul className="grid grid-cols-4 gap-px bg-line">
           {stats.map((s) => (
             <li
               key={s.label}
-              className="bg-cream py-10 pr-4 sm:py-12 lg:[&:not(:first-child)]:pl-10 [&:nth-child(even)]:pl-6"
+              className="bg-cream px-1.5 py-6 text-center sm:py-8 lg:py-12 lg:pr-4 lg:pl-0 lg:text-left lg:[&:not(:first-child)]:pl-10"
             >
-              <p className="font-display text-[clamp(2.6rem,5vw,4rem)] leading-none font-medium">
+              <p className="font-display text-[1.75rem] leading-none font-medium sm:text-4xl lg:text-[clamp(2.6rem,5vw,4rem)]">
                 {s.prefix}
                 <CountUp to={s.value} />
                 {s.suffix}
               </p>
-              <p className="mt-3 eyebrow text-ink-muted">{s.label}</p>
+              <p className="mt-2 eyebrow text-[9px]! leading-tight tracking-[0.06em]! text-ink-muted sm:text-[11px]! lg:mt-3 lg:text-xs! lg:tracking-[0.14em]!">
+                {s.label}
+              </p>
             </li>
           ))}
         </ul>

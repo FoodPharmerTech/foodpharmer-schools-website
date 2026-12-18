@@ -6,8 +6,8 @@ import revantTeaching from "../../../public/images/revant-teaching.jpg";
 export function MeetRevant() {
   return (
     <Section tone="ink" id="about" aria-labelledby="about-title">
-      <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
-        <figure className="reveal lg:col-span-5">
+      <Container className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <figure className="hidden reveal lg:col-span-5 lg:block">
           <div className="relative aspect-[4/5] overflow-hidden rounded-photo">
             <Image
               src={revantTeaching}
@@ -27,12 +27,25 @@ export function MeetRevant() {
           <Eyebrow number="02" className="text-paper/60">
             Your teacher
           </Eyebrow>
-          <h2
-            id="about-title"
-            className="mt-5 font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance"
-          >
-            The Label Man <em className="text-mustard">of India</em>
-          </h2>
+          <div className="mt-5 flex items-center justify-between gap-5">
+            <h2
+              id="about-title"
+              className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance"
+            >
+              The Label Man <em className="text-mustard">of India</em>
+            </h2>
+            {/* Phones and tablets: a small portrait beside the heading. */}
+            <div className="relative size-24 shrink-0 overflow-hidden rounded-photo sm:size-32 lg:hidden">
+              <Image
+                src={revantTeaching}
+                alt="Revant Himatsingka, founder of Food Pharmer"
+                fill
+                placeholder="blur"
+                sizes="128px"
+                className="object-cover object-[30%_15%]"
+              />
+            </div>
+          </div>
           <p className="mt-8 max-w-xl border-l-2 border-mustard pl-5 font-display text-2xl leading-snug text-paper/90 italic">
             He reads the back of the packet so families don&rsquo;t get fooled
             by the front. Now he teaches children to do it themselves.

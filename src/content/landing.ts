@@ -93,6 +93,8 @@ export const theClass = {
       body: "Only once in a while, in small amounts, like chips or cold drinks.",
     },
   ],
+  trainingShort:
+    "Before class day, your teachers join a 1-hour online training with our team. We show them how to play the video and run each activity.",
   training:
     "Before class day, your teachers join a 1-hour live training on Google Meet with the Food Pharmer team. We walk through the video, show them how to run each activity and answer their questions. No travel, and nothing to prepare.",
 } as const;
@@ -145,6 +147,7 @@ export const faqs = [
   },
   {
     q: "How long is the class?",
+    phoneHidden: true,
     a: "One hour, or two periods: a 30-minute video by Revant, then 30 minutes of hands-on activities where students read real food packets.",
   },
   {
@@ -161,6 +164,7 @@ export const faqs = [
   },
   {
     q: "What do parents get?",
+    phoneHidden: true,
     a: "Their child brings home a take-home mission to do together. It has a QR code parents scan to watch the video and see what their child learned.",
   },
 ];

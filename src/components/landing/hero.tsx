@@ -5,11 +5,12 @@ import { site } from "@/config/site";
 import { hero } from "@/content/landing";
 import kidsThumbsUp from "../../../public/images/kids-thumbs-up.jpg";
 import { LabelScanner } from "./label-scanner";
+import { MiniLabel } from "./mini-label";
 
 export function Hero() {
   return (
     <section className="relative overflow-x-clip border-b border-line">
-      <Container className="grid gap-10 pt-6 pb-16 sm:pt-12 lg:grid-cols-12 lg:gap-12 lg:pt-20 lg:pb-24">
+      <Container className="grid gap-14 pt-6 pb-16 sm:pt-12 lg:grid-cols-12 lg:gap-12 lg:pt-20 lg:pb-24">
         {/* On mobile the photo leads; on desktop the words do. */}
         <div className="relative lg:order-2 lg:col-span-6 lg:col-start-7">
           <div className="relative aspect-[16/11] overflow-hidden rounded-photo sm:aspect-[4/3] lg:aspect-[5/6]">
@@ -27,6 +28,8 @@ export function Hero() {
             A Label Padhega India session in a school hall
           </p>
           <LabelScanner className="absolute -bottom-10 -left-8 hidden w-[20rem] lg:block xl:-left-16 xl:w-[23rem]" />
+          {/* Phones and tablets: a small, still label over the photo's corner. */}
+          <MiniLabel className="absolute right-3 -bottom-8 w-[10.5rem] rotate-2 sm:w-[12rem] lg:hidden" />
         </div>
 
         <div className="flex flex-col justify-center lg:order-1 lg:col-span-6 lg:pr-6">
@@ -73,11 +76,6 @@ export function Hero() {
             ))}
           </ul>
         </div>
-      </Container>
-
-      {/* On phones and tablets the label card sits under the hero instead of over the photo. */}
-      <Container className="pb-16 lg:hidden">
-        <LabelScanner className="mx-auto max-w-md" />
       </Container>
     </section>
   );
