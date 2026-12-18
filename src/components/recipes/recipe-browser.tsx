@@ -80,7 +80,7 @@ export function RecipeBrowser() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Try “paneer” or “dal”"
+            placeholder="Try “paneer” or “chana”"
             className="h-11 w-full rounded-card border border-line bg-paper pr-3 pl-10 text-[15px] placeholder:text-ink-muted focus:border-ink focus:outline-none"
           />
         </label>
