@@ -43,15 +43,18 @@ export function Benefits() {
 
         <div className="lg:col-span-5 lg:col-start-8">
           <figure>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-photo">
-              <Image
-                src={studentsCheering}
-                alt="Revant Himatsingka with a hall full of cheering school children"
-                fill
-                placeholder="blur"
-                sizes="(min-width: 1024px) 38vw, 100vw"
-                className="object-cover"
-              />
+            {/* Phones: same framing as laptops, with the top 10% (the ceiling) trimmed. */}
+            <div className="relative aspect-[40/27] overflow-hidden rounded-photo lg:aspect-[4/3]">
+              <div className="absolute inset-x-0 bottom-0 aspect-[4/3] lg:inset-0 lg:aspect-auto">
+                <Image
+                  src={studentsCheering}
+                  alt="Revant Himatsingka with a hall full of cheering school children"
+                  fill
+                  placeholder="blur"
+                  sizes="(min-width: 1024px) 38vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
             </div>
             <figcaption className="mt-3 eyebrow text-ink-muted">
               Students cheering during a session with Revant
