@@ -49,7 +49,10 @@ export function Hero() {
             {hero.body}
           </p>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div
+            id="hero-cta"
+            className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
+          >
             <ButtonLink href={site.routes.signup} variant="mustard" size="lg">
               Register your school
             </ButtonLink>

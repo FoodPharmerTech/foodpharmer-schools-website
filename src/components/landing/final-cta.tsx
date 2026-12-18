@@ -4,7 +4,7 @@ import { site } from "@/config/site";
 
 export function FinalCta() {
   return (
-    <section aria-labelledby="cta-title" className="bg-mustard">
+    <section id="register" aria-labelledby="cta-title" className="bg-mustard">
       <Container className="grid gap-10 py-20 sm:py-24 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-8">
           <p className="eyebrow">Label Padhega India</p>
