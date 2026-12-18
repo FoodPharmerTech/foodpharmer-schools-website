@@ -46,7 +46,7 @@ export function MeetRevant() {
               />
             </div>
           </div>
-          <p className="mt-8 max-w-xl border-l-2 border-mustard pl-5 font-display text-2xl leading-snug text-paper/90 italic">
+          <p className="mt-8 hidden max-w-xl border-l-2 border-mustard pl-5 font-display text-2xl leading-snug text-paper/90 italic lg:block">
             He reads the back of the packet so families don&rsquo;t get fooled
             by the front. Now he teaches children to do it themselves.
           </p>
