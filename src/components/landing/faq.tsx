@@ -2,7 +2,6 @@ import { Plus } from "lucide-react";
 import { Container, Section, SectionIntro } from "@/components/brand/layout";
 import { site } from "@/config/site";
 import { faqs } from "@/content/landing";
-import { cn } from "@/lib/cn";
 import { FaqIllustration } from "./faq-illustration";
 
 export function Faq() {
@@ -26,13 +25,7 @@ export function Faq() {
 
         <div className="border-t-2 border-ink lg:col-span-7 lg:col-start-6">
           {faqs.map((f) => (
-            <details
-              key={f.q}
-              className={cn(
-                "group border-b border-line",
-                "phoneHidden" in f && f.phoneHidden && "hidden lg:block",
-              )}
-            >
+            <details key={f.q} className="group border-b border-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <Plus

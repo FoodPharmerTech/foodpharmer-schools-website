@@ -146,11 +146,6 @@ export const faqs = [
     a: "No. There is no cost to your school, and no brand is ever promoted.",
   },
   {
-    q: "How long is the class?",
-    phoneHidden: true,
-    a: "One hour, or two periods: a 30-minute video by Revant, then 30 minutes of hands-on activities where students read real food packets.",
-  },
-  {
     q: "Who teaches it?",
     a: "Revant teaches on video. One of your teachers guides the class and runs the activities.",
   },
@@ -161,11 +156,6 @@ export const faqs = [
   {
     q: "How do we play the video?",
     a: "Log in on class day and press play. It works on a laptop, projector or smart board.",
-  },
-  {
-    q: "What do parents get?",
-    phoneHidden: true,
-    a: "Their child brings home a take-home mission to do together. It has a QR code parents scan to watch the video and see what their child learned.",
   },
 ];
 
