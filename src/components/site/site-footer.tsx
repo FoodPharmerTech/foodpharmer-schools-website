@@ -6,7 +6,7 @@ import { Logo } from "./logo";
 export function SiteFooter() {
   return (
     <footer className="bg-ink text-paper/70">
-      <Container className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+      <Container className="grid gap-10 py-12 sm:grid-cols-2 sm:gap-12 sm:py-16 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
           <Logo tone="paper" />
           <p className="mt-6 max-w-sm font-display text-2xl leading-snug text-paper">
@@ -17,9 +17,27 @@ export function SiteFooter() {
             <span className="text-paper">Padhega</span>{" "}
             <span className="text-india-green">India</span>
           </p>
+          {/* Phones: the menu already has the page links, so keep only these two. */}
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 sm:hidden">
+            <li>
+              <Link href="/parents" className="hover:text-paper">
+                For parents
+              </Link>
+            </li>
+            <li>
+              <a
+                href="https://foodpharmer.health"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-paper"
+              >
+                Better for You picks ↗
+              </a>
+            </li>
+          </ul>
         </div>
 
-        <nav aria-label="Footer">
+        <nav aria-label="Footer" className="hidden sm:block">
           <h2 className="eyebrow text-paper/50">Explore</h2>
           <ul className="mt-5 space-y-3">
             {navLinks.map((link) => (
@@ -83,6 +101,11 @@ export function SiteFooter() {
         <Container className="flex flex-col gap-3 py-6 eyebrow text-paper/40 sm:flex-row sm:items-center sm:justify-between">
           <p>© Food Pharmer · Label Padhega India</p>
           <ul className="flex gap-6">
+            <li className="sm:hidden">
+              <a href="#main" className="hover:text-paper">
+                Back to top ↑
+              </a>
+            </li>
             <li>
               <Link href={site.routes.privacy} className="hover:text-paper">
                 Privacy
