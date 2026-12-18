@@ -35,7 +35,7 @@ export function MeetRevant() {
               The Label Man <em className="text-mustard">of India</em>
             </h2>
             {/* Phones and tablets: a small portrait beside the heading. */}
-            <div className="relative size-24 shrink-0 overflow-hidden rounded-photo sm:size-32 lg:hidden">
+            <div className="relative aspect-[10/11] w-24 shrink-0 overflow-hidden rounded-photo sm:w-32 lg:hidden">
               <Image
                 src={revantTeaching}
                 alt="Revant Himatsingka, founder of Food Pharmer"
