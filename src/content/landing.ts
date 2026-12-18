@@ -74,11 +74,14 @@ export const theClass = {
     },
   ],
   inside: [
-    { name: "Reading a food label", note: "The core skill" },
+    {
+      name: "Reading a food label",
+      note: "What\u2019s really inside the packet",
+    },
     { name: "The marketing game", note: "Spotting tricks on the packet" },
     {
       name: "Hands-on activities",
-      note: "Reading real packets in class, so the skill sticks",
+      note: "Reading real packets in class, so the habit starts",
     },
   ],
   foodCode: [
@@ -123,7 +126,7 @@ export const promises = [
 
 export const benefits = [
   {
-    title: "A skill for life",
+    title: "A certificate for every student",
     body: "Every student gets a Label Aware certificate from Food Pharmer.",
   },
   {
@@ -139,7 +142,7 @@ export const benefits = [
 export const faqs = [
   {
     q: "Why are we doing this?",
-    a: "Revant started Food Pharmer because he kept seeing how easily all of us get fooled by what\u2019s written on the front of a packet: \u201c100% real\u201d, \u201cfresh\u201d, \u201cmade with real fruit\u201d. Children are the most targeted of all. This class teaches them the tricks companies use, and how to read the label instead, so it becomes a habit from an early age. It\u2019s a skill a school can give a child for life.",
+    a: "Revant started Food Pharmer because he kept seeing how easily all of us get fooled by what\u2019s written on the front of a packet: \u201c100% real\u201d, \u201cfresh\u201d, \u201cmade with real fruit\u201d. Children are the most targeted of all. This class teaches them the tricks companies use, and how to read the label instead, so it becomes a habit from an early age. It\u2019s a habit that stays with them long after school.",
   },
   {
     q: "Is there any cost?",
