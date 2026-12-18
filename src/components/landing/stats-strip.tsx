@@ -55,14 +55,14 @@ export function StatsStrip() {
           {stats.map((s) => (
             <li
               key={s.label}
-              className="bg-cream px-1.5 py-6 text-center sm:py-8 lg:py-12 lg:pr-4 lg:pl-0 lg:text-left lg:[&:not(:first-child)]:pl-10"
+              className="bg-cream px-3 py-6 text-center sm:py-8 lg:py-12 lg:pr-4 lg:pl-0 lg:text-left lg:[&:not(:first-child)]:pl-10"
             >
-              <p className="font-display text-[1.75rem] leading-none font-medium sm:text-4xl lg:text-[clamp(2.6rem,5vw,4rem)]">
+              <p className="font-display text-[1.5rem] leading-none font-medium sm:text-4xl lg:text-[clamp(2.6rem,5vw,4rem)]">
                 {s.prefix}
                 <CountUp to={s.value} />
                 {s.suffix}
               </p>
-              <p className="mt-2 eyebrow text-[9px]! leading-tight tracking-[0.06em]! text-ink-muted sm:text-[11px]! lg:mt-3 lg:text-xs! lg:tracking-[0.14em]!">
+              <p className="mt-2 eyebrow text-[8.5px]! leading-snug tracking-[0.05em]! text-ink-muted sm:text-[11px]! lg:mt-3 lg:text-xs! lg:tracking-[0.14em]!">
                 {s.label}
               </p>
             </li>
