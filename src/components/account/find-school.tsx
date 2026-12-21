@@ -1,9 +1,14 @@
 "use client";
 
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Check, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { SchoolList } from "@/components/account/school-list";
+import { flushSync } from "react-dom";
+import {
+  SchoolList,
+  joinNote,
+  placeOf,
+} from "@/components/account/school-list";
 import { Button } from "@/components/brand/button";
 import { CityInput } from "@/components/forms/city-input";
 import {
@@ -24,6 +29,7 @@ import {
   cityForState,
   searchSchools,
 } from "@/lib/school-match";
+import { cn } from "@/lib/cn";
 import { saveSignupDraft } from "@/lib/signup-draft";
 import { isPincode } from "@/lib/validate";
 
@@ -47,6 +53,8 @@ export function FindSchool() {
   const [lookup, setLookup] = useState<Lookup>("idle");
   const [nearby, setNearby] = useState<string[]>([]);
   const [showAll, setShowAll] = useState(false);
+  /** Tapped in the list. Its name then sits in the name box, in green. */
+  const [chosen, setChosen] = useState<ListedSchool | null>(null);
   const latestPincode = useRef("");
   /** State and city came from the PIN code, not from the person. */
   const filledIn = useRef(false);
@@ -83,12 +91,35 @@ export function FindSchool() {
     setCity("");
   }
 
+  /** A changed box means a new search, so drop the school chosen before. */
+  function startOver() {
+    setShowAll(false);
+    if (!chosen) return;
+    setChosen(null);
+    setName("");
+  }
+
+  function choose(school: ListedSchool) {
+    setChosen(school);
+    setName(school.name);
+  }
+
+  function clearName() {
+    // Draw the empty box first, so it can take the cursor straight away.
+    flushSync(() => {
+      setChosen(null);
+      setName("");
+      setShowAll(false);
+    });
+    document.getElementById("fs-name")?.focus();
+  }
+
   async function changePincode(next: string) {
     if (next === latestPincode.current) return;
     latestPincode.current = next;
     setPincode(next);
     setNearby([]);
-    setShowAll(false);
+    startOver();
     if (!isPincode(next)) {
       setLookup("idle");
       return;
@@ -163,7 +194,7 @@ export function FindSchool() {
               setCity(cityForState(city, state, e.target.value));
               setState(e.target.value);
               filledIn.current = false;
-              setShowAll(false);
+              startOver();
             }}
           />
         </Field>
@@ -175,63 +206,117 @@ export function FindSchool() {
             onChange={(c) => {
               setCity(c);
               filledIn.current = false;
-              setShowAll(false);
+              startOver();
             }}
           />
         </Field>
         <Field id="fs-name" label="School name" className="sm:col-span-2">
-          <div className="relative">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted"
-            />
-            <TextInput
-              id="fs-name"
-              type="search"
-              className="pl-12"
-              placeholder="Start typing the name"
-              autoComplete="off"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setShowAll(false);
-              }}
-            />
+          {chosen ? (
+            // Not an input: long names must wrap on phones, not be cut off.
+            <div className="flex min-h-12 items-center gap-3 rounded-card border border-leaf bg-paper pl-4 ring-3 ring-leaf/20">
+              <Check aria-hidden className="size-5 shrink-0 text-leaf-ink" />
+              <p className="min-w-0 flex-1 py-2.5 leading-snug font-semibold text-ink">
+                {chosen.name}
+              </p>
+              <button
+                type="button"
+                onClick={clearName}
+                aria-label={`Remove ${chosen.name}`}
+                className={clearStyle}
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            </div>
+          ) : (
+            <div className="relative">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted"
+              />
+              <TextInput
+                id="fs-name"
+                type="search"
+                className="pr-12 pl-12 [&::-webkit-search-cancel-button]:hidden"
+                placeholder="Start typing the name"
+                autoComplete="off"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setShowAll(false);
+                }}
+              />
+              {name && (
+                <button
+                  type="button"
+                  onClick={clearName}
+                  aria-label="Clear the school name"
+                  className={cn(clearStyle, "absolute top-0 right-0")}
+                >
+                  <X aria-hidden className="size-5" />
+                </button>
+              )}
+            </div>
+          )}
+          <div role="status" className="empty:hidden">
+            {chosen && (
+              <p className="text-sm font-medium text-leaf-ink">
+                {placeOf(chosen)}. {joinNote}
+              </p>
+            )}
           </div>
         </Field>
       </div>
 
-      <section aria-labelledby="fs-results-title" aria-live="polite">
-        <h2 id="fs-results-title" className="mb-3 eyebrow text-ink-muted">
-          {resultsTitle(search, lookup)}
-        </h2>
-        {shown.length > 0 && <SchoolList matches={shown} onJoin={join} />}
-        {search.matches.length > shown.length && (
-          <Button
-            variant="outline"
-            className="mt-3 w-full"
-            onClick={() => setShowAll(true)}
-          >
-            Show all {search.matches.length} schools
-          </Button>
-        )}
-      </section>
-
-      <div className="rounded-card border border-dashed border-ink/25 bg-cream p-5 sm:p-6">
-        <p className="font-display text-xl font-medium">
-          Can&rsquo;t find your school?
-        </p>
-        <p className="mt-1 text-[15px] text-ink-soft">
-          You may be the first from your school. Register it in about two
-          minutes.
-        </p>
-        <Button variant="mustard" className="mt-4" onClick={registerNew}>
-          Register your school <ArrowRight aria-hidden className="size-4" />
+      {chosen ? (
+        <Button
+          variant="mustard"
+          size="lg"
+          className="w-full"
+          autoFocus
+          onClick={() => join(chosen)}
+        >
+          Join this school <ArrowRight aria-hidden className="size-5" />
         </Button>
-      </div>
+      ) : (
+        <>
+          <section aria-labelledby="fs-results-title" aria-live="polite">
+            <h2 id="fs-results-title" className="mb-3 eyebrow text-ink-muted">
+              {resultsTitle(search, lookup)}
+            </h2>
+            {shown.length > 0 && (
+              <SchoolList matches={shown} onChoose={choose} />
+            )}
+            {search.matches.length > shown.length && (
+              <Button
+                variant="outline"
+                className="mt-3 w-full"
+                onClick={() => setShowAll(true)}
+              >
+                Show all {search.matches.length} schools
+              </Button>
+            )}
+          </section>
+
+          <div className="rounded-card border border-dashed border-ink/25 bg-cream p-5 sm:p-6">
+            <p className="font-display text-xl font-medium">
+              Can&rsquo;t find your school?
+            </p>
+            <p className="mt-1 text-[15px] text-ink-soft">
+              You may be the first from your school. Register it in about two
+              minutes.
+            </p>
+            <Button variant="mustard" className="mt-4" onClick={registerNew}>
+              Register your school <ArrowRight aria-hidden className="size-4" />
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
+
+const clearStyle =
+  "inline-flex size-12 shrink-0 cursor-pointer items-center justify-center text-ink-muted hover:text-ink";
 
 const pincodeHint: Record<Lookup, string> = {
   idle: "Start here. We'll fill in the state and city for you.",

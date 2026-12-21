@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import { SchoolList } from "@/components/account/school-list";
+import { SchoolPicker } from "@/components/account/school-list";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
 import { CityInput } from "@/components/forms/city-input";
@@ -484,7 +484,7 @@ function RegisterSchoolForm({
                 </strong>{" "}
                 If one of these is yours, join it. If not, carry on.
               </p>
-              <SchoolList
+              <SchoolPicker
                 key={values.pincode}
                 matches={atPincode}
                 onJoin={finish}
@@ -631,7 +631,7 @@ function RegisterSchoolForm({
             already registered. If one is yours, join it instead so your
             colleagues can see your work.
           </p>
-          <SchoolList matches={duplicates} onJoin={finish} />
+          <SchoolPicker matches={duplicates} onJoin={finish} />
           <Button
             variant="outline"
             className="justify-self-start"

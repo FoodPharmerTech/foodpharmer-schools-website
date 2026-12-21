@@ -22,6 +22,8 @@
 
   /* Good / warning colours; the food code taught in class is regular / limited */
   --color-leaf: #2f8f55;
+  /* Leaf dark enough for small text. */
+  --color-leaf-ink: #237042;
   --color-turmeric: #d97b12;
   --color-chilli: #d23c2a;
 
