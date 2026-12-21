@@ -81,6 +81,7 @@ export type ListedSchool = {
   name: string;
   city: string;
   state: string;
+  pincode: string;
 };
 
 /**
@@ -93,42 +94,49 @@ export const sampleSchools: ListedSchool[] = [
     name: "Sunrise Public School",
     city: "Mumbai",
     state: "Maharashtra",
+    pincode: "400058",
   },
   {
     id: "s2",
     name: "Green Valley High School",
     city: "Pune",
     state: "Maharashtra",
+    pincode: "411038",
   },
   {
     id: "s3",
     name: "Little Lotus Vidyalaya",
     city: "Jaipur",
     state: "Rajasthan",
+    pincode: "302017",
   },
   {
     id: "s4",
     name: "Riverside International School",
     city: "Bengaluru",
     state: "Karnataka",
+    pincode: "560066",
   },
   {
     id: "s5",
     name: "Shanti Niketan Convent School",
     city: "Lucknow",
     state: "Uttar Pradesh",
+    pincode: "226010",
   },
   {
     id: "s6",
     name: "Sunrise English Medium School",
     city: "Nagpur",
     state: "Maharashtra",
+    pincode: "440010",
   },
   {
     id: "s7",
     name: "Modern Model School, Sector 21",
     city: "Gurugram",
     state: "Haryana",
+    pincode: "122016",
   },
 ];
 

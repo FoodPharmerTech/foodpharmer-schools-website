@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
+import { CityInput } from "@/components/forms/city-input";
 import {
   ChoiceGroup,
   Field,
@@ -19,12 +20,12 @@ import {
   boards,
   indianStates,
   languageMediums,
-  nameSimilarity,
   participatingClasses,
   sampleSchools,
   staffRoles,
 } from "@/content/registration";
 import { cn } from "@/lib/cn";
+import { cityForState, findSimilarSchools } from "@/lib/school-match";
 import {
   type SignupDraft,
   saveSignupDraft,
@@ -35,13 +36,15 @@ import {
   hasErrors,
   isEmail,
   isIndianMobile,
+  isPincode,
 } from "@/lib/validate";
 
 /** Step 2 answers. Field order follows Food Pharmer's Tally form. */
 type Values = {
   schoolName: string;
-  city: string;
   state: string;
+  city: string;
+  pincode: string;
   board: string;
   students: string;
   medium: string;
@@ -64,8 +67,9 @@ type Account = NonNullable<SignupDraft["account"]>;
 
 const empty: Values = {
   schoolName: "",
-  city: "",
   state: "",
+  city: "",
+  pincode: "",
   board: "",
   students: "",
   medium: "",
@@ -107,7 +111,14 @@ function resolve(v: Values, me?: Account): Values {
 
 /** The questions that must be answered, given the choices so far. */
 function requiredKeys(v: Values): Key[] {
-  const keys: Key[] = ["schoolName", "city", "state", "board", "medium"];
+  const keys: Key[] = [
+    "schoolName",
+    "state",
+    "city",
+    "pincode",
+    "board",
+    "medium",
+  ];
   if (!v.dmIsMe) keys.push("dmName", "dmRole", "dmPhone", "dmEmail");
   keys.push("coordinator");
   if (v.coordinator === "other") keys.push("coName", "coPhone", "coEmail");
@@ -124,8 +135,9 @@ function validate(v: Values): Errors<Key> {
   const e: Errors<Key> = {};
   const msg: Partial<Record<Key, string>> = {
     schoolName: "Please enter the school's name.",
-    city: "Please enter the city.",
     state: "Please choose the state.",
+    city: "Please enter the city.",
+    pincode: "Please enter the PIN code.",
     board: "Please choose the board.",
     medium: "Please choose the language medium.",
     dmName: "Please enter their name.",
@@ -139,6 +151,8 @@ function validate(v: Values): Errors<Key> {
     classes: "Choose at least one.",
   };
   for (const k of requiredKeys(v)) if (!isAnswered(v, k)) e[k] = msg[k];
+  if (!e.pincode && !isPincode(v.pincode))
+    e.pincode = "Please enter a 6-digit PIN code.";
   if (!e.dmPhone && !v.dmIsMe && !isIndianMobile(v.dmPhone))
     e.dmPhone = "Please enter a 10-digit mobile number.";
   if (!e.dmEmail && !v.dmIsMe && !isEmail(v.dmEmail))
@@ -152,16 +166,6 @@ function validate(v: Values): Errors<Key> {
   if (v.students && !/^\d{1,5}$/.test(v.students))
     e.students = "Please enter a number, e.g. 800.";
   return e;
-}
-
-/** Registered schools in the same city with a similar name. */
-function findDuplicates(v: Values): ListedSchool[] {
-  // TODO(backend): run this check in Supabase.
-  return sampleSchools.filter(
-    (s) =>
-      s.city.trim().toLowerCase() === v.city.trim().toLowerCase() &&
-      nameSimilarity(s.name, v.schoolName) >= 0.6,
-  );
 }
 
 export function RegisterSchool() {
@@ -241,7 +245,8 @@ function RegisterSchoolForm({
       el?.focus();
       return;
     }
-    const dupes = findDuplicates(values);
+    // TODO(backend): run this check in Supabase.
+    const dupes = findSimilarSchools(sampleSchools, values);
     if (dupes.length) {
       setDuplicates(dupes);
       return;
@@ -338,15 +343,41 @@ function RegisterSchoolForm({
           autoComplete: "organization",
         })}
         <div className="grid gap-5 sm:grid-cols-2">
-          {text("city", { label: "City", autoComplete: "address-level2" })}
           <Field id="rs-state" label="State" error={errors.state}>
             <Select
               id="rs-state"
               placeholder="Choose a state"
               options={indianStates}
               value={values.state}
-              onChange={(e) => set("state", e.target.value)}
+              onChange={(e) =>
+                update({
+                  state: e.target.value,
+                  city: cityForState(values.city, values.state, e.target.value),
+                })
+              }
               {...describedBy("rs-state", { error: errors.state })}
+            />
+          </Field>
+          <Field id="rs-city" label="City or town" error={errors.city}>
+            <CityInput
+              id="rs-city"
+              state={values.state}
+              value={values.city}
+              onChange={(c) => set("city", c)}
+              {...describedBy("rs-city", { error: errors.city })}
+            />
+          </Field>
+          <Field id="rs-pincode" label="School PIN code" error={errors.pincode}>
+            <TextInput
+              id="rs-pincode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              placeholder="e.g. 400001"
+              value={values.pincode}
+              onChange={(e) =>
+                set("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              {...describedBy("rs-pincode", { error: errors.pincode })}
             />
           </Field>
         </div>
@@ -492,7 +523,7 @@ function RegisterSchoolForm({
           </p>
           <p className="-mt-2 text-[15px] text-ink-soft">
             {duplicates.length === 1 ? "A school" : "Schools"} with a similar
-            name in {values.city} {duplicates.length === 1 ? "is" : "are"}{" "}
+            name in the same area {duplicates.length === 1 ? "is" : "are"}{" "}
             already registered. If it&rsquo;s yours, join it instead so your
             colleagues can see your work.
           </p>
@@ -505,7 +536,7 @@ function RegisterSchoolForm({
                 <span>
                   <span className="block font-semibold">{s.name}</span>
                   <span className="text-sm text-ink-muted">
-                    {s.city}, {s.state}
+                    {s.city}, {s.state} {s.pincode}
                   </span>
                 </span>
                 <Button variant="ink" onClick={() => finish(s)}>

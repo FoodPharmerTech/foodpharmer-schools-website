@@ -6,6 +6,9 @@ export const isEmail = (v: string) =>
 /** Indian mobile: 10 digits starting 6–9. */
 export const isIndianMobile = (v: string) => /^[6-9]\d{9}$/.test(v);
 
+/** Indian PIN code: 6 digits, never starting with 0. */
+export const isPincode = (v: string) => /^[1-9]\d{5}$/.test(v);
+
 /** Only a minimum length, no "1 capital, 1 symbol" rules (by design). */
 export const PASSWORD_MIN = 8;
 

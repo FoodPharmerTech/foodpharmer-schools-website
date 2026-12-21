@@ -5,37 +5,16 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
+import { CityInput } from "@/components/forms/city-input";
 import { Field, Select, TextInput } from "@/components/forms/fields";
 import {
   type ListedSchool,
   indianStates,
-  nameSimilarity,
   sampleSchools,
 } from "@/content/registration";
 import { cn } from "@/lib/cn";
+import { cityForState, searchSchools } from "@/lib/school-match";
 import { saveSignupDraft, useSignupDraft } from "@/lib/signup-draft";
-
-const norm = (s: string) => s.trim().toLowerCase();
-
-/** Schools that loosely match the typed name, place filters applied. */
-export function searchSchools(
-  list: ListedSchool[],
-  q: { name: string; state: string; city: string },
-) {
-  const name = norm(q.name);
-  if (name.length < 2 || !q.state || !q.city.trim()) return [];
-  return list
-    .filter((s) => s.state === q.state)
-    .filter((s) => norm(s.city).includes(norm(q.city)))
-    .map((s) => ({
-      school: s,
-      score: norm(s.name).includes(name) ? 1 : nameSimilarity(s.name, q.name),
-    }))
-    .filter((r) => r.score >= 0.5)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
-    .map((r) => r.school);
-}
 
 /**
  * After step 1: join a school a colleague already registered, or register
@@ -110,18 +89,19 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
               options={indianStates}
               value={state}
               onChange={(e) => {
+                setCity(cityForState(city, state, e.target.value));
                 setState(e.target.value);
                 setPicked(null);
               }}
             />
           </Field>
-          <Field id="fs-city" label="City">
-            <TextInput
+          <Field id="fs-city" label="City or town">
+            <CityInput
               id="fs-city"
-              autoComplete="address-level2"
+              state={state}
               value={city}
-              onChange={(e) => {
-                setCity(e.target.value);
+              onChange={(c) => {
+                setCity(c);
                 setPicked(null);
               }}
             />
