@@ -38,9 +38,7 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [pincode, setPincode] = useState("");
-  const canSearch =
-    isPincode(pincode) ||
-    (name.trim().length >= 2 && Boolean(state && city.trim()));
+  const canSearch = isPincode(pincode);
 
   // TODO(backend): search registered schools in Supabase instead.
   const results = useMemo(
@@ -113,7 +111,7 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
               }}
             />
           </Field>
-          <Field id="fs-pincode" label="School PIN code" optional>
+          <Field id="fs-pincode" label="School PIN code">
             <PincodeInput
               id="fs-pincode"
               value={pincode}
@@ -126,7 +124,7 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
       <section aria-labelledby="fs-results-title" aria-live="polite">
         <h2 id="fs-results-title" className="mb-3 eyebrow text-ink-muted">
           {!canSearch
-            ? "Fill in the name, state and city, or just the PIN code"
+            ? "Enter your school's PIN code to see matches"
             : results.length
               ? `${results.length} ${results.length === 1 ? "school" : "schools"} found`
               : "No registered school matches yet"}

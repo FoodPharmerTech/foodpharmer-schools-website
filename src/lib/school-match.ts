@@ -193,15 +193,15 @@ export function schoolsAtPincode(
 }
 
 /**
- * Search for a school to join: everything at the PIN code, plus similar
- * names in the city. Either one is enough. Works on half-typed cities.
+ * Search for a school to join: everything at the PIN code (required), plus
+ * similar names elsewhere in the city, which may be other branches.
  */
 export function searchSchools(
   list: ListedSchool[],
   q: { name: string; state: string; city: string; pincode: string },
 ): SchoolMatch[] {
   const name = q.name.trim().toLowerCase();
-  const byPin = isPincode(q.pincode);
+  if (!isPincode(q.pincode)) return [];
   const byCity = name.length >= 2 && Boolean(q.state && norm(q.city));
   const offered = new Set(
     byCity ? suggestCities(q.state, q.city, 50).map((c) => c.name) : [],
@@ -215,7 +215,7 @@ export function searchSchools(
   const found = list
     .map((school) => ({
       school,
-      atPin: byPin && school.pincode === q.pincode,
+      atPin: school.pincode === q.pincode,
       score:
         name.length >= 2 && school.name.toLowerCase().includes(name)
           ? 1
@@ -224,23 +224,9 @@ export function searchSchools(
     .filter((r) => r.atPin || (r.score >= 0.5 && inCity(r.school)))
     .sort((a, b) => Number(b.atPin) - Number(a.atPin) || b.score - a.score);
 
-  // No PIN code typed: warn if the results themselves hold two branches.
-  const hasSibling = (s: ListedSchool) =>
-    found.some(
-      ({ school: o }) =>
-        o.pincode !== s.pincode &&
-        alikeWithoutArea(o.name, s.name, [o.area, s.area]) >= 0.8,
-    );
-
   return found.slice(0, 10).map(({ school, atPin, score }) => ({
     school,
-    kind: atPin
-      ? score >= 0.5
-        ? "same"
-        : "nearby"
-      : byPin || hasSibling(school)
-        ? "branch"
-        : "same",
+    kind: !atPin ? "branch" : score >= 0.5 ? "same" : "nearby",
   }));
 }
 
