@@ -166,9 +166,10 @@ export type SchoolMatch = {
   /**
    * same: similar name, nothing to say it is elsewhere.
    * branch: similar name, but a different PIN code.
-   * nearby: same PIN code, different name.
+   * here: at the PIN code (or in the city) searched, whatever its name.
+   * nearby: at a PIN code close to the one searched.
    */
-  kind: "same" | "branch" | "nearby";
+  kind: "same" | "branch" | "here" | "nearby";
 };
 
 /** "Hadapsar, Pune 411028" */
@@ -189,45 +190,128 @@ export function schoolsAtPincode(
   if (!isPincode(pincode)) return [];
   return list
     .filter((s) => s.pincode === pincode)
-    .map((school) => ({ school, kind: "nearby" }));
+    .map((school) => ({ school, kind: "here" }));
+}
+
+/** True if the names share a word that isn't in half of all school names. */
+function shareTellingWord(a: string, b: string) {
+  const wa = wordsOf(a);
+  const wb = wordsOf(b);
+  const other = new Set(spellOut(wb, wa));
+  return spellOut(wa, wb).some(
+    (w) => !common.has(w) && !filler.has(w) && other.has(w),
+  );
 }
 
 /**
- * Search for a school to join: everything at the PIN code (required), plus
- * similar names elsewhere in the city, which may be other branches.
+ * Does a school fit what has been typed so far? One letter means "starts
+ * with"; after that every word typed must begin a word of the name or area
+ * ("bri fut"), or be its initials ("bfps"), or the names must be alike.
+ */
+function fitsName(s: ListedSchool, typed: string) {
+  const words = wordsOf(typed);
+  const nameWords = wordsOf(s.name);
+  if (!words.length) return true;
+  if (words.length === 1 && words[0].length === 1)
+    return nameWords[0]?.startsWith(words[0]) ?? false;
+  const all = [...nameWords, ...wordsOf(s.area)];
+  if (words.every((w) => all.some((x) => x.startsWith(w)))) return true;
+  const initials = nameWords
+    .filter((w) => !["the", "of", "and"].includes(w))
+    .map((w) => w[0])
+    .join("");
+  if (words.length === 1 && initials.startsWith(words[0])) return true;
+  return (
+    alikeWithoutArea(s.name, typed, [s.area]) >= 0.5 &&
+    shareTellingWord(s.name, typed)
+  );
+}
+
+export type SchoolSearch = {
+  /** What the list is based on. Null: not enough filled in to search yet. */
+  by: "pincode" | "city" | null;
+  matches: SchoolMatch[];
+  /** The name fitted nothing, so every school in the place is listed. */
+  nameMissed: boolean;
+};
+
+/**
+ * Search for a school to join. The PIN code lists every school there and
+ * nearby; without one, the state and city list every school in the city.
+ * The name then narrows the list, and with a PIN code also adds similar
+ * names elsewhere in the city, which may be other branches.
  */
 export function searchSchools(
   list: ListedSchool[],
-  q: { name: string; state: string; city: string; pincode: string },
-): SchoolMatch[] {
-  const name = q.name.trim().toLowerCase();
-  if (!isPincode(q.pincode)) return [];
-  const byCity = name.length >= 2 && Boolean(q.state && norm(q.city));
-  const offered = new Set(
-    byCity ? suggestCities(q.state, q.city, 50).map((c) => c.name) : [],
-  );
+  q: {
+    name: string;
+    state: string;
+    city: string;
+    pincode: string;
+    /** PIN codes close to `pincode`, nearest first. */
+    nearby: string[];
+  },
+): SchoolSearch {
+  const byPincode = isPincode(q.pincode);
   const inCity = (s: ListedSchool) =>
-    byCity &&
+    Boolean(q.state && norm(q.city)) &&
     s.state === q.state &&
-    (sameCity(q.state, s.city, q.city) ||
-      offered.has(listedCity(q.state, s.city) ?? ""));
+    sameCity(q.state, s.city, q.city);
+  // "Pu" is still on its way to "Pune", so wait for the whole name.
+  const cityDone =
+    Boolean(q.state) &&
+    norm(q.city).length >= 3 &&
+    (Boolean(listedCity(q.state, q.city)) ||
+      list.some((s) => inCity(s)) ||
+      suggestCities(q.state, q.city).length === 0);
+  if (!byPincode && !cityDone)
+    return { by: null, matches: [], nameMissed: false };
 
-  const found = list
-    .map((school) => ({
-      school,
-      atPin: school.pincode === q.pincode,
-      score:
-        name.length >= 2 && school.name.toLowerCase().includes(name)
-          ? 1
-          : alikeWithoutArea(school.name, q.name, [school.area]),
-    }))
-    .filter((r) => r.atPin || (r.score >= 0.5 && inCity(r.school)))
-    .sort((a, b) => Number(b.atPin) - Number(a.atPin) || b.score - a.score);
+  const typed = norm(q.name);
+  const startsWithTyped = (s: ListedSchool) =>
+    Number(Boolean(typed) && norm(s.name).startsWith(typed));
+  const byName = (a: ListedSchool, b: ListedSchool) =>
+    startsWithTyped(b) - startsWithTyped(a) || a.name.localeCompare(b.name);
 
-  return found.slice(0, 10).map(({ school, atPin, score }) => ({
-    school,
-    kind: !atPin ? "branch" : score >= 0.5 ? "same" : "nearby",
-  }));
+  let local: SchoolMatch[];
+  if (byPincode) {
+    const rank = new Map([q.pincode, ...q.nearby].map((p, i) => [p, i]));
+    local = list
+      .filter((s) => rank.has(s.pincode))
+      .sort(
+        (a, b) =>
+          (rank.get(a.pincode) ?? 0) - (rank.get(b.pincode) ?? 0) ||
+          byName(a, b),
+      )
+      .map((school) => ({
+        school,
+        kind: school.pincode === q.pincode ? "here" : "nearby",
+      }));
+  } else {
+    local = list
+      .filter(inCity)
+      .sort(byName)
+      .map((school) => ({ school, kind: "here" }));
+  }
+
+  const by = byPincode ? "pincode" : "city";
+  if (!typed) return { by, matches: local, nameMissed: false };
+
+  const isLocal = new Set(local.map((m) => m.school.id));
+  const elsewhere: SchoolMatch[] =
+    byPincode && typed.length >= 3
+      ? list
+          .filter((s) => !isLocal.has(s.id) && inCity(s) && fitsName(s, q.name))
+          .sort(byName)
+          .map((school) => ({ school, kind: "branch" }))
+      : [];
+  const matches = [
+    ...local.filter((m) => fitsName(m.school, q.name)),
+    ...elsewhere,
+  ];
+  return matches.length
+    ? { by, matches, nameMissed: false }
+    : { by, matches: local, nameMissed: local.length > 0 };
 }
 
 /**

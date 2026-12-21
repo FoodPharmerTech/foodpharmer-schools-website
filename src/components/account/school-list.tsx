@@ -8,8 +8,8 @@ import { cn } from "@/lib/cn";
 import { type SchoolMatch, schoolPlace } from "@/lib/school-match";
 
 /**
- * Registered schools to pick from. The area and PIN code are always shown,
- * and joining takes a second tap, so nobody joins the wrong branch.
+ * Registered schools to pick from. The area and city are always shown, and
+ * joining takes a second tap, so nobody joins the wrong branch.
  */
 export function SchoolList({
   matches,
@@ -23,6 +23,7 @@ export function SchoolList({
   return (
     <ul className="grid gap-2">
       {matches.map(({ school: s, kind }) => {
+        const place = schoolPlace({ area: s.area, city: s.city });
         const isPicked = pickedId === s.id;
         return (
           <li
@@ -39,17 +40,22 @@ export function SchoolList({
               />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink">{s.name}</p>
-                <p className="text-sm text-ink-muted">{schoolPlace(s)}</p>
+                <p className="text-sm text-ink-muted">{place}</p>
                 {kind === "branch" && (
                   <p className="mt-1 text-sm font-medium text-mustard-ink">
-                    This may be another branch. Check the area before joining.
+                    Check the school&rsquo;s area before joining.
+                  </p>
+                )}
+                {kind === "nearby" && (
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Close to your PIN code
                   </p>
                 )}
               </div>
               {!isPicked && (
                 <Button
                   variant="outline"
-                  aria-label={`Select ${s.name}, ${schoolPlace(s)}`}
+                  aria-label={`Select ${s.name}, ${place}`}
                   onClick={() => setPickedId(s.id)}
                 >
                   Select

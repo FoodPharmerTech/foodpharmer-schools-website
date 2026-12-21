@@ -2,9 +2,8 @@
 
 import { ArrowRight, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SchoolList } from "@/components/account/school-list";
-import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
 import { CityInput } from "@/components/forms/city-input";
 import {
@@ -12,39 +11,105 @@ import {
   PincodeInput,
   Select,
   TextInput,
+  describedBy,
 } from "@/components/forms/fields";
 import {
   type ListedSchool,
   indianStates,
   sampleSchools,
 } from "@/content/registration";
-import { cityForState, searchSchools } from "@/lib/school-match";
+import { fetchPincodePlace } from "@/lib/pincode-place";
+import {
+  type SchoolSearch,
+  cityForState,
+  searchSchools,
+} from "@/lib/school-match";
+import { saveSignupDraft } from "@/lib/signup-draft";
 import { isPincode } from "@/lib/validate";
-import { saveSignupDraft, useSignupDraft } from "@/lib/signup-draft";
+
+/** Schools shown before "Show all". */
+const FIRST = 8;
+
+type Lookup = "idle" | "loading" | "found" | "unknown" | "failed";
 
 /**
  * After step 1: join a school a colleague already registered, or register
- * a new one. The principal is emailed when someone joins (backend step).
+ * a new one. Place first (the PIN code fills in state and city), then the
+ * name, which narrows the list as they type. The principal is emailed when
+ * someone joins (backend step).
  */
 export function FindSchool() {
-  const draft = useSignupDraft();
-  if (draft === undefined) return <FormSkeleton rows={3} />;
-  return <FindSchoolForm initialName={draft.account?.schoolName ?? ""} />;
-}
-
-function FindSchoolForm({ initialName }: { initialName: string }) {
   const router = useRouter();
-  const [name, setName] = useState(initialName);
+  const [pincode, setPincode] = useState("");
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
-  const [pincode, setPincode] = useState("");
-  const canSearch = isPincode(pincode);
+  const [name, setName] = useState("");
+  const [lookup, setLookup] = useState<Lookup>("idle");
+  const [nearby, setNearby] = useState<string[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  const latestPincode = useRef("");
+  /** State and city came from the PIN code, not from the person. */
+  const filledIn = useRef(false);
+
+  // A PIN code we can't place is no use for "nearby": go by the city then,
+  // unless a school is registered at exactly that PIN code.
+  const unplaced =
+    (lookup === "unknown" || lookup === "failed") &&
+    !sampleSchools.some((s) => s.pincode === pincode);
+  const searchPincode = unplaced ? "" : pincode;
 
   // TODO(backend): search registered schools in Supabase instead.
-  const results = useMemo(
-    () => searchSchools(sampleSchools, { name, state, city, pincode }),
-    [name, state, city, pincode],
+  const search = useMemo(
+    () =>
+      searchSchools(sampleSchools, {
+        name,
+        state,
+        city,
+        pincode: searchPincode,
+        nearby,
+      }),
+    [name, state, city, searchPincode, nearby],
   );
+  const shown = showAll ? search.matches : search.matches.slice(0, FIRST);
+
+  /** Don't leave the last PIN code's city next to one we can't place. */
+  function clearFilledIn() {
+    if (!filledIn.current) return;
+    filledIn.current = false;
+    setState("");
+    setCity("");
+  }
+
+  async function changePincode(next: string) {
+    if (next === latestPincode.current) return;
+    latestPincode.current = next;
+    setPincode(next);
+    setNearby([]);
+    setShowAll(false);
+    if (!isPincode(next)) {
+      setLookup("idle");
+      return;
+    }
+    setLookup("loading");
+    try {
+      const place = await fetchPincodePlace(next);
+      // They may have typed another PIN code while this one was loading.
+      if (latestPincode.current !== next) return;
+      setLookup(place ? "found" : "unknown");
+      if (!place) {
+        clearFilledIn();
+        return;
+      }
+      filledIn.current = true;
+      setNearby(place.nearby);
+      setState(place.state);
+      setCity(place.city);
+    } catch {
+      if (latestPincode.current !== next) return;
+      setLookup("failed");
+      clearFilledIn();
+    }
+  }
 
   function join(school: ListedSchool) {
     // TODO(backend): link this account to the school, email the principal.
@@ -70,8 +135,47 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-5">
-        <Field id="fs-name" label="School name">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          id="fs-pincode"
+          label="School PIN code"
+          hint={pincodeHint[lookup]}
+          className="sm:col-span-2"
+        >
+          <PincodeInput
+            id="fs-pincode"
+            value={pincode}
+            onChange={changePincode}
+            {...describedBy("fs-pincode", { hint: true })}
+          />
+        </Field>
+        <Field id="fs-state" label="State">
+          <Select
+            id="fs-state"
+            placeholder="Choose a state"
+            options={indianStates}
+            value={state}
+            onChange={(e) => {
+              setCity(cityForState(city, state, e.target.value));
+              setState(e.target.value);
+              filledIn.current = false;
+              setShowAll(false);
+            }}
+          />
+        </Field>
+        <Field id="fs-city" label="City, town or district">
+          <CityInput
+            id="fs-city"
+            state={state}
+            value={city}
+            onChange={(c) => {
+              setCity(c);
+              filledIn.current = false;
+              setShowAll(false);
+            }}
+          />
+        </Field>
+        <Field id="fs-name" label="School name" className="sm:col-span-2">
           <div className="relative">
             <Search
               aria-hidden
@@ -81,56 +185,32 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
               id="fs-name"
               type="search"
               className="pl-12"
+              placeholder="Start typing the name"
+              autoComplete="off"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
+                setShowAll(false);
               }}
             />
           </div>
         </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field id="fs-state" label="State">
-            <Select
-              id="fs-state"
-              placeholder="Choose a state"
-              options={indianStates}
-              value={state}
-              onChange={(e) => {
-                setCity(cityForState(city, state, e.target.value));
-                setState(e.target.value);
-              }}
-            />
-          </Field>
-          <Field id="fs-city" label="City or town">
-            <CityInput
-              id="fs-city"
-              state={state}
-              value={city}
-              onChange={(c) => {
-                setCity(c);
-              }}
-            />
-          </Field>
-          <Field id="fs-pincode" label="School PIN code">
-            <PincodeInput
-              id="fs-pincode"
-              value={pincode}
-              onChange={setPincode}
-            />
-          </Field>
-        </div>
       </div>
 
       <section aria-labelledby="fs-results-title" aria-live="polite">
         <h2 id="fs-results-title" className="mb-3 eyebrow text-ink-muted">
-          {!canSearch
-            ? "Enter your school's PIN code to see matches"
-            : results.length
-              ? `${results.length} ${results.length === 1 ? "school" : "schools"} found`
-              : "No registered school matches yet"}
+          {resultsTitle(search, lookup)}
         </h2>
-
-        {results.length > 0 && <SchoolList matches={results} onJoin={join} />}
+        {shown.length > 0 && <SchoolList matches={shown} onJoin={join} />}
+        {search.matches.length > shown.length && (
+          <Button
+            variant="outline"
+            className="mt-3 w-full"
+            onClick={() => setShowAll(true)}
+          >
+            Show all {search.matches.length} schools
+          </Button>
+        )}
       </section>
 
       <div className="rounded-card border border-dashed border-ink/25 bg-cream p-5 sm:p-6">
@@ -147,4 +227,27 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
       </div>
     </div>
   );
+}
+
+const pincodeHint: Record<Lookup, string> = {
+  idle: "Start here. We'll fill in the state and city for you.",
+  loading: "Looking up your PIN code…",
+  found: "State and city filled in. Change them if they're not right.",
+  unknown:
+    "We don't know this PIN code. Check it, or choose the state and city.",
+  failed: "We couldn't look this up. Please choose the state and city.",
+};
+
+function resultsTitle(search: SchoolSearch, lookup: Lookup) {
+  const count = search.matches.length;
+  if (!search.by)
+    return lookup === "unknown" || lookup === "failed"
+      ? "Choose the state and city to see schools"
+      : "Enter your school's PIN code first to search";
+  if (search.by === "pincode" && lookup === "loading" && !count)
+    return "Looking for schools…";
+  const place = search.by === "pincode" ? "near this PIN code" : "in this city";
+  if (!count) return `No registered schools ${place} yet`;
+  if (search.nameMissed) return `No school by that name. Others ${place}:`;
+  return `${count} ${count === 1 ? "school" : "schools"} found`;
 }
