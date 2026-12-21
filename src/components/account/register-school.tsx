@@ -2,11 +2,12 @@
 
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { SchoolList } from "@/components/account/school-list";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
 import { CityInput } from "@/components/forms/city-input";
+import { EmailField } from "@/components/forms/email-field";
 import {
   ChoiceGroup,
   Field,
@@ -27,6 +28,8 @@ import {
   staffRoles,
 } from "@/content/registration";
 import { cn } from "@/lib/cn";
+import { emailTypoFix } from "@/lib/email-typo";
+import { placeMismatch } from "@/lib/pincode-place";
 import {
   type SchoolMatch,
   cityForState,
@@ -44,6 +47,7 @@ import {
   isEmail,
   isIndianMobile,
   isPincode,
+  isSchoolName,
 } from "@/lib/validate";
 
 /** Step 2 answers. Field order follows Food Pharmer's Tally form. */
@@ -141,7 +145,10 @@ function isAnswered(v: Values, k: Key) {
   return Array.isArray(val) ? val.length > 0 : Boolean(String(val).trim());
 }
 
-function validate(v: Values): Errors<Key> {
+/** Changes whenever the PIN code, state or city does. */
+const placeKey = (v: Values) => [v.pincode, v.state, v.city.trim()].join("|");
+
+function validate(v: Values, keptEmails: string[]): Errors<Key> {
   const e: Errors<Key> = {};
   const msg: Partial<Record<Key, string>> = {
     schoolName: "Please enter the school's name.",
@@ -162,6 +169,8 @@ function validate(v: Values): Errors<Key> {
     classes: "Choose at least one.",
   };
   for (const k of requiredKeys(v)) if (!isAnswered(v, k)) e[k] = msg[k];
+  if (!e.schoolName && !isSchoolName(v.schoolName))
+    e.schoolName = "Please enter the school's name.";
   if (!e.pincode && !isPincode(v.pincode))
     e.pincode = "Please enter a 6-digit PIN code.";
   if (!e.dmPhone && !v.dmIsMe && !isIndianMobile(v.dmPhone))
@@ -174,7 +183,14 @@ function validate(v: Values): Errors<Key> {
     if (!e.coEmail && !isEmail(v.coEmail))
       e.coEmail = "Please enter a valid email address.";
   }
-  if (v.students && !/^\d{1,5}$/.test(v.students))
+  // Their own email was already checked in step 1.
+  const typo = (email: string) =>
+    emailTypoFix(email) && !keptEmails.includes(email)
+      ? "Please check this email address."
+      : undefined;
+  if (!e.dmEmail && !v.dmIsMe) e.dmEmail = typo(v.dmEmail);
+  if (!e.coEmail && v.coordinator === "other") e.coEmail = typo(v.coEmail);
+  if (v.students && !/^0*[1-9]\d{0,4}$/.test(v.students.trim()))
     e.students = "Please enter a number, e.g. 800.";
   return e;
 }
@@ -206,6 +222,32 @@ function RegisterSchoolForm({
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Errors<Key>>({});
   const [duplicates, setDuplicates] = useState<SchoolMatch[] | null>(null);
+
+  const [keptEmails, setKeptEmails] = useState<string[]>([]);
+  const [mismatch, setMismatch] = useState<{ key: string; text?: string }>();
+  /** The PIN code, state and city they said are right anyway. */
+  const [confirmedPlace, setConfirmedPlace] = useState("");
+  const place = placeKey(values);
+  const placeWarning =
+    mismatch?.key === place && confirmedPlace !== place
+      ? mismatch.text
+      : undefined;
+
+  // Once the PIN code, state and city are in, check they belong together.
+  const { pincode, state, city } = values;
+  useEffect(() => {
+    if (!isPincode(pincode) || !state || !city.trim()) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const v = { pincode, state, city: city.trim() };
+      const text = await placeMismatch(v);
+      if (current) setMismatch({ key: place, text });
+    }, 600);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [pincode, state, city, place]);
 
   // TODO(backend): ask Supabase for the schools at this PIN code.
   const atPincode = schoolsAtPincode(sampleSchools, values.pincode);
@@ -253,13 +295,15 @@ function RegisterSchoolForm({
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const next = validate(resolve(values, me));
+    const next = validate(resolve(values, me), keptEmails);
+    if (!next.pincode && placeWarning)
+      next.pincode = "Please check the PIN code, state and city.";
     setErrors(next);
     if (hasErrors(next)) {
-      const first = Object.keys(next)[0];
+      const first = Object.keys(next).find((k) => next[k as Key]);
       const el =
         document.getElementById(`rs-${first}`) ??
-        document.getElementsByName(first)[0];
+        document.getElementsByName(first ?? "")[0];
       el?.focus();
       return;
     }
@@ -316,6 +360,20 @@ function RegisterSchoolForm({
         {...describedBy(`rs-${key}`, { error: errors[key] })}
       />
     </Field>
+  );
+
+  const email = (key: "dmEmail" | "coEmail") => (
+    <EmailField
+      id={`rs-${key}`}
+      value={values[key]}
+      onChange={(v) => set(key, v)}
+      error={errors[key]}
+      kept={keptEmails}
+      onKeep={(v) => {
+        setKeptEmails((k) => [...k, v]);
+        setErrors((e) => ({ ...e, [key]: undefined }));
+      }}
+    />
   );
 
   const coordinatorOptions = [
@@ -399,6 +457,25 @@ function RegisterSchoolForm({
           </Field>
         </div>
         <div aria-live="polite" className="empty:hidden">
+          {placeWarning && (
+            <div className="rounded-card bg-mustard-wash p-4 text-[15px]">
+              <p>
+                <strong>{placeWarning}</strong> Please check them.
+              </p>
+              <Button
+                variant="outline"
+                className="mt-3"
+                onClick={() => {
+                  setConfirmedPlace(place);
+                  setErrors((e) => ({ ...e, pincode: undefined }));
+                }}
+              >
+                They&rsquo;re all correct
+              </Button>
+            </div>
+          )}
+        </div>
+        <div aria-live="polite" className="empty:hidden">
           {atPincode.length > 0 && !duplicates && (
             <div className="grid gap-3 rounded-card border border-line bg-cream p-4">
               <p className="text-[15px] text-ink-soft">
@@ -475,11 +552,7 @@ function RegisterSchoolForm({
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               {phone("dmPhone")}
-              {text("dmEmail", {
-                label: "Email",
-                type: "email",
-                inputMode: "email",
-              })}
+              {email("dmEmail")}
             </div>
           </>
         )}
@@ -512,11 +585,7 @@ function RegisterSchoolForm({
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               {phone("coPhone")}
-              {text("coEmail", {
-                label: "Email",
-                type: "email",
-                inputMode: "email",
-              })}
+              {email("coEmail")}
             </div>
           </>
         )}

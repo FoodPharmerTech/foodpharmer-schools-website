@@ -41,6 +41,24 @@ function km(a: [number, number], b: [number, number]) {
   return 6371 * Math.hypot(x, y);
 }
 
+const SAME_CITY_KM = 40;
+
+/**
+ * False only if the city is one we know and all of it is far from the PIN
+ * code. Towns we have no PIN codes for get the benefit of the doubt.
+ */
+export function cityFitsPincode(code: string, state: string, city: string) {
+  const pins = allPins();
+  const pin = pins.get(code);
+  const place = data.places.indexOf(`${state}|${city}`);
+  if (!pin || !pin.at || place < 0 || pin.place === place) return true;
+  const { at } = pin;
+  const inCity = [...pins.values()].filter((p) => p.place === place && p.at);
+  return (
+    !inCity.length || inCity.some((p) => p.at && km(at, p.at) <= SAME_CITY_KM)
+  );
+}
+
 /** Undefined if the PIN code isn't on India Post's list. */
 export function lookUpPincode(code: string): PincodePlace | undefined {
   const pins = allPins();

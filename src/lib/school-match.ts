@@ -161,6 +161,31 @@ function alikeWithoutArea(a: string, b: string, areas: (string | undefined)[]) {
     : plain;
 }
 
+/**
+ * How many of the words that set a school apart are shared, 0 to 1. Without
+ * this, "Green Valley Vidya Mandir" looks like "Tagore Vidya Mandir". It is
+ * 1 if either name has no such words, as there is nothing to compare.
+ */
+function tellingOverlap(a: string, b: string, areas: (string | undefined)[]) {
+  const drop = new Set(areas.flatMap((x) => wordsOf(x ?? "")));
+  const wa = wordsOf(a);
+  const wb = wordsOf(b);
+  const telling = (words: string[]) =>
+    new Set(
+      words.filter((w) => !common.has(w) && !filler.has(w) && !drop.has(w)),
+    );
+  const ta = telling(spellOut(wa, wb));
+  const tb = telling(spellOut(wb, wa));
+  if (!ta.size || !tb.size) return 1;
+  // Spelling slips and split words ("Sunrize", "Sun Rise") still count.
+  if (looksLike([...ta].join(""), [...tb].join(""))) return 1;
+  const others = [...tb];
+  const shared = [...ta].filter((w) =>
+    others.some((o) => looksLike(w, o)),
+  ).length;
+  return shared / Math.min(ta.size, tb.size);
+}
+
 export type SchoolMatch = {
   school: ListedSchool;
   /**
@@ -348,6 +373,8 @@ export function findSimilarSchools(
       school.area,
       v.area,
     ]);
+    const areas = [school.area, v.area];
+    if (tellingOverlap(school.name, v.schoolName, areas) < 0.5) return [];
     if (school.pincode === v.pincode)
       return alike >= 0.5 ? [{ school, kind: "same" }] : [];
     return school.state === v.state &&

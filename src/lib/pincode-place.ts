@@ -26,3 +26,30 @@ export async function fetchPincodePlace(
   seen.set(pincode, place);
   return place;
 }
+
+/**
+ * What doesn't add up between a PIN code and the state and city typed next
+ * to it, in words. Undefined if it fits, or if we can't tell.
+ */
+export async function placeMismatch(v: {
+  pincode: string;
+  state: string;
+  city: string;
+}): Promise<string | undefined> {
+  try {
+    const place = await fetchPincodePlace(v.pincode);
+    if (!place) return undefined;
+    if (place.state !== v.state)
+      return `${v.pincode} is in ${place.state}, but you chose ${v.state}.`;
+    const query = new URLSearchParams({ state: v.state, city: v.city });
+    const res = await fetch(`/api/pincode/${v.pincode}?${query}`, {
+      signal: AbortSignal.timeout(8_000),
+    });
+    const { cityFits } = (await res.json()) as { cityFits?: boolean };
+    return cityFits === false
+      ? `${v.pincode} is in or near ${place.city}, but you entered ${v.city}.`
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/brand/button";
+import { EmailField } from "@/components/forms/email-field";
 import {
   Field,
   PasswordInput,
@@ -15,13 +16,15 @@ import {
 } from "@/components/forms/fields";
 import { site } from "@/config/site";
 import { staffRoles } from "@/content/registration";
-import { type SignupDraft, saveSignupDraft } from "@/lib/signup-draft";
+import { emailTypoFix } from "@/lib/email-typo";
+import { type SignupDraft, saveAccount } from "@/lib/signup-draft";
 import {
   type Errors,
   PASSWORD_MIN,
   hasErrors,
   isEmail,
   isIndianMobile,
+  isSchoolName,
 } from "@/lib/validate";
 
 type Values = NonNullable<SignupDraft["account"]> & {
@@ -30,15 +33,19 @@ type Values = NonNullable<SignupDraft["account"]> & {
 };
 type Key = keyof Values;
 
-function validate(v: Values): Errors<Key> {
+function validate(v: Values, keptEmails: string[]): Errors<Key> {
   return {
     name: v.name.trim() ? undefined : "Please enter your full name.",
-    email: isEmail(v.email) ? undefined : "Please enter a valid email address.",
+    email: !isEmail(v.email)
+      ? "Please enter a valid email address."
+      : emailTypoFix(v.email) && !keptEmails.includes(v.email)
+        ? "Please check your email address."
+        : undefined,
     phone: isIndianMobile(v.phone)
       ? undefined
       : "Please enter a 10-digit mobile number.",
     role: v.role ? undefined : "Please choose your role.",
-    schoolName: v.schoolName.trim()
+    schoolName: isSchoolName(v.schoolName)
       ? undefined
       : "Please enter your school's name.",
     password:
@@ -62,6 +69,7 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
     consent: false,
   });
   const [errors, setErrors] = useState<Errors<Key>>({});
+  const [keptEmails, setKeptEmails] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   const set = <K extends Key>(key: K, value: Values[K]) => {
@@ -71,7 +79,7 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const next = validate(values);
+    const next = validate(values, keptEmails);
     setErrors(next);
     if (hasErrors(next)) {
       const first = Object.keys(next).find((k) => next[k as Key]);
@@ -90,10 +98,7 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
       role: values.role,
       schoolName: values.schoolName.trim(),
     };
-    saveSignupDraft({
-      account,
-      verified: false,
-    });
+    saveAccount(account);
     router.push("/signup/verify");
   }
 
@@ -109,17 +114,18 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
         />
       </Field>
 
-      <Field id="su-email" label="Email" error={errors.email}>
-        <TextInput
-          id="su-email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          value={values.email}
-          onChange={(e) => set("email", e.target.value)}
-          {...describedBy("su-email", { error: errors.email })}
-        />
-      </Field>
+      <EmailField
+        id="su-email"
+        autoComplete="email"
+        value={values.email}
+        onChange={(email) => set("email", email)}
+        error={errors.email}
+        kept={keptEmails}
+        onKeep={(email) => {
+          setKeptEmails((k) => [...k, email]);
+          setErrors((e) => ({ ...e, email: undefined }));
+        }}
+      />
 
       <Field
         id="su-phone"

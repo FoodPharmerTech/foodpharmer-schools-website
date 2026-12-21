@@ -73,6 +73,27 @@ export function saveSignupDraft(patch: Partial<SignupDraft>) {
   for (const l of listeners) l();
 }
 
+/**
+ * Saves step 1. If the school form was already started with the old school
+ * name, a correction here carries over; a name changed there is kept.
+ */
+export function saveAccount(account: NonNullable<SignupDraft["account"]>) {
+  let current: SignupDraft = {};
+  try {
+    current = JSON.parse(read() ?? "{}") as SignupDraft;
+  } catch {}
+  const { school } = current;
+  const typed = school?.schoolName;
+  const follows = !typed || typed === current.account?.schoolName;
+  saveSignupDraft({
+    account,
+    verified: false,
+    ...(school && follows
+      ? { school: { ...school, schoolName: account.schoolName } }
+      : {}),
+  });
+}
+
 export function clearSignupDraft() {
   try {
     localStorage.removeItem(KEY);
