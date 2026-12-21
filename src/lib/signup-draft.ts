@@ -19,7 +19,13 @@ export type SignupDraft = {
   /** Step 2 answers, saved as they are typed. */
   school?: Record<string, unknown>;
   /** Set once they join or register a school. */
-  joined?: { schoolName: string; city: string; registeredNew: boolean };
+  joined?: {
+    schoolName: string;
+    area?: string;
+    city: string;
+    pincode?: string;
+    registeredNew: boolean;
+  };
 };
 
 const KEY = "fp-signup-draft";

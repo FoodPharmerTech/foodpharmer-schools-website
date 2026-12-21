@@ -1,19 +1,25 @@
 "use client";
 
-import { ArrowRight, Building2, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { SchoolList } from "@/components/account/school-list";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
 import { CityInput } from "@/components/forms/city-input";
-import { Field, Select, TextInput } from "@/components/forms/fields";
+import {
+  Field,
+  PincodeInput,
+  Select,
+  TextInput,
+} from "@/components/forms/fields";
 import {
   type ListedSchool,
   indianStates,
   sampleSchools,
 } from "@/content/registration";
-import { cn } from "@/lib/cn";
 import { cityForState, searchSchools } from "@/lib/school-match";
+import { isPincode } from "@/lib/validate";
 import { saveSignupDraft, useSignupDraft } from "@/lib/signup-draft";
 
 /**
@@ -31,13 +37,15 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
   const [name, setName] = useState(initialName);
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
-  const placeChosen = Boolean(state && city.trim());
-  const [picked, setPicked] = useState<ListedSchool | null>(null);
+  const [pincode, setPincode] = useState("");
+  const canSearch =
+    isPincode(pincode) ||
+    (name.trim().length >= 2 && Boolean(state && city.trim()));
 
   // TODO(backend): search registered schools in Supabase instead.
   const results = useMemo(
-    () => searchSchools(sampleSchools, { name, state, city }),
-    [name, state, city],
+    () => searchSchools(sampleSchools, { name, state, city, pincode }),
+    [name, state, city, pincode],
   );
 
   function join(school: ListedSchool) {
@@ -45,7 +53,9 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
     saveSignupDraft({
       joined: {
         schoolName: school.name,
+        area: school.area,
         city: school.city,
+        pincode: school.pincode,
         registeredNew: false,
       },
     });
@@ -76,7 +86,6 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
-                setPicked(null);
               }}
             />
           </div>
@@ -91,7 +100,6 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
               onChange={(e) => {
                 setCity(cityForState(city, state, e.target.value));
                 setState(e.target.value);
-                setPicked(null);
               }}
             />
           </Field>
@@ -102,8 +110,14 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
               value={city}
               onChange={(c) => {
                 setCity(c);
-                setPicked(null);
               }}
+            />
+          </Field>
+          <Field id="fs-pincode" label="School PIN code" optional>
+            <PincodeInput
+              id="fs-pincode"
+              value={pincode}
+              onChange={setPincode}
             />
           </Field>
         </div>
@@ -111,65 +125,14 @@ function FindSchoolForm({ initialName }: { initialName: string }) {
 
       <section aria-labelledby="fs-results-title" aria-live="polite">
         <h2 id="fs-results-title" className="mb-3 eyebrow text-ink-muted">
-          {name.trim().length < 2
-            ? "Type your school's name to search"
-            : !placeChosen
-              ? "Choose your state and city to see matches"
-              : results.length
-                ? `${results.length} ${results.length === 1 ? "school" : "schools"} found`
-                : "No registered school matches yet"}
+          {!canSearch
+            ? "Fill in the name, state and city, or just the PIN code"
+            : results.length
+              ? `${results.length} ${results.length === 1 ? "school" : "schools"} found`
+              : "No registered school matches yet"}
         </h2>
 
-        {results.length > 0 && (
-          <ul className="grid gap-2">
-            {results.map((s) => {
-              const isPicked = picked?.id === s.id;
-              return (
-                <li
-                  key={s.id}
-                  className={cn(
-                    "rounded-card border bg-paper transition-colors",
-                    isPicked ? "border-ink bg-mustard-wash" : "border-line",
-                  )}
-                >
-                  <div className="flex items-center gap-4 p-4">
-                    <Building2
-                      aria-hidden
-                      className="size-5 shrink-0 text-ink-muted"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-ink">{s.name}</p>
-                      <p className="text-sm text-ink-muted">
-                        {s.city}, {s.state}
-                      </p>
-                    </div>
-                    {!isPicked && (
-                      <Button variant="outline" onClick={() => setPicked(s)}>
-                        Select
-                      </Button>
-                    )}
-                  </div>
-                  {isPicked && (
-                    <div className="flex flex-col gap-3 border-t border-ink/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-[15px] text-ink-soft">
-                        Join <strong className="text-ink">{s.name}</strong>?
-                        Your principal will be told you joined.
-                      </p>
-                      <div className="flex gap-2">
-                        <Button variant="link" onClick={() => setPicked(null)}>
-                          Cancel
-                        </Button>
-                        <Button variant="ink" onClick={() => join(s)}>
-                          Yes, join
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {results.length > 0 && <SchoolList matches={results} onJoin={join} />}
       </section>
 
       <div className="rounded-card border border-dashed border-ink/25 bg-cream p-5 sm:p-6">

@@ -79,6 +79,7 @@ export const indianStates = [
 export type ListedSchool = {
   id: string;
   name: string;
+  area: string;
   city: string;
   state: string;
   pincode: string;
@@ -92,6 +93,7 @@ export const sampleSchools: ListedSchool[] = [
   {
     id: "s1",
     name: "Sunrise Public School",
+    area: "Andheri West",
     city: "Mumbai",
     state: "Maharashtra",
     pincode: "400058",
@@ -99,6 +101,7 @@ export const sampleSchools: ListedSchool[] = [
   {
     id: "s2",
     name: "Green Valley High School",
+    area: "Kothrud",
     city: "Pune",
     state: "Maharashtra",
     pincode: "411038",
@@ -106,6 +109,7 @@ export const sampleSchools: ListedSchool[] = [
   {
     id: "s3",
     name: "Little Lotus Vidyalaya",
+    area: "Malviya Nagar",
     city: "Jaipur",
     state: "Rajasthan",
     pincode: "302017",
@@ -113,6 +117,7 @@ export const sampleSchools: ListedSchool[] = [
   {
     id: "s4",
     name: "Riverside International School",
+    area: "Whitefield",
     city: "Bengaluru",
     state: "Karnataka",
     pincode: "560066",
@@ -120,6 +125,7 @@ export const sampleSchools: ListedSchool[] = [
   {
     id: "s5",
     name: "Shanti Niketan Convent School",
+    area: "Gomti Nagar",
     city: "Lucknow",
     state: "Uttar Pradesh",
     pincode: "226010",
@@ -127,6 +133,7 @@ export const sampleSchools: ListedSchool[] = [
   {
     id: "s6",
     name: "Sunrise English Medium School",
+    area: "Dharampeth",
     city: "Nagpur",
     state: "Maharashtra",
     pincode: "440010",
@@ -134,28 +141,25 @@ export const sampleSchools: ListedSchool[] = [
   {
     id: "s7",
     name: "Modern Model School, Sector 21",
+    area: "Sector 21",
     city: "Gurugram",
     state: "Haryana",
     pincode: "122016",
   },
+  {
+    id: "s8",
+    name: "Bright Future Public School",
+    area: "Hadapsar",
+    city: "Pune",
+    state: "Maharashtra",
+    pincode: "411028",
+  },
+  {
+    id: "s9",
+    name: "Bright Future Public School",
+    area: "Baner",
+    city: "Pune",
+    state: "Maharashtra",
+    pincode: "411045",
+  },
 ];
-
-/** Lower-case, drop punctuation and filler words, for loose name matching. */
-function nameTokens(name: string) {
-  const filler = new Set(["school", "the", "of", "and", "sector", "sec"]);
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9 ]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w && !filler.has(w));
-}
-
-/** How alike two school names are, from 0 (nothing shared) to 1. */
-export function nameSimilarity(a: string, b: string) {
-  const ta = new Set(nameTokens(a));
-  const tb = new Set(nameTokens(b));
-  if (!ta.size || !tb.size) return 0;
-  let shared = 0;
-  for (const t of ta) if (tb.has(t)) shared++;
-  return shared / Math.min(ta.size, tb.size);
-}

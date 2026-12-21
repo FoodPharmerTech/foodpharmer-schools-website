@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
+import { SchoolList } from "@/components/account/school-list";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
 import { CityInput } from "@/components/forms/city-input";
@@ -10,6 +11,7 @@ import {
   ChoiceGroup,
   Field,
   PhoneInput,
+  PincodeInput,
   Select,
   TextArea,
   TextInput,
@@ -25,7 +27,12 @@ import {
   staffRoles,
 } from "@/content/registration";
 import { cn } from "@/lib/cn";
-import { cityForState, findSimilarSchools } from "@/lib/school-match";
+import {
+  type SchoolMatch,
+  cityForState,
+  findSimilarSchools,
+  schoolsAtPincode,
+} from "@/lib/school-match";
 import {
   type SignupDraft,
   saveSignupDraft,
@@ -44,6 +51,7 @@ type Values = {
   schoolName: string;
   state: string;
   city: string;
+  area: string;
   pincode: string;
   board: string;
   students: string;
@@ -69,6 +77,7 @@ const empty: Values = {
   schoolName: "",
   state: "",
   city: "",
+  area: "",
   pincode: "",
   board: "",
   students: "",
@@ -115,6 +124,7 @@ function requiredKeys(v: Values): Key[] {
     "schoolName",
     "state",
     "city",
+    "area",
     "pincode",
     "board",
     "medium",
@@ -137,6 +147,7 @@ function validate(v: Values): Errors<Key> {
     schoolName: "Please enter the school's name.",
     state: "Please choose the state.",
     city: "Please enter the city.",
+    area: "Please enter the area or locality.",
     pincode: "Please enter the PIN code.",
     board: "Please choose the board.",
     medium: "Please choose the language medium.",
@@ -194,7 +205,10 @@ function RegisterSchoolForm({
   const router = useRouter();
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Errors<Key>>({});
-  const [duplicates, setDuplicates] = useState<ListedSchool[] | null>(null);
+  const [duplicates, setDuplicates] = useState<SchoolMatch[] | null>(null);
+
+  // TODO(backend): ask Supabase for the schools at this PIN code.
+  const atPincode = schoolsAtPincode(sampleSchools, values.pincode);
 
   const required = requiredKeys(values);
   const answered = required.filter((k) => isAnswered(values, k)).length;
@@ -220,13 +234,17 @@ function RegisterSchoolForm({
     // TODO(backend): save the school to Supabase and link this account.
     const done = joinedExisting ?? {
       name: values.schoolName,
+      area: values.area,
       city: values.city,
+      pincode: values.pincode,
     };
     saveSignupDraft({
       school: undefined,
       joined: {
         schoolName: done.name,
+        area: done.area,
         city: done.city,
+        pincode: done.pincode,
         registeredNew: !joinedExisting,
       },
     });
@@ -367,19 +385,35 @@ function RegisterSchoolForm({
               {...describedBy("rs-city", { error: errors.city })}
             />
           </Field>
+          {text("area", {
+            label: "Area or locality",
+            placeholder: "e.g. Hadapsar or Sector 45",
+          })}
           <Field id="rs-pincode" label="School PIN code" error={errors.pincode}>
-            <TextInput
+            <PincodeInput
               id="rs-pincode"
-              inputMode="numeric"
-              autoComplete="postal-code"
-              placeholder="e.g. 400001"
               value={values.pincode}
-              onChange={(e) =>
-                set("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))
-              }
+              onChange={(d) => set("pincode", d)}
               {...describedBy("rs-pincode", { error: errors.pincode })}
             />
           </Field>
+        </div>
+        <div aria-live="polite" className="empty:hidden">
+          {atPincode.length > 0 && !duplicates && (
+            <div className="grid gap-3 rounded-card border border-line bg-cream p-4">
+              <p className="text-[15px] text-ink-soft">
+                <strong className="text-ink">
+                  Already registered at {values.pincode}.
+                </strong>{" "}
+                If one of these is yours, join it. If not, carry on.
+              </p>
+              <SchoolList
+                key={values.pincode}
+                matches={atPincode}
+                onJoin={finish}
+              />
+            </div>
+          )}
         </div>
         <ChoiceGroup
           name="board"
@@ -522,29 +556,13 @@ function RegisterSchoolForm({
             Is it one of these?
           </p>
           <p className="-mt-2 text-[15px] text-ink-soft">
-            {duplicates.length === 1 ? "A school" : "Schools"} with a similar
-            name in the same area {duplicates.length === 1 ? "is" : "are"}{" "}
-            already registered. If it&rsquo;s yours, join it instead so your
+            {duplicates.length === 1
+              ? "A school with a similar name is"
+              : "Schools with a similar name are"}{" "}
+            already registered. If one is yours, join it instead so your
             colleagues can see your work.
           </p>
-          <ul className="grid gap-2">
-            {duplicates.map((s) => (
-              <li
-                key={s.id}
-                className="flex flex-col gap-3 rounded-card border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <span>
-                  <span className="block font-semibold">{s.name}</span>
-                  <span className="text-sm text-ink-muted">
-                    {s.city}, {s.state} {s.pincode}
-                  </span>
-                </span>
-                <Button variant="ink" onClick={() => finish(s)}>
-                  Yes, join this school
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <SchoolList matches={duplicates} onJoin={finish} />
           <Button
             variant="outline"
             className="justify-self-start"

@@ -146,6 +146,24 @@ export function PhoneInput({
   );
 }
 
+/** Indian PIN code: digits only, 6 at most. */
+export function PincodeInput({
+  onChange,
+  ...props
+}: Omit<ComponentProps<"input">, "onChange"> & {
+  onChange: (digits: string) => void;
+}) {
+  return (
+    <TextInput
+      inputMode="numeric"
+      autoComplete="postal-code"
+      placeholder="e.g. 400001"
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+      {...props}
+    />
+  );
+}
+
 export function PasswordInput({
   className,
   ...props

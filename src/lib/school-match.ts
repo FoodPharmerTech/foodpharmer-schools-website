@@ -1,5 +1,6 @@
 import { type City, citiesIn } from "@/content/cities";
-import { type ListedSchool, nameSimilarity } from "@/content/registration";
+import type { ListedSchool } from "@/content/registration";
+import { isPincode } from "@/lib/validate";
 
 /** Lower-case letters and digits only: "New  Delhi." becomes "newdelhi". */
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
@@ -89,31 +90,158 @@ export function sameCity(state: string, a: string, b: string) {
   return formsOf(la, a).some((x) => fb.some((y) => looksLike(x, y)));
 }
 
-/** Schools that match a search; works while the city is half typed. */
+const filler = new Set(["school", "the", "of", "and", "sector", "sec"]);
+/** Words too common to tell one school from another on their own. */
+const common = new Set(
+  "public high higher secondary senior primary international english medium model convent academy vidyalaya vidya mandir st saint sr jr dr shri sri new".split(
+    " ",
+  ),
+);
+
+/** "D.P.S." and "D P S" become "dps"; other punctuation splits words. */
+function wordsOf(name: string) {
+  const parts = name
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean);
+  const words: string[] = [];
+  let joining = false;
+  for (const part of parts) {
+    const single = /^[a-z]$/.test(part);
+    if (single && joining) words[words.length - 1] += part;
+    else words.push(part);
+    joining = single;
+  }
+  return words;
+}
+
+/** Swaps initials for the words they stand for in the other name. */
+function spellOut(words: string[], other: string[]) {
+  const full = other.filter((w) => !["the", "of", "and"].includes(w));
+  return words.flatMap((w) => {
+    if (!/^[a-z]{2,6}$/.test(w) || common.has(w) || other.includes(w))
+      return [w];
+    for (let i = 0; i + w.length <= full.length; i++) {
+      const run = full.slice(i, i + w.length);
+      if (run.map((x) => x[0]).join("") === w) return run;
+    }
+    return [w];
+  });
+}
+
+/** How alike two school names are, from 0 (nothing shared) to 1. */
+export function nameSimilarity(a: string, b: string) {
+  const wa = wordsOf(a);
+  const wb = wordsOf(b);
+  const keep = (words: string[]) =>
+    new Set(words.filter((w) => !filler.has(w)));
+  const ta = keep(spellOut(wa, wb));
+  const tb = keep(spellOut(wb, wa));
+  if (!ta.size || !tb.size) return 0;
+  let shared = 0;
+  for (const t of ta) if (tb.has(t)) shared++;
+  return shared / Math.min(ta.size, tb.size);
+}
+
+/**
+ * Same, but also compared without the areas, so "DPS Hadapsar" and "DPS
+ * Baner" count as one name. Skipped if only common words would be left.
+ */
+function alikeWithoutArea(a: string, b: string, areas: (string | undefined)[]) {
+  const drop = new Set(areas.flatMap((x) => wordsOf(x ?? "")));
+  const strip = (name: string) => wordsOf(name).filter((w) => !drop.has(w));
+  const sa = strip(a);
+  const sb = strip(b);
+  const telling = (words: string[]) =>
+    words.some((w) => !common.has(w) && !filler.has(w));
+  const plain = nameSimilarity(a, b);
+  return telling(sa) && telling(sb)
+    ? Math.max(plain, nameSimilarity(sa.join(" "), sb.join(" ")))
+    : plain;
+}
+
+export type SchoolMatch = {
+  school: ListedSchool;
+  /**
+   * same: similar name, nothing to say it is elsewhere.
+   * branch: similar name, but a different PIN code.
+   * nearby: same PIN code, different name.
+   */
+  kind: "same" | "branch" | "nearby";
+};
+
+/** "Hadapsar, Pune 411028" */
+export function schoolPlace(s: {
+  area?: string;
+  city: string;
+  pincode?: string;
+}) {
+  const area = s.area && norm(s.area) !== norm(s.city) ? `${s.area}, ` : "";
+  return `${area}${s.city}${s.pincode ? ` ${s.pincode}` : ""}`;
+}
+
+/** Every registered school at a PIN code, whatever its name. */
+export function schoolsAtPincode(
+  list: ListedSchool[],
+  pincode: string,
+): SchoolMatch[] {
+  if (!isPincode(pincode)) return [];
+  return list
+    .filter((s) => s.pincode === pincode)
+    .map((school) => ({ school, kind: "nearby" }));
+}
+
+/**
+ * Search for a school to join: everything at the PIN code, plus similar
+ * names in the city. Either one is enough. Works on half-typed cities.
+ */
 export function searchSchools(
   list: ListedSchool[],
-  q: { name: string; state: string; city: string },
-) {
+  q: { name: string; state: string; city: string; pincode: string },
+): SchoolMatch[] {
   const name = q.name.trim().toLowerCase();
-  if (name.length < 2 || !q.state || !norm(q.city)) return [];
+  const byPin = isPincode(q.pincode);
+  const byCity = name.length >= 2 && Boolean(q.state && norm(q.city));
   const offered = new Set(
-    suggestCities(q.state, q.city, 50).map((c) => c.name),
+    byCity ? suggestCities(q.state, q.city, 50).map((c) => c.name) : [],
   );
   const inCity = (s: ListedSchool) =>
-    sameCity(q.state, s.city, q.city) ||
-    offered.has(listedCity(q.state, s.city) ?? "");
-  return list
-    .filter((s) => s.state === q.state && inCity(s))
-    .map((s) => ({
-      school: s,
-      score: s.name.toLowerCase().includes(name)
-        ? 1
-        : nameSimilarity(s.name, q.name),
+    byCity &&
+    s.state === q.state &&
+    (sameCity(q.state, s.city, q.city) ||
+      offered.has(listedCity(q.state, s.city) ?? ""));
+
+  const found = list
+    .map((school) => ({
+      school,
+      atPin: byPin && school.pincode === q.pincode,
+      score:
+        name.length >= 2 && school.name.toLowerCase().includes(name)
+          ? 1
+          : alikeWithoutArea(school.name, q.name, [school.area]),
     }))
-    .filter((r) => r.score >= 0.5)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
-    .map((r) => r.school);
+    .filter((r) => r.atPin || (r.score >= 0.5 && inCity(r.school)))
+    .sort((a, b) => Number(b.atPin) - Number(a.atPin) || b.score - a.score);
+
+  // No PIN code typed: warn if the results themselves hold two branches.
+  const hasSibling = (s: ListedSchool) =>
+    found.some(
+      ({ school: o }) =>
+        o.pincode !== s.pincode &&
+        alikeWithoutArea(o.name, s.name, [o.area, s.area]) >= 0.8,
+    );
+
+  return found.slice(0, 10).map(({ school, atPin, score }) => ({
+    school,
+    kind: atPin
+      ? score >= 0.5
+        ? "same"
+        : "nearby"
+      : byPin || hasSibling(school)
+        ? "branch"
+        : "same",
+  }));
 }
 
 /**
@@ -123,13 +251,28 @@ export function searchSchools(
  */
 export function findSimilarSchools(
   list: ListedSchool[],
-  v: { schoolName: string; city: string; state: string; pincode: string },
-) {
-  return list.filter((s) => {
-    const alike = nameSimilarity(s.name, v.schoolName);
-    if (s.pincode === v.pincode) return alike >= 0.5;
-    return (
-      s.state === v.state && sameCity(v.state, s.city, v.city) && alike >= 0.6
-    );
+  v: {
+    schoolName: string;
+    area: string;
+    city: string;
+    state: string;
+    pincode: string;
+  },
+): SchoolMatch[] {
+  const matches = list.flatMap((school): SchoolMatch[] => {
+    const alike = alikeWithoutArea(school.name, v.schoolName, [
+      school.area,
+      v.area,
+    ]);
+    if (school.pincode === v.pincode)
+      return alike >= 0.5 ? [{ school, kind: "same" }] : [];
+    return school.state === v.state &&
+      sameCity(v.state, school.city, v.city) &&
+      alike >= 0.6
+      ? [{ school, kind: "branch" }]
+      : [];
   });
+  return matches.sort(
+    (a, b) => Number(a.kind === "branch") - Number(b.kind === "branch"),
+  );
 }

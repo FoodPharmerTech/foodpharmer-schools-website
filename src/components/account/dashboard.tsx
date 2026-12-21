@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AccountHeading, FormCard } from "@/components/account/account-shell";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button, ButtonLink } from "@/components/brand/button";
+import { schoolPlace } from "@/lib/school-match";
 import { clearSignupDraft, useSignupDraft } from "@/lib/signup-draft";
 
 const nextSteps = [
@@ -57,7 +58,7 @@ export function Dashboard() {
               <p className="font-display text-2xl font-medium">
                 {joined.schoolName}
               </p>
-              <p className="text-ink-muted">{joined.city}</p>
+              <p className="text-ink-muted">{schoolPlace(joined)}</p>
             </div>
           </div>
         </FormCard>
