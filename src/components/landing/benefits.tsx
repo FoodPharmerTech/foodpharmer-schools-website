@@ -17,7 +17,7 @@ export function Benefits() {
           <SectionIntro
             number="04"
             label="For your school"
-            title="What your school gets"
+            title="Beyond the classroom"
             titleId="benefits-title"
           />
           <ol className="mt-12 border-t-2 border-ink">

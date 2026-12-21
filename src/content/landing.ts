@@ -127,7 +127,7 @@ export const promises = [
 export const benefits = [
   {
     title: "A certificate for every student",
-    body: "Every student gets a Label Aware certificate from Food Pharmer.",
+    body: "Every student gets a Label Detective certificate from Food Pharmer.",
   },
   {
     title: "Parents notice",
