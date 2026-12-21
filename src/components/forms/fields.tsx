@@ -4,6 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import type { Option } from "@/content/registration";
 import { cn } from "@/lib/cn";
+import { mobileDigits } from "@/lib/validate";
 
 const inputBase =
   "h-12 w-full rounded-card border border-ink/20 bg-paper px-4 text-base text-ink placeholder:text-ink-muted/70 transition-colors focus:border-ink focus:outline-none focus:ring-3 focus:ring-mustard/50 aria-invalid:border-chilli aria-invalid:focus:ring-chilli/20";
@@ -135,11 +136,9 @@ export function PhoneInput({
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"
-        maxLength={10}
         className={cn(inputBase, "rounded-l-none")}
-        onChange={(e) =>
-          onChange(e.target.value.replace(/\D/g, "").slice(0, 10))
-        }
+        // No maxLength: it would cut "+91 98765 43210" short.
+        onChange={(e) => onChange(mobileDigits(e.target.value))}
         {...props}
       />
     </div>
