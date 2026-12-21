@@ -237,7 +237,8 @@ export type SchoolSearch = {
 
 /**
  * Search for a school to join. The PIN code lists every school there and
- * nearby; without one, the state and city list every school in the city.
+ * nearby, plus the city if they corrected it; without a PIN code, the
+ * state and city list every school in the city.
  * The name then narrows the list, and with a PIN code also adds similar
  * names elsewhere in the city, which may be other branches.
  */
@@ -250,6 +251,8 @@ export function searchSchools(
     pincode: string;
     /** PIN codes close to `pincode`, nearest first. */
     nearby: string[];
+    /** They changed the city the PIN code filled in: list that city too. */
+    cityEdited?: boolean;
   },
 ): SchoolSearch {
   const byPincode = isPincode(q.pincode);
@@ -276,17 +279,28 @@ export function searchSchools(
   let local: SchoolMatch[];
   if (byPincode) {
     const rank = new Map([q.pincode, ...q.nearby].map((p, i) => [p, i]));
-    local = list
+    const near = list
       .filter((s) => rank.has(s.pincode))
       .sort(
         (a, b) =>
           (rank.get(a.pincode) ?? 0) - (rank.get(b.pincode) ?? 0) ||
           byName(a, b),
       )
-      .map((school) => ({
+      .map((school): SchoolMatch => ({
         school,
         kind: school.pincode === q.pincode ? "here" : "nearby",
       }));
+    const inEditedCity = q.cityEdited
+      ? list
+          .filter((s) => !rank.has(s.pincode) && inCity(s))
+          .sort(byName)
+          .map((school): SchoolMatch => ({ school, kind: "branch" }))
+      : [];
+    local = [
+      ...near.filter((m) => m.kind === "here"),
+      ...inEditedCity,
+      ...near.filter((m) => m.kind === "nearby"),
+    ];
   } else {
     local = list
       .filter(inCity)

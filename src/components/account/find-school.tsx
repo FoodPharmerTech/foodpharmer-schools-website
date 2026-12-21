@@ -50,6 +50,8 @@ export function FindSchool() {
   const latestPincode = useRef("");
   /** State and city came from the PIN code, not from the person. */
   const filledIn = useRef(false);
+  const [filledCity, setFilledCity] = useState("");
+  const cityEdited = lookup === "found" && city !== filledCity;
 
   // A PIN code we can't place is no use for "nearby": go by the city then,
   // unless a school is registered at exactly that PIN code.
@@ -67,8 +69,9 @@ export function FindSchool() {
         city,
         pincode: searchPincode,
         nearby,
+        cityEdited,
       }),
-    [name, state, city, searchPincode, nearby],
+    [name, state, city, searchPincode, nearby, cityEdited],
   );
   const shown = showAll ? search.matches : search.matches.slice(0, FIRST);
 
@@ -104,6 +107,7 @@ export function FindSchool() {
       setNearby(place.nearby);
       setState(place.state);
       setCity(place.city);
+      setFilledCity(place.city);
     } catch {
       if (latestPincode.current !== next) return;
       setLookup("failed");
@@ -232,7 +236,7 @@ export function FindSchool() {
 const pincodeHint: Record<Lookup, string> = {
   idle: "Start here. We'll fill in the state and city for you.",
   loading: "Looking up your PIN code…",
-  found: "State and city filled in. Change them if they're not right.",
+  found: "We filled in the state and city. You can change them below.",
   unknown:
     "We don't know this PIN code. Check it, or choose the state and city.",
   failed: "We couldn't look this up. Please choose the state and city.",
