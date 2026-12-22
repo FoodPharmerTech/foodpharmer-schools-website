@@ -90,3 +90,19 @@ export type ListedSchool = {
   state: string;
   pincode: string;
 };
+
+/**
+ * Where a school is in the programme, set by Food Pharmer's team in the admin
+ * pages. Add or rename steps here; the database stores the value as text.
+ */
+export const schoolStatuses: Option[] = [
+  { value: "registered", label: "New: call to confirm" },
+  { value: "contacted", label: "Contacted" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "trained", label: "Teacher trained" },
+  { value: "class-done", label: "Class day done" },
+  { value: "not-going-ahead", label: "Not going ahead" },
+];
+
+export const statusLabel = (value: string) =>
+  schoolStatuses.find((s) => s.value === value)?.label ?? value;

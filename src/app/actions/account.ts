@@ -30,6 +30,9 @@ const fail = (error: string, field?: string): ActionResult => ({
   field,
 });
 
+const SWITCHED_OFF =
+  "This account has been switched off. Please contact us if you think this is a mistake.";
+
 const SOMETHING_WRONG =
   "Something went wrong on our side. Please try again in a minute.";
 
@@ -220,7 +223,15 @@ export async function loginWithPassword(
     });
     if (error) return fail("That email and password don't match.");
     if (!(await getAccount())) {
+      const { data: user } = await supabase.auth.getUser();
       await supabase.auth.signOut();
+      const { data: profile } = await createAdminClient()
+        .from("profiles")
+        .select("is_active, phone_verified_at")
+        .eq("id", user.user?.id ?? "")
+        .maybeSingle();
+      if (profile?.phone_verified_at && !profile.is_active)
+        return fail(SWITCHED_OFF);
       return fail(
         "Your mobile number isn't confirmed yet. Please sign up again to get a new code.",
       );

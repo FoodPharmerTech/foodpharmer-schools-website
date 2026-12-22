@@ -5,6 +5,11 @@
 export const site = {
   name: "Food Pharmer · Health in Schools",
   shortName: "Health in Schools",
+  // Name used in the Privacy Policy and Terms. TODO: the registered legal
+  // name of the company or trust that runs Food Pharmer.
+  legalName: "Food Pharmer",
+  // Date shown on the Privacy Policy and Terms. Change it when you edit them.
+  legalUpdated: "22 December 2026",
   // Public contact details, shown in the footer (PRD Q9).
   contactEmail: "pharmerfood@gmail.com" as string | null,
   // Shown as written; `tel:` links use the digits only.

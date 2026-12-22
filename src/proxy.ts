@@ -33,5 +33,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Only pages that use a login.
-  matcher: ["/dashboard/:path*", "/signup/:path*", "/login"],
+  matcher: ["/admin/:path*", "/dashboard/:path*", "/signup/:path*", "/login"],
 };

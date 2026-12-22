@@ -42,6 +42,7 @@ const joinedOn = new Intl.DateTimeFormat("en-IN", {
 export async function Dashboard() {
   const account = await getAccount();
   if (!account) redirect("/login");
+  if (account.accountType === "admin") redirect("/admin");
 
   const db = createAdminClient();
   const school = account.schoolId

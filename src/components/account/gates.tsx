@@ -19,6 +19,7 @@ export async function SendSignedInToDashboard() {
 async function accountWithoutSchool() {
   const account = await getAccount();
   if (!account) redirect("/login");
+  if (account.accountType === "admin") redirect("/admin");
   if (account.schoolId) redirect("/dashboard");
   return account;
 }

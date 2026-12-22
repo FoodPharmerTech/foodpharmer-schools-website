@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run format:check",
-    "db:push": "node scripts/db-push.mjs"
+    "db:push": "node scripts/db-push.mjs",
+    "team:add": "node scripts/make-team-member.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

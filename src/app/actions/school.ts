@@ -49,6 +49,8 @@ export type JoinResult = { ok: true } | { ok: false; error: string };
 export async function joinSchool(schoolId: string): Promise<JoinResult> {
   const account = await getAccount();
   if (!account) return { ok: false, error: "Please log in again." };
+  if (account.accountType === "admin")
+    return { ok: false, error: "Team accounts can't join a school." };
   if (account.schoolId)
     return { ok: false, error: "Your account is already linked to a school." };
   const db = createAdminClient();
@@ -95,6 +97,8 @@ export async function registerSchool(
 ): Promise<RegisterResult> {
   const account = await getAccount();
   if (!account) return { ok: false, error: "Please log in again." };
+  if (account.accountType === "admin")
+    return { ok: false, error: "Team accounts can't join a school." };
   if (account.schoolId)
     return { ok: false, error: "Your account is already linked to a school." };
 

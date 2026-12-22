@@ -1,4 +1,5 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,8 @@ export type Account = {
   email: string;
   phone: string;
   role: string;
+  /** school_staff, parent, or admin (Food Pharmer's team). */
+  accountType: string;
   schoolId: string | null;
   registeredSchool: boolean;
   /** The school name they typed at sign-up. */
@@ -31,7 +34,7 @@ export async function getAccount(): Promise<Account | null> {
   const { data: p, error } = await createAdminClient()
     .from("profiles")
     .select(
-      "id, full_name, email, phone, role, school_id, registered_school, school_name_input, phone_verified_at, is_active",
+      "id, full_name, email, phone, role, account_type, school_id, registered_school, school_name_input, phone_verified_at, is_active",
     )
     .eq("id", data.user.id)
     .maybeSingle();
@@ -43,10 +46,25 @@ export async function getAccount(): Promise<Account | null> {
     email: p.email,
     phone: p.phone,
     role: p.role,
+    accountType: p.account_type,
     schoolId: p.school_id,
     registeredSchool: p.registered_school,
     schoolNameInput: p.school_name_input ?? "",
   };
+}
+
+/** Food Pharmer's team only. Anyone else goes to their own page. */
+export async function requireAdmin(): Promise<Account> {
+  const account = await getAccount();
+  if (!account) redirect("/login");
+  if (account.accountType !== "admin") redirect("/dashboard");
+  return account;
+}
+
+/** For server actions and downloads: the team member asking, or null. */
+export async function adminOrNull(): Promise<Account | null> {
+  const account = await getAccount();
+  return account?.accountType === "admin" ? account : null;
 }
 
 /**
