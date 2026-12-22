@@ -7,17 +7,15 @@ import {
 } from "@/components/account/account-buttons";
 import { ButtonLink } from "@/components/brand/button";
 import { TrainingCard } from "@/components/training/training-card";
+import { ClassDaysCard } from "@/components/class-days/class-days-card";
 import { roleLabel, schoolLeaderRoles } from "@/content/registration";
 import { getAccount } from "@/lib/auth/account";
 import { schoolPlace } from "@/lib/school-match";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { latestTraining } from "@/lib/training-data";
+import { schoolClassDays } from "@/lib/class-days-data";
 
 const laterSteps = [
-  {
-    title: "Choose your class day",
-    body: "Pick the day the class watches the 30-minute video, then does 30 minutes of activities.",
-  },
   {
     title: "Share the parent QR code",
     body: "Families scan it to watch the video at home.",
@@ -67,7 +65,16 @@ export async function Dashboard() {
         ).data ?? [])
       : [];
 
-  const training = school ? await latestTraining(account.schoolId!) : null;
+  const [training, classDays] = school
+    ? await Promise.all([
+        latestTraining(account.schoolId!),
+        schoolClassDays(account.schoolId!),
+      ])
+    : [null, []];
+  const trainingBooked = Boolean(
+    training?.confirmed_start &&
+    ["confirmed", "completed"].includes(training.status),
+  );
   const firstName = account.name.split(" ")[0];
 
   return (
@@ -156,13 +163,16 @@ export async function Dashboard() {
             <li>
               <TrainingCard training={training} />
             </li>
+            <li>
+              <ClassDaysCard days={classDays} trainingBooked={trainingBooked} />
+            </li>
             {laterSteps.map((s, i) => (
               <li
                 key={s.title}
                 className="flex items-start gap-4 rounded-card border border-line bg-paper p-5"
               >
                 <span className="font-sans text-sm text-mustard-ink tabular-nums">
-                  0{i + 2}
+                  0{i + 3}
                 </span>
                 <div className="flex-1">
                   <p className="font-semibold text-ink">{s.title}</p>

@@ -14,6 +14,8 @@ import { dateIST } from "@/lib/admin/csv";
 import { listSchools, overview } from "@/lib/admin/data";
 import { requireAdmin } from "@/lib/auth/account";
 import { allTrainings } from "@/lib/training-data";
+import { allClassDays, needsChecking } from "@/lib/class-days-data";
+import { todayIST } from "@/lib/training";
 import { ArrowRight } from "lucide-react";
 import { schoolPlace } from "@/lib/school-match";
 import Link from "next/link";
@@ -30,11 +32,17 @@ export default function AdminHome() {
 
 async function Overview() {
   const me = await requireAdmin();
-  const [stats, schools, trainings] = await Promise.all([
+  const [stats, schools, trainings, classDays] = await Promise.all([
     overview(),
     listSchools(),
     allTrainings(),
+    allClassDays(),
   ]);
+  const today = todayIST();
+  const classToday = classDays.filter(
+    (d) => d.status === "scheduled" && d.class_date === today,
+  ).length;
+  const toCheck = classDays.filter((d) => needsChecking(d, today)).length;
   const waiting = trainings.filter((t) => t.status === "requested").length;
   const noLink = trainings.filter(
     (t) => t.status === "confirmed" && !t.meet_link,
@@ -85,6 +93,25 @@ async function Overview() {
                 `${waiting} training ${waiting === 1 ? "request is" : "requests are"} waiting for you`,
               noLink > 0 &&
                 `${noLink} booked ${noLink === 1 ? "session needs" : "sessions need"} a Meet link`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+          <ArrowRight aria-hidden className="size-5 shrink-0" />
+        </Link>
+      )}
+
+      {(classToday > 0 || toCheck > 0) && (
+        <Link
+          href="/admin/class-days"
+          className="flex items-center justify-between gap-4 rounded-card border-2 border-mustard bg-mustard-wash px-5 py-4 font-semibold text-ink hover:bg-mustard/30"
+        >
+          <span>
+            {[
+              classToday > 0 &&
+                `${classToday} class ${classToday === 1 ? "day is" : "days are"} today`,
+              toCheck > 0 &&
+                `${toCheck} class ${toCheck === 1 ? "day has" : "days have"} passed: check if held`,
             ]
               .filter(Boolean)
               .join(" · ")}

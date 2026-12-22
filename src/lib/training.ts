@@ -128,7 +128,7 @@ export function addToCalendarUrl(iso: string, meetLink?: string | null) {
   const end = new Date(start.getTime() + SESSION_MINUTES * 60_000);
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: "Food Pharmer teacher training",
+    text: "Food Pharmer: Teacher's Training Session",
     dates: `${stamp(start)}/${stamp(end)}`,
     details: meetLink
       ? `Join on Google Meet: ${meetLink}`

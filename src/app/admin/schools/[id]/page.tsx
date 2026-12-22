@@ -21,6 +21,9 @@ import { BookForSchool } from "@/components/admin/training-actions";
 import { TrainingItem } from "@/components/admin/training-item";
 import { latestTraining } from "@/lib/training-data";
 import { googleConnection } from "@/lib/google";
+import { schoolClassDays } from "@/lib/class-days-data";
+import { ClassDayItem } from "@/components/admin/class-day-item";
+import { AddClassDay } from "@/components/admin/class-day-actions";
 import { schoolPlace } from "@/lib/school-match";
 
 export const metadata = { title: "School" };
@@ -42,9 +45,10 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const school = await getSchool(id);
   if (!school) notFound();
-  const [training, google] = await Promise.all([
+  const [training, google, classDays] = await Promise.all([
     latestTraining(school.id),
     googleConnection().catch(() => null),
+    schoolClassDays(school.id),
   ]);
   const trainingOpen =
     training &&
@@ -187,6 +191,28 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
                 <BookForSchool schoolId={school.id} google={Boolean(google)} />
               </Card>
             )}
+          </section>
+          <section>
+            <SectionTitle>Class days</SectionTitle>
+            <Card className="grid gap-0 p-0 sm:p-0">
+              {classDays.length > 0 && (
+                <ul className="divide-y divide-line border-b border-line">
+                  {classDays.map((d) => (
+                    <li key={d.id}>
+                      <ClassDayItem day={d} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="grid gap-3 p-5">
+                {classDays.length === 0 && (
+                  <p className="text-[15px] text-ink-soft">
+                    No class days yet.
+                  </p>
+                )}
+                <AddClassDay schoolId={school.id} />
+              </div>
+            </Card>
           </section>
           <section>
             <SectionTitle>Team</SectionTitle>
