@@ -11,7 +11,9 @@ import { getAccount } from "@/lib/auth/account";
 
 /** Sign-up and log-in pages: someone already signed in goes to their school. */
 export async function SendSignedInToDashboard() {
-  if (await getAccount()) redirect("/dashboard");
+  const account = await getAccount();
+  if (account)
+    redirect(account.accountType === "admin" ? "/admin" : "/dashboard");
   return null;
 }
 

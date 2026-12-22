@@ -205,60 +205,47 @@ function startOfWeekIST(now = new Date()) {
   return new Date(monday - 5.5 * 3600_000).toISOString();
 }
 
-export async function overview() {
-  const db = createAdminClient();
-  const weekStart = startOfWeekIST();
-  const count = async (
-    table: "schools" | "profiles",
-    build: (q: ReturnType<typeof base>) => ReturnType<typeof base>,
-  ) => {
-    const { count: n, error } = await build(base(table));
-    if (error) throw error;
-    return n ?? 0;
+/** Everything the Overview page shows, in one database request. */
+export async function overview(today: string) {
+  const { data, error } = await createAdminClient().rpc("admin_overview", {
+    p_week_start: startOfWeekIST(),
+    p_today: today,
+  });
+  if (error) throw error;
+  const d = data as {
+    schools: number;
+    schools_this_week: number;
+    staff: number;
+    staff_this_week: number;
+    no_school: number;
+    unconfirmed: number;
+    by_status: Record<string, number>;
+    training_waiting: number;
+    training_no_link: number;
+    class_today: number;
+    class_to_check: number;
+    recent: {
+      id: string;
+      name: string;
+      area: string;
+      city: string;
+      pincode: string;
+      status: string;
+      created_at: string;
+    }[];
   };
-  function base(table: "schools" | "profiles") {
-    return db.from(table).select("*", { count: "exact", head: true });
-  }
-  const people = (q: ReturnType<typeof base>) => q.neq("account_type", "admin");
-  const [
-    schools,
-    schoolsThisWeek,
-    staff,
-    staffThisWeek,
-    noSchool,
-    unconfirmed,
-    statusRows,
-  ] = await Promise.all([
-    count("schools", (q) => q),
-    count("schools", (q) => q.gte("created_at", weekStart)),
-    count("profiles", (q) =>
-      people(q).not("phone_verified_at", "is", null).eq("is_active", true),
-    ),
-    count("profiles", (q) =>
-      people(q)
-        .not("phone_verified_at", "is", null)
-        .gte("created_at", weekStart),
-    ),
-    count("profiles", (q) =>
-      people(q)
-        .not("phone_verified_at", "is", null)
-        .is("school_id", null)
-        .eq("is_active", true),
-    ),
-    count("profiles", (q) => people(q).is("phone_verified_at", null)),
-    db.from("schools").select("status").limit(5000),
-  ]);
-  if (statusRows.error) throw statusRows.error;
-  const byStatus = new Map<string, number>();
-  for (const r of statusRows.data)
-    byStatus.set(r.status, (byStatus.get(r.status) ?? 0) + 1);
   return {
-    schools,
-    schoolsThisWeek,
-    staff,
-    staffThisWeek,
-    noSchool,
-    unconfirmed,
-    byStatus,
+    schools: d.schools,
+    schoolsThisWeek: d.schools_this_week,
+    staff: d.staff,
+    staffThisWeek: d.staff_this_week,
+    noSchool: d.no_school,
+    unconfirmed: d.unconfirmed,
+    byStatus: new Map(Object.entries(d.by_status)),
+    waiting: d.training_waiting,
+    noLink: d.training_no_link,
+    classToday: d.class_today,
+    toCheck: d.class_to_check,
+    recent: d.recent,
   };
 }

@@ -21,7 +21,7 @@ import {
  */
 
 export type ActionResult =
-  | { ok: true; testCode?: string }
+  | { ok: true; testCode?: string; to?: string }
   | { ok: false; error: string; field?: string };
 
 const fail = (error: string, field?: string): ActionResult => ({
@@ -222,7 +222,8 @@ export async function loginWithPassword(
       password,
     });
     if (error) return fail("That email and password don't match.");
-    if (!(await getAccount())) {
+    const account = await getAccount();
+    if (!account) {
       const { data: user } = await supabase.auth.getUser();
       await supabase.auth.signOut();
       const { data: profile } = await createAdminClient()
@@ -236,7 +237,11 @@ export async function loginWithPassword(
         "Your mobile number isn't confirmed yet. Please sign up again to get a new code.",
       );
     }
-    return { ok: true };
+    // Send the team straight to Admin (no extra stop at the dashboard).
+    return {
+      ok: true,
+      to: account.accountType === "admin" ? "/admin" : "/dashboard",
+    };
   } catch (e) {
     console.error("[loginWithPassword]", e);
     return fail(SOMETHING_WRONG);

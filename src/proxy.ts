@@ -27,7 +27,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  // Checks the token locally (no call to the login service unless it has
+  // expired and needs renewing).
+  await supabase.auth.getClaims();
   return response;
 }
 

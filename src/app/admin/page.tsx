@@ -11,10 +11,8 @@ import { FormSkeleton } from "@/components/account/signup-start";
 import { LogOutButton } from "@/components/account/account-buttons";
 import { schoolStatuses } from "@/content/registration";
 import { dateIST } from "@/lib/admin/csv";
-import { listSchools, overview } from "@/lib/admin/data";
+import { overview } from "@/lib/admin/data";
 import { requireAdmin } from "@/lib/auth/account";
-import { allTrainings } from "@/lib/training-data";
-import { allClassDays, needsChecking } from "@/lib/class-days-data";
 import { todayIST } from "@/lib/training";
 import { ArrowRight } from "lucide-react";
 import { schoolPlace } from "@/lib/school-match";
@@ -32,22 +30,8 @@ export default function AdminHome() {
 
 async function Overview() {
   const me = await requireAdmin();
-  const [stats, schools, trainings, classDays] = await Promise.all([
-    overview(),
-    listSchools(),
-    allTrainings(),
-    allClassDays(),
-  ]);
-  const today = todayIST();
-  const classToday = classDays.filter(
-    (d) => d.status === "scheduled" && d.class_date === today,
-  ).length;
-  const toCheck = classDays.filter((d) => needsChecking(d, today)).length;
-  const waiting = trainings.filter((t) => t.status === "requested").length;
-  const noLink = trainings.filter(
-    (t) => t.status === "confirmed" && !t.meet_link,
-  ).length;
-  const recent = schools.slice(0, 6);
+  const stats = await overview(todayIST());
+  const { classToday, toCheck, waiting, noLink, recent } = stats;
 
   const tiles = [
     {
@@ -163,7 +147,7 @@ async function Overview() {
       <section>
         <div className="mb-3 flex items-baseline justify-between gap-4">
           <SectionTitle>Newest schools</SectionTitle>
-          {schools.length > recent.length && (
+          {stats.schools > recent.length && (
             <TextLink href="/admin/schools">See all</TextLink>
           )}
         </div>

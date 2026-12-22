@@ -36,36 +36,31 @@ export async function Dashboard() {
   if (account.accountType === "admin") redirect("/admin");
 
   const db = createAdminClient();
-  const school = account.schoolId
-    ? (
-        await db
+  const schoolId = account.schoolId;
+  const isLeader = schoolLeaderRoles.includes(account.role);
+  // Everything at once: one round trip to the database, not four.
+  const [school, staff, training, classDays] = schoolId
+    ? await Promise.all([
+        db
           .from("schools")
           .select("name, area, city, pincode, status")
-          .eq("id", account.schoolId)
+          .eq("id", schoolId)
           .single()
-      ).data
-    : null;
-
-  const isLeader = schoolLeaderRoles.includes(account.role);
-  const staff =
-    school && isLeader
-      ? ((
-          await db
-            .from("profiles")
-            .select("id, full_name, role, joined_school_at")
-            .eq("school_id", account.schoolId!)
-            .neq("id", account.id)
-            .not("phone_verified_at", "is", null)
-            .order("joined_school_at", { ascending: false })
-        ).data ?? [])
-      : [];
-
-  const [training, classDays] = school
-    ? await Promise.all([
-        latestTraining(account.schoolId!),
-        schoolClassDays(account.schoolId!),
+          .then((r) => r.data),
+        isLeader
+          ? db
+              .from("profiles")
+              .select("id, full_name, role, joined_school_at")
+              .eq("school_id", schoolId)
+              .neq("id", account.id)
+              .not("phone_verified_at", "is", null)
+              .order("joined_school_at", { ascending: false })
+              .then((r) => r.data ?? [])
+          : Promise.resolve([]),
+        latestTraining(schoolId),
+        schoolClassDays(schoolId),
       ])
-    : [null, []];
+    : [null, [], null, []];
   const firstName = account.name.split(" ")[0];
   const status = school?.status;
   const steps = journeyStates(training, classDays);

@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -23,20 +24,27 @@ export type Account = {
  * Who is signed in, or null. Only accounts whose mobile number has been
  * confirmed, and that the team hasn't switched off, count as signed in.
  * Reads cookies, so pages calling it must render inside <Suspense>.
+ *
+ * Fast path: the login token is checked on our server against Supabase's
+ * public signing key (cached after the first request), so there is no call
+ * to the login service; the profile read below still confirms the account
+ * exists and is switched on. Remembered for the rest of the request, so
+ * calling it again in the same page costs nothing.
  */
-export async function getAccount(): Promise<Account | null> {
+export const getAccount = cache(async (): Promise<Account | null> => {
   // Always per visitor, never built ahead of time (the login library reads
   // the clock).
   await connection();
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return null;
   const { data: p, error } = await createAdminClient()
     .from("profiles")
     .select(
       "id, full_name, email, phone, role, account_type, school_id, registered_school, school_name_input, phone_verified_at, is_active",
     )
-    .eq("id", data.user.id)
+    .eq("id", userId)
     .maybeSingle();
   if (error) throw error;
   if (!p || !p.phone_verified_at || !p.is_active) return null;
@@ -51,7 +59,7 @@ export async function getAccount(): Promise<Account | null> {
     registeredSchool: p.registered_school,
     schoolNameInput: p.school_name_input ?? "",
   };
-}
+});
 
 /** Food Pharmer's team only. Anyone else goes to their own page. */
 export async function requireAdmin(): Promise<Account> {

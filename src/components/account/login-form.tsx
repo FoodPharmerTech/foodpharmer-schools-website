@@ -40,9 +40,10 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string>();
   const [testCode, setTestCode] = useState<string>();
 
-  const loggedIn = () => {
-    router.push("/dashboard");
-    router.refresh();
+  // The server action set the login cookies, which already clears the
+  // browser's page cache, so one navigation is enough.
+  const loggedIn = (to = "/dashboard") => {
+    router.replace(to);
   };
 
   function switchTo(next: Method) {
@@ -64,7 +65,7 @@ export function LoginForm() {
     setBusy(true);
     setFormError(undefined);
     const result = await loginWithPassword(email, password);
-    if (result.ok) return loggedIn();
+    if (result.ok) return loggedIn(result.to);
     setBusy(false);
     setFormError(result.error);
   }
@@ -230,7 +231,7 @@ export function LoginForm() {
             testCode={testCode}
             verify={(code) => verifyLoginCode(phone, code)}
             resend={() => sendLoginCode(phone)}
-            onVerified={loggedIn}
+            onVerified={() => loggedIn()}
           />
           <button
             type="button"
