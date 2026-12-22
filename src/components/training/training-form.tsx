@@ -1,0 +1,223 @@
+"use client";
+
+import { Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState, useTransition } from "react";
+import { requestTraining } from "@/app/actions/training";
+import { Button } from "@/components/brand/button";
+import {
+  Field,
+  Notice,
+  Select,
+  TextArea,
+  TextInput,
+  describedBy,
+} from "@/components/forms/fields";
+import {
+  MAX_SLOTS,
+  SCHOOL_DAYS_AHEAD,
+  addDays,
+  earliestSchoolDate,
+  schoolSlotProblem,
+  startTimes,
+  todayIST,
+} from "@/lib/training";
+
+type Slot = { date: string; time: string };
+
+function without(errors: Record<string, string>, key: string) {
+  const next = { ...errors };
+  delete next[key];
+  return next;
+}
+
+/** School staff offer 1 to 3 times for the 1-hour online training. */
+export function TrainingForm({
+  initial,
+}: {
+  initial?: { slots: Slot[]; teachers: string; notes: string };
+}) {
+  const router = useRouter();
+  const [slots, setSlots] = useState<Slot[]>(
+    initial?.slots.length ? initial.slots : [{ date: "", time: "" }],
+  );
+  const [teachers, setTeachers] = useState(initial?.teachers ?? "");
+  const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string>();
+  const [busy, start] = useTransition();
+  const min = earliestSchoolDate();
+  const max = addDays(todayIST(), 365);
+
+  const setSlot = (i: number, patch: Partial<Slot>) => {
+    setSlots((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+    setErrors((e) => without(e, `slot-${i}`));
+    setFormError(undefined);
+  };
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const found: Record<string, string> = {};
+    slots.forEach((s, i) => {
+      const p = schoolSlotProblem(s.date, s.time);
+      if (p) found[`slot-${i}`] = p;
+    });
+    const keys = slots.map((s) => `${s.date} ${s.time}`);
+    keys.forEach((k, i) => {
+      if (keys.indexOf(k) !== i && !found[`slot-${i}`])
+        found[`slot-${i}`] = "You've chosen this time already.";
+    });
+    if (teachers && !/^\d{1,3}$/.test(teachers.trim()))
+      found.teachers = "Please enter a number, e.g. 6.";
+    setErrors(found);
+    if (Object.keys(found).length) {
+      document
+        .getElementById(
+          Object.keys(found)[0] === "teachers"
+            ? "tr-teachers"
+            : `tr-date-${Object.keys(found)[0].slice(5)}`,
+        )
+        ?.focus();
+      return;
+    }
+    start(async () => {
+      const r = await requestTraining({ slots, teachers, notes });
+      if (!r.ok) {
+        setErrors(r.errors ?? {});
+        setFormError(r.errors ? undefined : r.error);
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh();
+    });
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+      <fieldset className="grid gap-4">
+        <legend className="mb-1 text-[15px] font-semibold text-ink">
+          Times that suit you
+        </legend>
+        <p className="-mt-2 text-sm text-ink-muted">
+          Offer up to {MAX_SLOTS} options, at least {SCHOOL_DAYS_AHEAD} days
+          from today, between 9 am and 6 pm. The session lasts 1 hour. All times
+          are Indian time (IST).
+        </p>
+        {slots.map((s, i) => {
+          const error = errors[`slot-${i}`];
+          return (
+            <div
+              key={i}
+              className="grid gap-2 rounded-card border border-line bg-cream/50 p-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-ink-soft">
+                  Option {i + 1}
+                </span>
+                {slots.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSlots((x) => x.filter((_, j) => j !== i));
+                      setErrors({});
+                    }}
+                    className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink"
+                  >
+                    <X aria-hidden className="size-4" /> Remove
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <label htmlFor={`tr-date-${i}`} className="text-sm">
+                    Date
+                  </label>
+                  <TextInput
+                    id={`tr-date-${i}`}
+                    type="date"
+                    min={min}
+                    max={max}
+                    value={s.date}
+                    onChange={(e) => setSlot(i, { date: e.target.value })}
+                    {...describedBy(`tr-slot-${i}`, { error })}
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <label htmlFor={`tr-time-${i}`} className="text-sm">
+                    Start time
+                  </label>
+                  <Select
+                    id={`tr-time-${i}`}
+                    placeholder="Choose a time"
+                    options={startTimes}
+                    value={s.time}
+                    onChange={(e) => setSlot(i, { time: e.target.value })}
+                    {...describedBy(`tr-slot-${i}`, { error })}
+                  />
+                </div>
+              </div>
+              {error && (
+                <p
+                  id={`tr-slot-${i}-error`}
+                  className="text-sm font-medium text-chilli"
+                >
+                  {error}
+                </p>
+              )}
+            </div>
+          );
+        })}
+        {slots.length < MAX_SLOTS && (
+          <Button
+            variant="outline"
+            className="justify-self-start"
+            onClick={() => setSlots((x) => [...x, { date: "", time: "" }])}
+          >
+            <Plus aria-hidden className="size-4" /> Add another option
+          </Button>
+        )}
+      </fieldset>
+
+      <Field
+        id="tr-teachers"
+        label="How many teachers will join?"
+        optional
+        error={errors.teachers}
+      >
+        <TextInput
+          id="tr-teachers"
+          inputMode="numeric"
+          placeholder="e.g. 6"
+          className="max-w-40"
+          value={teachers}
+          onChange={(e) => {
+            setTeachers(e.target.value);
+            setErrors((e) => without(e, "teachers"));
+          }}
+          {...describedBy("tr-teachers", { error: errors.teachers })}
+        />
+      </Field>
+
+      <Field id="tr-notes" label="Anything we should know?" optional>
+        <TextArea
+          id="tr-notes"
+          placeholder="e.g. We'd prefer the session in Hindi."
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </Field>
+
+      {formError && <Notice tone="error">{formError}</Notice>}
+
+      <Button
+        type="submit"
+        variant="mustard"
+        size="lg"
+        className="justify-self-start"
+        disabled={busy}
+      >
+        {busy ? "Sending…" : "Send these times"}
+      </Button>
+    </form>
+  );
+}

@@ -13,6 +13,8 @@ import { schoolStatuses } from "@/content/registration";
 import { dateIST } from "@/lib/admin/csv";
 import { listSchools, overview } from "@/lib/admin/data";
 import { requireAdmin } from "@/lib/auth/account";
+import { allTrainings } from "@/lib/training-data";
+import { ArrowRight } from "lucide-react";
 import { schoolPlace } from "@/lib/school-match";
 import Link from "next/link";
 
@@ -28,7 +30,15 @@ export default function AdminHome() {
 
 async function Overview() {
   const me = await requireAdmin();
-  const [stats, schools] = await Promise.all([overview(), listSchools()]);
+  const [stats, schools, trainings] = await Promise.all([
+    overview(),
+    listSchools(),
+    allTrainings(),
+  ]);
+  const waiting = trainings.filter((t) => t.status === "requested").length;
+  const noLink = trainings.filter(
+    (t) => t.status === "confirmed" && !t.meet_link,
+  ).length;
   const recent = schools.slice(0, 6);
 
   const tiles = [
@@ -63,6 +73,25 @@ async function Overview() {
       <PageTitle title={`Hello, ${me.name.split(" ")[0]}`}>
         Everything schools have sent us, in one place.
       </PageTitle>
+
+      {(waiting > 0 || noLink > 0) && (
+        <Link
+          href="/admin/training"
+          className="flex items-center justify-between gap-4 rounded-card border-2 border-mustard bg-mustard-wash px-5 py-4 font-semibold text-ink hover:bg-mustard/30"
+        >
+          <span>
+            {[
+              waiting > 0 &&
+                `${waiting} training ${waiting === 1 ? "request is" : "requests are"} waiting for you`,
+              noLink > 0 &&
+                `${noLink} booked ${noLink === 1 ? "training needs" : "trainings need"} a Meet link`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+          <ArrowRight aria-hidden className="size-5 shrink-0" />
+        </Link>
+      )}
 
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (

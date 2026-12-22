@@ -17,6 +17,9 @@ import { formatMobile, schoolAnswerGroups } from "@/lib/admin/answers";
 import { dateIST, dateTimeIST } from "@/lib/admin/csv";
 import { getSchool } from "@/lib/admin/data";
 import { requireAdmin } from "@/lib/auth/account";
+import { BookForSchool } from "@/components/admin/training-actions";
+import { TrainingItem } from "@/components/admin/training-item";
+import { latestTraining } from "@/lib/training-data";
 import { schoolPlace } from "@/lib/school-match";
 
 export const metadata = { title: "School" };
@@ -38,6 +41,12 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const school = await getSchool(id);
   if (!school) notFound();
+  const training = await latestTraining(school.id);
+  const trainingOpen =
+    training &&
+    ["requested", "team_proposed", "confirmed", "completed"].includes(
+      training.status,
+    );
 
   const groups = schoolAnswerGroups({ ...school.details, ...school.contacts });
   const registrant = school.staff.find((p) => p.id === school.created_by);
@@ -157,15 +166,35 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
           </section>
         </div>
 
-        <aside className="order-first lg:sticky lg:top-6 lg:order-none">
-          <SectionTitle>Team</SectionTitle>
-          <Card>
-            <SchoolEditor
-              id={school.id}
-              status={school.status}
-              notes={school.admin_notes ?? ""}
-            />
-          </Card>
+        <aside className="order-first grid gap-8 lg:sticky lg:top-6 lg:order-none">
+          <section>
+            <SectionTitle>Teacher training</SectionTitle>
+            {trainingOpen ? (
+              <Card className="p-0 sm:p-0">
+                <TrainingItem training={training} />
+              </Card>
+            ) : (
+              <Card className="grid gap-3">
+                <p className="text-[15px] text-ink-soft">
+                  {training?.status === "cancelled"
+                    ? "The last booking was cancelled."
+                    : "This school hasn't asked for training yet."}
+                </p>
+                <BookForSchool schoolId={school.id} />
+              </Card>
+            )}
+          </section>
+          <section>
+            <SectionTitle>Team</SectionTitle>
+            <Card>
+              <SchoolEditor
+                key={school.status}
+                id={school.id}
+                status={school.status}
+                notes={school.admin_notes ?? ""}
+              />
+            </Card>
+          </section>
         </aside>
       </div>
     </div>

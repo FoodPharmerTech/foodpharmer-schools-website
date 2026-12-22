@@ -6,16 +6,14 @@ import {
   LogOutButton,
 } from "@/components/account/account-buttons";
 import { ButtonLink } from "@/components/brand/button";
+import { TrainingCard } from "@/components/training/training-card";
 import { roleLabel, schoolLeaderRoles } from "@/content/registration";
 import { getAccount } from "@/lib/auth/account";
 import { schoolPlace } from "@/lib/school-match";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { latestTraining } from "@/lib/training-data";
 
-const nextSteps = [
-  {
-    title: "Book teacher training",
-    body: "Pick a few times that suit you for the 1-hour online session. Our team confirms one and sends a Google Meet link.",
-  },
+const laterSteps = [
   {
     title: "Choose your class day",
     body: "Pick the day the class watches the 30-minute video, then does 30 minutes of activities.",
@@ -69,6 +67,7 @@ export async function Dashboard() {
         ).data ?? [])
       : [];
 
+  const training = school ? await latestTraining(account.schoolId!) : null;
   const firstName = account.name.split(" ")[0];
 
   return (
@@ -148,30 +147,35 @@ export async function Dashboard() {
         </section>
       )}
 
-      <section aria-labelledby="next-steps">
-        <h2 id="next-steps" className="mb-4 eyebrow text-ink-muted">
-          What happens next
-        </h2>
-        <ol className="grid gap-3">
-          {nextSteps.map((s, i) => (
-            <li
-              key={s.title}
-              className="flex items-start gap-4 rounded-card border border-line bg-paper p-5"
-            >
-              <span className="font-sans text-sm text-mustard-ink tabular-nums">
-                0{i + 1}
-              </span>
-              <div className="flex-1">
-                <p className="font-semibold text-ink">{s.title}</p>
-                <p className="mt-1 text-[15px] text-ink-soft">{s.body}</p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                <Lock aria-hidden className="size-3.5" /> Soon
-              </span>
+      {school && (
+        <section aria-labelledby="next-steps">
+          <h2 id="next-steps" className="mb-4 eyebrow text-ink-muted">
+            What happens next
+          </h2>
+          <ol className="grid gap-3">
+            <li>
+              <TrainingCard training={training} />
             </li>
-          ))}
-        </ol>
-      </section>
+            {laterSteps.map((s, i) => (
+              <li
+                key={s.title}
+                className="flex items-start gap-4 rounded-card border border-line bg-paper p-5"
+              >
+                <span className="font-sans text-sm text-mustard-ink tabular-nums">
+                  0{i + 2}
+                </span>
+                <div className="flex-1">
+                  <p className="font-semibold text-ink">{s.title}</p>
+                  <p className="mt-1 text-[15px] text-ink-soft">{s.body}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                  <Lock aria-hidden className="size-3.5" /> Soon
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <details className="rounded-card border border-line bg-paper p-5 [&[open]>summary]:mb-4">
         <summary className="cursor-pointer font-semibold text-ink">
