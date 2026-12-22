@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   AccountHeading,
   AccountShell,
   FormCard,
   StepTracker,
 } from "@/components/account/account-shell";
-import { FindSchool } from "@/components/account/find-school";
+import { FindSchoolGate } from "@/components/account/gates";
+import { FormSkeleton } from "@/components/account/signup-start";
 
 export const metadata: Metadata = { title: "Find your school" };
 
@@ -17,7 +19,9 @@ export default function FindSchoolPage() {
         If a colleague has registered it, join them. If not, register it.
       </AccountHeading>
       <FormCard>
-        <FindSchool />
+        <Suspense fallback={<FormSkeleton rows={4} />}>
+          <FindSchoolGate />
+        </Suspense>
       </FormCard>
     </AccountShell>
   );

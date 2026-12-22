@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   AccountHeading,
   AccountShell,
   FormCard,
 } from "@/components/account/account-shell";
+import { SendSignedInToDashboard } from "@/components/account/gates";
 import { LoginForm } from "@/components/account/login-form";
 
 export const metadata: Metadata = { title: "Log in" };
@@ -15,6 +17,9 @@ export default function LoginPage() {
         Log in with your password, or with a code sent on WhatsApp.
       </AccountHeading>
       <FormCard>
+        <Suspense>
+          <SendSignedInToDashboard />
+        </Suspense>
         <LoginForm />
       </FormCard>
     </AccountShell>

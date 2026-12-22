@@ -13,16 +13,14 @@ import { Button } from "@/components/brand/button";
 import { CityInput } from "@/components/forms/city-input";
 import {
   Field,
+  Notice,
   PincodeInput,
   Select,
   TextInput,
   describedBy,
 } from "@/components/forms/fields";
-import {
-  type ListedSchool,
-  indianStates,
-  sampleSchools,
-} from "@/content/registration";
+import { joinSchool } from "@/app/actions/school";
+import { type ListedSchool, indianStates } from "@/content/registration";
 import { fetchPincodePlace } from "@/lib/pincode-place";
 import {
   type SchoolSearch,
@@ -30,7 +28,8 @@ import {
   searchSchools,
 } from "@/lib/school-match";
 import { cn } from "@/lib/cn";
-import { saveSignupDraft } from "@/lib/signup-draft";
+import { clearSignupDraft } from "@/lib/signup-draft";
+import { useSchoolsIn } from "@/lib/use-schools";
 import { isPincode } from "@/lib/validate";
 
 /** Schools shown before "Show all". */
@@ -41,8 +40,7 @@ type Lookup = "idle" | "loading" | "found" | "unknown" | "failed";
 /**
  * After step 1: join a school a colleague already registered, or register
  * a new one. Place first (the PIN code fills in state and city), then the
- * name, which narrows the list as they type. The principal is emailed when
- * someone joins (backend step).
+ * name, which narrows the list as they type.
  */
 export function FindSchool() {
   const router = useRouter();
@@ -60,18 +58,19 @@ export function FindSchool() {
   const filledIn = useRef(false);
   const [filledCity, setFilledCity] = useState("");
   const cityEdited = lookup === "found" && city !== filledCity;
+  const schools = useSchoolsIn(state);
+  const [joinError, setJoinError] = useState<string>();
 
   // A PIN code we can't place is no use for "nearby": go by the city then,
   // unless a school is registered at exactly that PIN code.
   const unplaced =
     (lookup === "unknown" || lookup === "failed") &&
-    !sampleSchools.some((s) => s.pincode === pincode);
+    !schools.some((s) => s.pincode === pincode);
   const searchPincode = unplaced ? "" : pincode;
 
-  // TODO(backend): search registered schools in Supabase instead.
   const search = useMemo(
     () =>
-      searchSchools(sampleSchools, {
+      searchSchools(schools, {
         name,
         state,
         city,
@@ -79,7 +78,7 @@ export function FindSchool() {
         nearby,
         cityEdited,
       }),
-    [name, state, city, searchPincode, nearby, cityEdited],
+    [schools, name, state, city, searchPincode, nearby, cityEdited],
   );
   const shown = showAll ? search.matches : search.matches.slice(0, FIRST);
 
@@ -146,18 +145,16 @@ export function FindSchool() {
     }
   }
 
-  function join(school: ListedSchool) {
-    // TODO(backend): link this account to the school, email the principal.
-    saveSignupDraft({
-      joined: {
-        schoolName: school.name,
-        area: school.area,
-        city: school.city,
-        pincode: school.pincode,
-        registeredNew: false,
-      },
-    });
+  async function join(school: ListedSchool) {
+    setJoinError(undefined);
+    const result = await joinSchool(school.id);
+    if (!result.ok) {
+      setJoinError(result.error);
+      return;
+    }
+    clearSignupDraft();
     router.push("/dashboard");
+    router.refresh();
   }
 
   /**
@@ -268,15 +265,18 @@ export function FindSchool() {
       </div>
 
       {chosen ? (
-        <Button
-          variant="mustard"
-          size="lg"
-          className="w-full"
-          autoFocus
-          onClick={() => join(chosen)}
-        >
-          Join this school <ArrowRight aria-hidden className="size-5" />
-        </Button>
+        <div className="grid gap-3">
+          {joinError && <Notice tone="error">{joinError}</Notice>}
+          <Button
+            variant="mustard"
+            size="lg"
+            className="w-full"
+            autoFocus
+            onClick={() => join(chosen)}
+          >
+            Join this school <ArrowRight aria-hidden className="size-5" />
+          </Button>
+        </div>
       ) : (
         <>
           <section aria-labelledby="fs-results-title" aria-live="polite">

@@ -15,6 +15,12 @@ export const staffRoles: Option[] = [
   { value: "other", label: "Other" },
 ];
 
+/** Roles that see who from their school has joined (names and roles only). */
+export const schoolLeaderRoles = ["principal", "vice-principal", "director"];
+
+export const roleLabel = (value: string) =>
+  staffRoles.find((r) => r.value === value)?.label ?? "";
+
 export const boards: Option[] = [
   { value: "cbse", label: "CBSE" },
   { value: "icse", label: "ICSE / ISC" },
@@ -84,82 +90,3 @@ export type ListedSchool = {
   state: string;
   pincode: string;
 };
-
-/**
- * PLACEHOLDER: made-up schools so the search can be tried before the
- * database is wired up. Replaced by a Supabase query in the backend step.
- */
-export const sampleSchools: ListedSchool[] = [
-  {
-    id: "s1",
-    name: "Sunrise Public School",
-    area: "Andheri West",
-    city: "Mumbai",
-    state: "Maharashtra",
-    pincode: "400058",
-  },
-  {
-    id: "s2",
-    name: "Green Valley High School",
-    area: "Kothrud",
-    city: "Pune",
-    state: "Maharashtra",
-    pincode: "411038",
-  },
-  {
-    id: "s3",
-    name: "Little Lotus Vidyalaya",
-    area: "Malviya Nagar",
-    city: "Jaipur",
-    state: "Rajasthan",
-    pincode: "302017",
-  },
-  {
-    id: "s4",
-    name: "Riverside International School",
-    area: "Whitefield",
-    city: "Bengaluru",
-    state: "Karnataka",
-    pincode: "560066",
-  },
-  {
-    id: "s5",
-    name: "Shanti Niketan Convent School",
-    area: "Gomti Nagar",
-    city: "Lucknow",
-    state: "Uttar Pradesh",
-    pincode: "226010",
-  },
-  {
-    id: "s6",
-    name: "Sunrise English Medium School",
-    area: "Dharampeth",
-    city: "Nagpur",
-    state: "Maharashtra",
-    pincode: "440010",
-  },
-  {
-    id: "s7",
-    name: "Modern Model School, Sector 21",
-    area: "Sector 21",
-    city: "Gurugram",
-    state: "Haryana",
-    pincode: "122016",
-  },
-  {
-    id: "s8",
-    name: "Bright Future Public School",
-    area: "Hadapsar",
-    city: "Pune",
-    state: "Maharashtra",
-    pincode: "411028",
-  },
-  {
-    id: "s9",
-    name: "Bright Future Public School",
-    area: "Baner",
-    city: "Pune",
-    state: "Maharashtra",
-    pincode: "411045",
-  },
-];

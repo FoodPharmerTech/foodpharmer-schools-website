@@ -1,0 +1,305 @@
+"use server";
+
+import { signupQuestions } from "@/content/signup-questions";
+import { staffRoles } from "@/content/registration";
+import { type Account, getAccount, startSessionFor } from "@/lib/auth/account";
+import { checkPhoneCode, sendPhoneCode } from "@/lib/auth/phone-codes";
+import { problemsWith, readAnswers, splitAnswers } from "@/lib/questions";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import {
+  PASSWORD_MIN,
+  isEmail,
+  isIndianMobile,
+  isSchoolName,
+  mobileDigits,
+} from "@/lib/validate";
+
+/**
+ * Sign-up and log-in. Every function here can be called by anyone on the
+ * internet, so each one checks its input again on the server.
+ */
+
+export type ActionResult =
+  | { ok: true; testCode?: string }
+  | { ok: false; error: string; field?: string };
+
+const fail = (error: string, field?: string): ActionResult => ({
+  ok: false,
+  error,
+  field,
+});
+
+const SOMETHING_WRONG =
+  "Something went wrong on our side. Please try again in a minute.";
+
+function cleanPhone(raw: unknown) {
+  const phone = mobileDigits(String(raw ?? ""));
+  return isIndianMobile(phone) ? phone : null;
+}
+
+/** Step 1: create the account (not usable yet) and send the WhatsApp code. */
+export async function startSignup(input: {
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  schoolName: string;
+  password: string;
+  consent: boolean;
+  details?: unknown;
+}): Promise<ActionResult> {
+  const name = String(input.name ?? "")
+    .trim()
+    .slice(0, 120);
+  const email = String(input.email ?? "")
+    .trim()
+    .toLowerCase();
+  const phone = cleanPhone(input.phone);
+  const role = String(input.role ?? "");
+  const schoolName = String(input.schoolName ?? "")
+    .trim()
+    .slice(0, 200);
+  const password = String(input.password ?? "");
+  const details = readAnswers(input.details);
+
+  if (!name) return fail("Please enter your full name.", "name");
+  if (!isEmail(email))
+    return fail("Please enter a valid email address.", "email");
+  if (!phone) return fail("Please enter a 10-digit mobile number.", "phone");
+  if (!staffRoles.some((r) => r.value === role))
+    return fail("Please choose your role.", "role");
+  if (!isSchoolName(schoolName))
+    return fail("Please enter your school's name.", "schoolName");
+  if (password.length < PASSWORD_MIN || password.length > 72)
+    return fail(`Use ${PASSWORD_MIN} to 72 characters.`, "password");
+  if (input.consent !== true)
+    return fail("Please agree to continue.", "consent");
+  const problems = problemsWith(signupQuestions, details);
+  const firstProblem = Object.keys(problems)[0];
+  if (firstProblem) return fail(problems[firstProblem], firstProblem);
+
+  const db = createAdminClient();
+  try {
+    // Two lookups, not one "or" filter: an email may contain characters
+    // that filter syntax treats specially.
+    const cols = "id, phone, email, phone_verified_at";
+    const [byPhone, byEmail] = await Promise.all([
+      db.from("profiles").select(cols).eq("phone", phone),
+      db.from("profiles").select(cols).eq("email", email),
+    ]);
+    if (byPhone.error) throw byPhone.error;
+    if (byEmail.error) throw byEmail.error;
+    const existing = [...byPhone.data, ...byEmail.data].filter(
+      (p, i, all) => all.findIndex((q) => q.id === p.id) === i,
+    );
+    for (const p of existing) {
+      if (!p.phone_verified_at) continue;
+      return p.phone === phone
+        ? fail(
+            "This mobile number already has an account. Please log in instead.",
+            "phone",
+          )
+        : fail(
+            "This email already has an account. Please log in instead.",
+            "email",
+          );
+    }
+    // Unconfirmed sign-ups with this number or email are started again.
+    for (const p of existing) {
+      const { error: delError } = await db.auth.admin.deleteUser(p.id);
+      if (delError) throw delError;
+    }
+
+    const { data: created, error: createError } =
+      await db.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { name },
+      });
+    if (createError) {
+      if (createError.code === "email_exists")
+        return fail(
+          "This email already has an account. Please log in instead.",
+          "email",
+        );
+      throw createError;
+    }
+
+    const { error: profileError } = await db.from("profiles").insert({
+      id: created.user.id,
+      full_name: name,
+      email,
+      phone,
+      role,
+      school_name_input: schoolName,
+      details: splitAnswers(signupQuestions, details).shared,
+      consent_at: new Date().toISOString(),
+    });
+    if (profileError) {
+      await db.auth.admin.deleteUser(created.user.id);
+      throw profileError;
+    }
+
+    const sent = await sendPhoneCode(phone, "signup");
+    return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
+  } catch (e) {
+    console.error("[startSignup]", e);
+    return fail(SOMETHING_WRONG);
+  }
+}
+
+async function unconfirmedSignup(phone: string | null) {
+  if (!phone) return null;
+  const { data, error } = await createAdminClient()
+    .from("profiles")
+    .select("id, email")
+    .eq("phone", phone)
+    .is("phone_verified_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function resendSignupCode(
+  rawPhone: string,
+): Promise<ActionResult> {
+  try {
+    const phone = cleanPhone(rawPhone);
+    if (!(await unconfirmedSignup(phone)) || !phone)
+      return fail("We couldn't find your sign-up. Please start again.");
+    const sent = await sendPhoneCode(phone, "signup");
+    return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
+  } catch (e) {
+    console.error("[resendSignupCode]", e);
+    return fail(SOMETHING_WRONG);
+  }
+}
+
+/** Step 1b: the code is right, so the account is confirmed and signed in. */
+export async function verifySignupCode(
+  rawPhone: string,
+  code: string,
+): Promise<ActionResult> {
+  try {
+    const phone = cleanPhone(rawPhone);
+    const signup = await unconfirmedSignup(phone);
+    if (!signup || !phone)
+      return fail("We couldn't find your sign-up. Please start again.");
+    if (!/^\d{6}$/.test(code)) return fail("Enter all 6 digits.");
+    const checked = await checkPhoneCode(phone, "signup", code);
+    if (!checked.ok) return fail(checked.error);
+    const { error } = await createAdminClient()
+      .from("profiles")
+      .update({ phone_verified_at: new Date().toISOString() })
+      .eq("id", signup.id);
+    if (error) throw error;
+    await startSessionFor(signup.email);
+    return { ok: true };
+  } catch (e) {
+    console.error("[verifySignupCode]", e);
+    return fail(SOMETHING_WRONG);
+  }
+}
+
+export async function loginWithPassword(
+  rawEmail: string,
+  password: string,
+): Promise<ActionResult> {
+  const email = String(rawEmail ?? "")
+    .trim()
+    .toLowerCase();
+  if (!isEmail(email) || !password)
+    return fail("Please enter your email and password.");
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) return fail("That email and password don't match.");
+    if (!(await getAccount())) {
+      await supabase.auth.signOut();
+      return fail(
+        "Your mobile number isn't confirmed yet. Please sign up again to get a new code.",
+      );
+    }
+    return { ok: true };
+  } catch (e) {
+    console.error("[loginWithPassword]", e);
+    return fail(SOMETHING_WRONG);
+  }
+}
+
+async function confirmedAccountWith(phone: string | null) {
+  if (!phone) return null;
+  const { data, error } = await createAdminClient()
+    .from("profiles")
+    .select("email")
+    .eq("phone", phone)
+    .eq("is_active", true)
+    .not("phone_verified_at", "is", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function sendLoginCode(rawPhone: string): Promise<ActionResult> {
+  try {
+    const phone = cleanPhone(rawPhone);
+    if (!phone) return fail("Please enter a 10-digit mobile number.", "phone");
+    if (!(await confirmedAccountWith(phone)))
+      return fail(
+        "We couldn't find an account with this number. Please check it, or sign up.",
+        "phone",
+      );
+    const sent = await sendPhoneCode(phone, "login");
+    return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
+  } catch (e) {
+    console.error("[sendLoginCode]", e);
+    return fail(SOMETHING_WRONG);
+  }
+}
+
+export async function verifyLoginCode(
+  rawPhone: string,
+  code: string,
+): Promise<ActionResult> {
+  try {
+    const phone = cleanPhone(rawPhone);
+    const account = await confirmedAccountWith(phone);
+    if (!account || !phone) return fail("Please start again.");
+    if (!/^\d{6}$/.test(code)) return fail("Enter all 6 digits.");
+    const checked = await checkPhoneCode(phone, "login", code);
+    if (!checked.ok) return fail(checked.error);
+    await startSessionFor(account.email);
+    return { ok: true };
+  } catch (e) {
+    console.error("[verifyLoginCode]", e);
+    return fail(SOMETHING_WRONG);
+  }
+}
+
+export async function logOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+}
+
+export async function changePassword(password: string): Promise<ActionResult> {
+  const account: Account | null = await getAccount();
+  if (!account) return fail("Please log in again.");
+  if (password.length < PASSWORD_MIN || password.length > 72)
+    return fail(`Use ${PASSWORD_MIN} to 72 characters.`);
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    console.error("[changePassword]", error);
+    return fail(
+      error.code === "same_password"
+        ? "That's your current password. Please choose a new one."
+        : SOMETHING_WRONG,
+    );
+  }
+  return { ok: true };
+}

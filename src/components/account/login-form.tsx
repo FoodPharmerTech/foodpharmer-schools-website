@@ -2,6 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import {
+  loginWithPassword,
+  sendLoginCode,
+  verifyLoginCode,
+} from "@/app/actions/account";
 import { CodeForm } from "@/components/account/verify-phone";
 import { Button } from "@/components/brand/button";
 import {
@@ -31,15 +36,24 @@ export function LoginForm() {
     phone?: string;
   }>({});
   const [forgot, setForgot] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string>();
+  const [testCode, setTestCode] = useState<string>();
+
+  const loggedIn = () => {
+    router.push("/dashboard");
+    router.refresh();
+  };
 
   function switchTo(next: Method) {
     setMethod(next);
     setErrors({});
+    setFormError(undefined);
     setCodeSent(false);
     if (next === "password") setForgot(false);
   }
 
-  function onPasswordLogin(e: FormEvent) {
+  async function onPasswordLogin(e: FormEvent) {
     e.preventDefault();
     const next = {
       email: isEmail(email) ? undefined : "Please enter a valid email address.",
@@ -47,19 +61,29 @@ export function LoginForm() {
     };
     setErrors(next);
     if (next.email || next.password) return;
-    // TODO(backend): Supabase signInWithPassword; show "wrong email or password".
-    router.push("/dashboard");
+    setBusy(true);
+    setFormError(undefined);
+    const result = await loginWithPassword(email, password);
+    if (result.ok) return loggedIn();
+    setBusy(false);
+    setFormError(result.error);
   }
 
-  function onSendCode(e: FormEvent) {
+  async function onSendCode(e: FormEvent) {
     e.preventDefault();
     if (!isIndianMobile(phone)) {
       setErrors({ phone: "Please enter a 10-digit mobile number." });
       return;
     }
     setErrors({});
-    // TODO(backend): Supabase signInWithOtp({ phone, channel: "whatsapp" }),
-    // existing accounts only.
+    setBusy(true);
+    const result = await sendLoginCode(phone);
+    setBusy(false);
+    if (!result.ok) {
+      setErrors({ phone: result.error });
+      return;
+    }
+    setTestCode(result.testCode);
     setCodeSent(true);
   }
 
@@ -118,6 +142,7 @@ export function LoginForm() {
           className="grid gap-5"
           role="tabpanel"
         >
+          {formError && <Notice tone="error">{formError}</Notice>}
           {emailField}
           <Field id="li-password" label="Password" error={errors.password}>
             <PasswordInput
@@ -131,7 +156,13 @@ export function LoginForm() {
               {...describedBy("li-password", { error: errors.password })}
             />
           </Field>
-          <Button type="submit" variant="mustard" size="lg" className="w-full">
+          <Button
+            type="submit"
+            variant="mustard"
+            size="lg"
+            className="w-full"
+            disabled={busy}
+          >
             Log in
           </Button>
           <p className="text-center text-sm text-ink-soft">
@@ -179,7 +210,13 @@ export function LoginForm() {
               {...describedBy("li-phone", { hint: true, error: errors.phone })}
             />
           </Field>
-          <Button type="submit" variant="mustard" size="lg" className="w-full">
+          <Button
+            type="submit"
+            variant="mustard"
+            size="lg"
+            className="w-full"
+            disabled={busy}
+          >
             Send me a code
           </Button>
         </form>
@@ -190,7 +227,10 @@ export function LoginForm() {
           <CodeForm
             phone={phone}
             submitLabel="Log in"
-            onVerified={() => router.push("/dashboard")}
+            testCode={testCode}
+            verify={(code) => verifyLoginCode(phone, code)}
+            resend={() => sendLoginCode(phone)}
+            onVerified={loggedIn}
           />
           <button
             type="button"

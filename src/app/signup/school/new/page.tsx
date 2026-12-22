@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   AccountHeading,
   AccountShell,
   FormCard,
   StepTracker,
 } from "@/components/account/account-shell";
-import { RegisterSchool } from "@/components/account/register-school";
+import { RegisterSchoolGate } from "@/components/account/gates";
+import { FormSkeleton } from "@/components/account/signup-start";
 
 export const metadata: Metadata = { title: "Register your school" };
 
@@ -18,7 +20,9 @@ export default function RegisterSchoolPage() {
         minutes.
       </AccountHeading>
       <FormCard>
-        <RegisterSchool />
+        <Suspense fallback={<FormSkeleton rows={6} />}>
+          <RegisterSchoolGate />
+        </Suspense>
       </FormCard>
     </AccountShell>
   );

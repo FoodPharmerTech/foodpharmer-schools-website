@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
+import {
+  type ActionResult,
+  resendSignupCode,
+  verifySignupCode,
+} from "@/app/actions/account";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { Button } from "@/components/brand/button";
 import {
@@ -38,41 +43,57 @@ export function formatMobile(digits: string) {
 
 /**
  * Enter the 6-digit code we sent on WhatsApp. Shared by sign-up and code
- * login.
+ * login. `verify` and `resend` ask the server.
  */
 export function CodeForm({
   phone,
+  verify,
+  resend,
   onVerified,
-  onResend,
+  testCode,
   submitLabel = "Verify number",
 }: {
   phone: string;
+  verify: (code: string) => Promise<ActionResult>;
+  resend: () => Promise<ActionResult>;
   onVerified: () => void;
-  onResend?: () => void;
+  /** Local testing only, while WhatsApp isn't connected. */
+  testCode?: string;
   submitLabel?: string;
 }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
   const [sends, setSends] = useState(0);
   const [resent, setResent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [shownCode, setShownCode] = useState(testCode);
   const left = useCountdown(RESEND_AFTER, sends);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (code.length !== 6) {
       setError("Enter all 6 digits from WhatsApp.");
       return;
     }
-    // TODO(backend): check the code with Supabase (verifyOtp, type "sms").
-    onVerified();
+    setBusy(true);
+    const result = await verify(code);
+    if (result.ok) return onVerified();
+    setBusy(false);
+    setError(result.error);
   }
 
-  function resend() {
-    // TODO(backend): ask Supabase to send a new WhatsApp code.
-    onResend?.();
+  async function onResend() {
+    setBusy(true);
+    const result = await resend();
+    setBusy(false);
+    setCode("");
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setShownCode(result.testCode);
     setSends((n) => n + 1);
     setResent(true);
-    setCode("");
     setError(undefined);
   }
 
@@ -83,7 +104,12 @@ export function CodeForm({
         <strong className="whitespace-nowrap">{formatMobile(phone)}</strong>. It
         can take a minute to arrive.
       </Notice>
-
+      {shownCode && (
+        <p className="rounded-card border border-dashed border-ink/30 px-4 py-3 text-sm text-ink-soft">
+          Test mode (this computer only): WhatsApp isn&rsquo;t connected yet, so
+          here is the code: <strong className="font-sans">{shownCode}</strong>
+        </p>
+      )}
       <Field id="code" label="Code from WhatsApp" error={error}>
         <CodeInput
           id="code"
@@ -96,11 +122,15 @@ export function CodeForm({
           {...describedBy("code", { error })}
         />
       </Field>
-
-      <Button type="submit" variant="mustard" size="lg" className="w-full">
+      <Button
+        type="submit"
+        variant="mustard"
+        size="lg"
+        className="w-full"
+        disabled={busy}
+      >
         {submitLabel}
       </Button>
-
       <p className="text-center text-sm text-ink-soft" aria-live="polite">
         {left > 0 ? (
           <>
@@ -112,7 +142,8 @@ export function CodeForm({
             Didn&rsquo;t get it?{" "}
             <button
               type="button"
-              onClick={resend}
+              onClick={onResend}
+              disabled={busy}
               className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
             >
               Send a new code
@@ -128,10 +159,9 @@ export function CodeForm({
 export function VerifyPhone() {
   const router = useRouter();
   const draft = useSignupDraft();
-
   if (draft === undefined) return <FormSkeleton rows={2} />;
-
-  if (!draft.account) {
+  const account = draft.account;
+  if (!account) {
     return (
       <div className="grid gap-5">
         <Notice tone="error">
@@ -150,10 +180,14 @@ export function VerifyPhone() {
   return (
     <div className="grid gap-5">
       <CodeForm
-        phone={draft.account.phone}
+        phone={account.phone}
+        testCode={draft.testCode}
+        verify={(code) => verifySignupCode(account.phone, code)}
+        resend={() => resendSignupCode(account.phone)}
         onVerified={() => {
-          saveSignupDraft({ verified: true });
+          saveSignupDraft({ verified: true, testCode: undefined });
           router.push("/signup/school");
+          router.refresh();
         }}
       />
       <p className="text-center text-sm text-ink-soft">

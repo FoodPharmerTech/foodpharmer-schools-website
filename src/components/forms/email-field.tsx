@@ -16,8 +16,10 @@ export function EmailField({
   kept,
   onKeep,
   autoComplete,
+  label = "Email",
 }: {
   id: string;
+  label?: string;
   value: string;
   onChange: (email: string) => void;
   error?: string;
@@ -32,7 +34,7 @@ export function EmailField({
     "min-h-11 font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink";
 
   return (
-    <Field id={id} label="Email" error={error}>
+    <Field id={id} label={label} error={error}>
       <TextInput
         id={id}
         type="email"

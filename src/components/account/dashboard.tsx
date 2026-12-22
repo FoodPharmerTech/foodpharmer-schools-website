@@ -1,12 +1,15 @@
-"use client";
-
 import { Check, Lock } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 import { AccountHeading, FormCard } from "@/components/account/account-shell";
-import { FormSkeleton } from "@/components/account/signup-start";
-import { Button, ButtonLink } from "@/components/brand/button";
+import {
+  ChangePassword,
+  LogOutButton,
+} from "@/components/account/account-buttons";
+import { ButtonLink } from "@/components/brand/button";
+import { roleLabel, schoolLeaderRoles } from "@/content/registration";
+import { getAccount } from "@/lib/auth/account";
 import { schoolPlace } from "@/lib/school-match";
-import { clearSignupDraft, useSignupDraft } from "@/lib/signup-draft";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const nextSteps = [
   {
@@ -23,42 +26,69 @@ const nextSteps = [
   },
 ];
 
+const joinedOn = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
 /**
  * First version of the school dashboard: confirms sign-up worked and shows
- * what comes next. Training, class day and QR arrive in later phases.
+ * what comes next. School leaders also see who from their school has joined
+ * (names and roles only, never contact details). Reads cookies, so it must
+ * render inside <Suspense>.
  */
-export function Dashboard() {
-  const router = useRouter();
-  const draft = useSignupDraft();
-  if (draft === undefined) return <FormSkeleton rows={3} />;
+export async function Dashboard() {
+  const account = await getAccount();
+  if (!account) redirect("/login");
 
-  const firstName = draft.account?.name.split(" ")[0];
-  const joined = draft.joined;
+  const db = createAdminClient();
+  const school = account.schoolId
+    ? (
+        await db
+          .from("schools")
+          .select("name, area, city, pincode")
+          .eq("id", account.schoolId)
+          .single()
+      ).data
+    : null;
+
+  const isLeader = schoolLeaderRoles.includes(account.role);
+  const staff =
+    school && isLeader
+      ? ((
+          await db
+            .from("profiles")
+            .select("id, full_name, role, joined_school_at")
+            .eq("school_id", account.schoolId!)
+            .neq("id", account.id)
+            .not("phone_verified_at", "is", null)
+            .order("joined_school_at", { ascending: false })
+        ).data ?? [])
+      : [];
+
+  const firstName = account.name.split(" ")[0];
 
   return (
     <div className="grid gap-8">
-      <AccountHeading
-        eyebrow="Your school"
-        title={firstName ? `Welcome, ${firstName}` : "Welcome"}
-      >
-        {joined
-          ? joined.registeredNew
-            ? `${joined.schoolName} is registered. Our team will call you to confirm the details.`
-            : `You've joined ${joined.schoolName}. Your principal has been told.`
+      <AccountHeading eyebrow="Your school" title={`Welcome, ${firstName}`}>
+        {school
+          ? account.registeredSchool
+            ? `${school.name} is registered. Our team will call you to confirm the details.`
+            : `You've joined ${school.name}.`
           : "You're logged in."}
       </AccountHeading>
 
-      {joined ? (
+      {school ? (
         <FormCard>
           <div className="flex items-start gap-4">
             <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-leaf text-paper">
               <Check aria-hidden className="size-5" />
             </span>
             <div>
-              <p className="font-display text-2xl font-medium">
-                {joined.schoolName}
-              </p>
-              <p className="text-ink-muted">{schoolPlace(joined)}</p>
+              <p className="font-display text-2xl font-medium">{school.name}</p>
+              <p className="text-ink-muted">{schoolPlace(school)}</p>
             </div>
           </div>
         </FormCard>
@@ -71,6 +101,50 @@ export function Dashboard() {
             Find or register your school
           </ButtonLink>
         </FormCard>
+      )}
+
+      {school && isLeader && (
+        <section aria-labelledby="staff-joined">
+          <h2 id="staff-joined" className="mb-4 eyebrow text-ink-muted">
+            Staff who have joined
+          </h2>
+          {staff.length ? (
+            <ul className="divide-y divide-line rounded-card border border-line bg-paper">
+              {staff.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4"
+                >
+                  <span>
+                    <span className="font-semibold text-ink">
+                      {p.full_name}
+                    </span>
+                    <span className="text-ink-muted">
+                      {" "}
+                      · {roleLabel(p.role)}
+                    </span>
+                  </span>
+                  {p.joined_school_at && (
+                    <span className="text-sm text-ink-muted">
+                      Joined {joinedOn.format(new Date(p.joined_school_at))}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-card border border-line bg-paper px-5 py-4 text-[15px] text-ink-soft">
+              No one else from your school has joined yet. When colleagues sign
+              up and choose your school, they&rsquo;ll appear here.
+            </p>
+          )}
+          {staff.length > 0 && (
+            <p className="mt-3 text-sm text-ink-muted">
+              Don&rsquo;t know someone here? Tell us and we&rsquo;ll remove
+              them.
+            </p>
+          )}
+        </section>
       )}
 
       <section aria-labelledby="next-steps">
@@ -98,17 +172,14 @@ export function Dashboard() {
         </ol>
       </section>
 
-      <Button
-        variant="link"
-        className="justify-self-start"
-        onClick={() => {
-          // TODO(backend): Supabase signOut.
-          clearSignupDraft();
-          router.push("/");
-        }}
-      >
-        Log out
-      </Button>
+      <details className="rounded-card border border-line bg-paper p-5 [&[open]>summary]:mb-4">
+        <summary className="cursor-pointer font-semibold text-ink">
+          Change your password
+        </summary>
+        <ChangePassword />
+      </details>
+
+      <LogOutButton />
     </div>
   );
 }

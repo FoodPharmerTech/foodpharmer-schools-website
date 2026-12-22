@@ -5,19 +5,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/brand/button";
+import { startSignup } from "@/app/actions/account";
 import { EmailField } from "@/components/forms/email-field";
 import {
   Field,
   PasswordInput,
   PhoneInput,
+  Notice,
   Select,
   TextInput,
   describedBy,
 } from "@/components/forms/fields";
+import { QuestionFields } from "@/components/forms/question-fields";
 import { site } from "@/config/site";
 import { staffRoles } from "@/content/registration";
+import type { Answer, Answers } from "@/content/school-questions";
+import { signupQuestions } from "@/content/signup-questions";
 import { emailTypoFix } from "@/lib/email-typo";
-import { type SignupDraft, saveAccount } from "@/lib/signup-draft";
+import { problemsWith } from "@/lib/questions";
+import {
+  type SignupDraft,
+  saveAccount,
+  saveSignupDraft,
+} from "@/lib/signup-draft";
 import {
   type Errors,
   PASSWORD_MIN,
@@ -31,9 +41,13 @@ type Values = NonNullable<SignupDraft["account"]> & {
   password: string;
   consent: boolean;
 };
-type Key = keyof Values;
+type Key = keyof Values | string;
 
-function validate(v: Values, keptEmails: string[]): Errors<Key> {
+function validate(
+  v: Values,
+  extra: Answers,
+  keptEmails: string[],
+): Errors<Key> {
   return {
     name: v.name.trim() ? undefined : "Please enter your full name.",
     email: !isEmail(v.email)
@@ -53,6 +67,7 @@ function validate(v: Values, keptEmails: string[]): Errors<Key> {
         ? undefined
         : `Use at least ${PASSWORD_MIN} characters.`,
     consent: v.consent ? undefined : "Please agree to continue.",
+    ...problemsWith(signupQuestions, extra),
   };
 }
 
@@ -71,26 +86,36 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
   const [errors, setErrors] = useState<Errors<Key>>({});
   const [keptEmails, setKeptEmails] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  /** Answers to the extra questions in src/content/signup-questions.ts. */
+  const [extra, setExtra] = useState<Answers>({});
+  const [formError, setFormError] = useState<string>();
 
-  const set = <K extends Key>(key: K, value: Values[K]) => {
+  const setAnswer = (key: string, value: Answer) => {
+    setExtra((a) => ({ ...a, [key]: value }));
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const set = <K extends keyof Values>(key: K, value: Values[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
-  function onSubmit(e: FormEvent) {
+  const focusField = (key: string) =>
+    document
+      .getElementById(key === "consent" ? "consent" : `su-${key}`)
+      ?.focus();
+
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const next = validate(values, keptEmails);
+    setFormError(undefined);
+    const next = validate(values, extra, keptEmails);
     setErrors(next);
     if (hasErrors(next)) {
-      const first = Object.keys(next).find((k) => next[k as Key]);
-      document
-        .getElementById(first === "consent" ? "consent" : `su-${first}`)
-        ?.focus();
+      const first = Object.keys(next).find((k) => next[k]);
+      if (first) focusField(first);
       return;
     }
     setSubmitting(true);
-    // TODO(backend): create the Supabase account and send the WhatsApp code.
-    // The password is never saved in the browser.
     const account = {
       name: values.name.trim(),
       email: values.email.trim(),
@@ -98,7 +123,23 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
       role: values.role,
       schoolName: values.schoolName.trim(),
     };
+    // The password goes to the server only; it is never saved in the browser.
+    const result = await startSignup({
+      ...account,
+      password: values.password,
+      consent: values.consent,
+      details: extra,
+    });
+    if (!result.ok) {
+      setSubmitting(false);
+      if (result.field) {
+        setErrors({ [result.field]: result.error });
+        focusField(result.field);
+      } else setFormError(result.error);
+      return;
+    }
     saveAccount(account);
+    saveSignupDraft({ testCode: result.testCode });
     router.push("/signup/verify");
   }
 
@@ -164,6 +205,19 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
         </Field>
       </div>
 
+      <QuestionFields
+        questions={signupQuestions}
+        answers={extra}
+        errors={errors}
+        onChange={setAnswer}
+        idPrefix="su"
+        keptEmails={keptEmails}
+        onKeepEmail={(key, email) => {
+          setKeptEmails((k) => [...k, email]);
+          setErrors((er) => ({ ...er, [key]: undefined }));
+        }}
+      />
+
       <Field
         id="su-password"
         label="Create a password"
@@ -217,6 +271,8 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
           </p>
         )}
       </div>
+
+      {formError && <Notice tone="error">{formError}</Notice>}
 
       <Button
         type="submit"

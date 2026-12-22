@@ -16,6 +16,8 @@ export type SignupDraft = {
     schoolName: string;
   };
   verified?: boolean;
+  /** Local testing only: the code, shown while WhatsApp isn't connected. */
+  testCode?: string;
   /** Step 2 answers, saved as they are typed. */
   school?: Record<string, unknown>;
   /** Set once they join or register a school. */

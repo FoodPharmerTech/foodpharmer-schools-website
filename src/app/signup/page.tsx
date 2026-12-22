@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   AccountHeading,
   AccountShell,
   FormCard,
   StepTracker,
 } from "@/components/account/account-shell";
+import { SendSignedInToDashboard } from "@/components/account/gates";
 import { SignupStart } from "@/components/account/signup-start";
 
 export const metadata: Metadata = {
@@ -21,6 +23,9 @@ export default function SignupPage() {
         First, a few details about you. It takes about a minute.
       </AccountHeading>
       <FormCard>
+        <Suspense>
+          <SendSignedInToDashboard />
+        </Suspense>
         <SignupStart />
       </FormCard>
     </AccountShell>

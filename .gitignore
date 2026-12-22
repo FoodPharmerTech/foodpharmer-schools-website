@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Local preview-server config for the Claude app
 /.claude/launch.json
+
+# Supabase CLI cache
+supabase/.temp/
