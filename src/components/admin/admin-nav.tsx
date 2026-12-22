@@ -9,6 +9,7 @@ const tabs = [
   { href: "/admin/schools", label: "Schools" },
   { href: "/admin/training", label: "Training" },
   { href: "/admin/class-days", label: "Class days" },
+  { href: "/admin/documents", label: "Documents" },
   { href: "/admin/people", label: "People" },
   { href: "/admin/team", label: "Team" },
   { href: "/admin/settings", label: "Settings" },

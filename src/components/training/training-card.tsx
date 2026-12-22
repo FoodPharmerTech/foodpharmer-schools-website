@@ -1,6 +1,8 @@
-import { CalendarCheck, CalendarDays, Check, Clock, Video } from "lucide-react";
+import { CalendarDays, Check, Clock, Video } from "lucide-react";
 import type { ReactNode } from "react";
 import { ButtonLink, buttonStyles } from "@/components/brand/button";
+import { CalendarArt } from "@/components/dashboard/art";
+import { JourneyStep, type StepState } from "@/components/dashboard/journey";
 import type { Training } from "@/lib/training-data";
 import type { ClassDay } from "@/lib/class-days-data";
 import { formatClassDate, whenLabel } from "@/lib/class-days";
@@ -23,9 +25,11 @@ export const TRAINING_NAME = "Teacher's Training Session";
 export function TrainingCard({
   training,
   classDays = [],
+  state = "current",
 }: {
   training: Training | null;
   classDays?: ClassDay[];
+  state?: StepState;
 }) {
   const status = training?.status;
   const planned = classDays.filter((d) => d.status === "scheduled");
@@ -33,7 +37,7 @@ export function TrainingCard({
 
   if (!training || status === "cancelled") {
     return (
-      <Shell title={`Book your ${TRAINING_NAME} and class day`}>
+      <Shell title={`Book your ${TRAINING_NAME} and class day`} state={state}>
         <p>
           Choose both together so your school&rsquo;s place is fixed: a few
           times for the 1-hour online training, then the day your class runs the
@@ -58,7 +62,7 @@ export function TrainingCard({
 
   if (status === "requested" || status === "team_proposed") {
     return (
-      <Shell title="Booking sent" icon={<Clock />}>
+      <Shell title="Booking sent" icon={<Clock />} state={state}>
         <Part title={TRAINING_NAME}>
           <p>We&rsquo;ll confirm one of these times soon:</p>
           <ul className="grid gap-1">
@@ -113,8 +117,7 @@ export function TrainingCard({
             ? `${TRAINING_NAME} has a new time`
             : `${TRAINING_NAME} is booked`
         }
-        icon={<CalendarCheck />}
-        done
+        state={state}
       >
         <p className="font-display text-2xl font-medium text-ink">
           {formatSession(training.confirmed_start)}
@@ -178,7 +181,7 @@ export function TrainingCard({
   }
 
   return (
-    <Shell title={`${TRAINING_NAME} done`} icon={<CalendarCheck />} done>
+    <Shell title={`${TRAINING_NAME} done`} state={state}>
       <p>
         Thank you for joining the training
         {training.confirmed_start
@@ -316,31 +319,23 @@ function Part({
 
 function Shell({
   title,
-  icon,
-  done,
+  state = "current",
   children,
 }: {
   title: string;
   icon?: ReactNode;
   done?: boolean;
+  state?: StepState;
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-4 rounded-card border border-line bg-paper p-5">
-      <span className="font-sans text-sm text-mustard-ink tabular-nums">
-        01
-      </span>
-      <div className="grid flex-1 gap-3 text-[15px] text-ink-soft">
-        <p className="flex items-center gap-2 font-semibold text-ink [&_svg]:size-4.5">
-          {icon && (
-            <span className={done ? "text-leaf-ink" : "text-mustard-ink"}>
-              {icon}
-            </span>
-          )}
-          {title}
-        </p>
-        {children}
-      </div>
-    </div>
+    <JourneyStep
+      n={1}
+      title={title}
+      state={state}
+      art={<CalendarArt done={state === "done"} className="w-full" />}
+    >
+      {children}
+    </JourneyStep>
   );
 }

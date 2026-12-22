@@ -1,6 +1,9 @@
-import { Check, Lock } from "lucide-react";
+import { School } from "lucide-react";
 import { redirect } from "next/navigation";
-import { AccountHeading, FormCard } from "@/components/account/account-shell";
+import { FormCard } from "@/components/account/account-shell";
+import { DocsStep, VideoStep } from "@/components/dashboard/steps";
+import { JourneyProgress } from "@/components/dashboard/journey";
+import { greeting, journeyStates, nextAction } from "@/lib/journey";
 import {
   ChangePassword,
   LogOutButton,
@@ -13,13 +16,6 @@ import { schoolPlace } from "@/lib/school-match";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { latestTraining } from "@/lib/training-data";
 import { schoolClassDays } from "@/lib/class-days-data";
-
-const laterSteps = [
-  {
-    title: "Share the parent QR code",
-    body: "Families scan it to watch the video at home.",
-  },
-];
 
 const joinedOn = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -44,7 +40,7 @@ export async function Dashboard() {
     ? (
         await db
           .from("schools")
-          .select("name, area, city, pincode")
+          .select("name, area, city, pincode, status")
           .eq("id", account.schoolId)
           .single()
       ).data
@@ -71,30 +67,37 @@ export async function Dashboard() {
       ])
     : [null, []];
   const firstName = account.name.split(" ")[0];
+  const status = school?.status;
+  const steps = journeyStates(training, classDays);
+  const nextLine = nextAction(steps, training, classDays);
 
   return (
     <div className="grid gap-8">
-      <AccountHeading eyebrow="Your school" title={`Welcome, ${firstName}`}>
-        {school
-          ? account.registeredSchool
-            ? `${school.name} is registered. Our team will call you to confirm the details.`
-            : `You've joined ${school.name}.`
-          : "You're logged in."}
-      </AccountHeading>
+      <header className="grid gap-5">
+        <div className="grid gap-2">
+          <h1 className="font-display text-[clamp(2rem,5.5vw,2.9rem)] leading-[1.08] font-medium tracking-[-0.015em] text-balance">
+            {greeting()}, {firstName}
+          </h1>
+          {school ? (
+            <p className="flex flex-wrap items-center gap-x-2 text-[17px] text-ink-soft">
+              <School aria-hidden className="size-4.5 text-ink-muted" />
+              <span className="font-semibold text-ink">{school.name}</span>
+              <span className="text-ink-muted">{schoolPlace(school)}</span>
+            </p>
+          ) : (
+            <p className="text-[17px] text-ink-soft">You&rsquo;re logged in.</p>
+          )}
+          {school && account.registeredSchool && status === "registered" && (
+            <p className="text-[15px] text-ink-muted">
+              Your school is registered. Our team will call you to confirm the
+              details.
+            </p>
+          )}
+        </div>
+        {school && <JourneyProgress states={steps} next={nextLine} />}
+      </header>
 
-      {school ? (
-        <FormCard>
-          <div className="flex items-start gap-4">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-leaf text-paper">
-              <Check aria-hidden className="size-5" />
-            </span>
-            <div>
-              <p className="font-display text-2xl font-medium">{school.name}</p>
-              <p className="text-ink-muted">{schoolPlace(school)}</p>
-            </div>
-          </div>
-        </FormCard>
-      ) : (
+      {!school && (
         <FormCard className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[17px] text-ink-soft">
             Your account isn&rsquo;t linked to a school yet.
@@ -105,9 +108,29 @@ export async function Dashboard() {
         </FormCard>
       )}
 
+      {school && (
+        <section aria-labelledby="journey">
+          <h2 id="journey" className="sr-only">
+            Your steps
+          </h2>
+          <ol className="grid">
+            <TrainingCard
+              training={training}
+              classDays={classDays}
+              state={steps[0]}
+            />
+            <DocsStep state={steps[1]} />
+            <VideoStep state={steps[2]} days={classDays} />
+          </ol>
+        </section>
+      )}
+
       {school && isLeader && (
         <section aria-labelledby="staff-joined">
-          <h2 id="staff-joined" className="mb-4 eyebrow text-ink-muted">
+          <h2
+            id="staff-joined"
+            className="mb-3 font-display text-xl font-medium text-ink"
+          >
             Staff who have joined
           </h2>
           {staff.length ? (
@@ -146,36 +169,6 @@ export async function Dashboard() {
               them.
             </p>
           )}
-        </section>
-      )}
-
-      {school && (
-        <section aria-labelledby="next-steps">
-          <h2 id="next-steps" className="mb-4 eyebrow text-ink-muted">
-            What happens next
-          </h2>
-          <ol className="grid gap-3">
-            <li>
-              <TrainingCard training={training} classDays={classDays} />
-            </li>
-            {laterSteps.map((s, i) => (
-              <li
-                key={s.title}
-                className="flex items-start gap-4 rounded-card border border-line bg-paper p-5"
-              >
-                <span className="font-sans text-sm text-mustard-ink tabular-nums">
-                  0{i + 2}
-                </span>
-                <div className="flex-1">
-                  <p className="font-semibold text-ink">{s.title}</p>
-                  <p className="mt-1 text-[15px] text-ink-soft">{s.body}</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                  <Lock aria-hidden className="size-3.5" /> Soon
-                </span>
-              </li>
-            ))}
-          </ol>
         </section>
       )}
 
