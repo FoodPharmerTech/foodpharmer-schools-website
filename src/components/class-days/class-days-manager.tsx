@@ -107,14 +107,16 @@ export function ClassDaysManager({
                     >
                       <Pencil aria-hidden className="size-3.5" /> Change
                     </button>
-                    <button
-                      type="button"
-                      disabled={busy || editing !== null}
-                      onClick={() => remove(d)}
-                      className="inline-flex items-center gap-1 font-semibold text-chilli underline decoration-chilli/30 underline-offset-4 disabled:opacity-50"
-                    >
-                      <X aria-hidden className="size-3.5" /> Remove
-                    </button>
+                    {days.length > 1 && (
+                      <button
+                        type="button"
+                        disabled={busy || editing !== null}
+                        onClick={() => remove(d)}
+                        className="inline-flex items-center gap-1 font-semibold text-chilli underline decoration-chilli/30 underline-offset-4 disabled:opacity-50"
+                      >
+                        <X aria-hidden className="size-3.5" /> Remove
+                      </button>
+                    )}
                   </span>
                 ) : (
                   <span className="text-sm text-ink-muted">

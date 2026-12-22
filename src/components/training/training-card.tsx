@@ -1,29 +1,48 @@
-import { CalendarCheck, Clock, Video } from "lucide-react";
+import { CalendarCheck, CalendarDays, Check, Clock, Video } from "lucide-react";
 import type { ReactNode } from "react";
 import { ButtonLink, buttonStyles } from "@/components/brand/button";
 import type { Training } from "@/lib/training-data";
-import { addToCalendarUrl, formatSession, formatSlot } from "@/lib/training";
+import type { ClassDay } from "@/lib/class-days-data";
+import { formatClassDate, whenLabel } from "@/lib/class-days";
+import {
+  addToCalendarUrl,
+  formatSession,
+  formatSlot,
+  todayIST,
+} from "@/lib/training";
 
 export const TRAINING_NAME = "Teacher's Training Session";
 
 /**
- * Step 01 on the school dashboard. Changes with the booking:
- * nothing yet → book; requested → waiting; confirmed → date, Meet link,
- * add to calendar (and "moved from" if it was postponed); completed → done.
+ * Step 01 on the school dashboard: the Teacher's Training Session and the
+ * class days, booked together. Changes with the booking: nothing yet → book;
+ * requested → waiting; confirmed → date, Meet link, add to calendar (and
+ * "moved from" if it was postponed); completed → done. Class days show
+ * under the training in every state once chosen.
  */
-export function TrainingCard({ training }: { training: Training | null }) {
+export function TrainingCard({
+  training,
+  classDays = [],
+}: {
+  training: Training | null;
+  classDays?: ClassDay[];
+}) {
   const status = training?.status;
+  const planned = classDays.filter((d) => d.status === "scheduled");
+  const held = classDays.filter((d) => d.status === "held");
 
   if (!training || status === "cancelled") {
     return (
-      <Shell title={`Book ${TRAINING_NAME}`}>
+      <Shell title={`Book your ${TRAINING_NAME} and class day`}>
         <p>
-          Pick a few times that suit you for the 1-hour online session. Our team
-          confirms one and sends a Google Meet link.
+          Choose both together so your school&rsquo;s place is fixed: a few
+          times for the 1-hour online training, then the day your class runs the
+          session after it. Our team confirms the training time and sends a
+          Google Meet link.
         </p>
         {status === "cancelled" && (
           <p className="text-ink-muted">
-            Your last booking was cancelled. You can ask for new times.
+            Your last booking was cancelled. You can book again.
           </p>
         )}
         <ButtonLink
@@ -31,7 +50,7 @@ export function TrainingCard({ training }: { training: Training | null }) {
           variant="mustard"
           className="justify-self-start"
         >
-          Choose times
+          Book now
         </ButtonLink>
       </Shell>
     );
@@ -39,24 +58,45 @@ export function TrainingCard({ training }: { training: Training | null }) {
 
   if (status === "requested" || status === "team_proposed") {
     return (
-      <Shell title={`${TRAINING_NAME}: request sent`} icon={<Clock />}>
-        <p>We&rsquo;ll confirm one of these times soon:</p>
-        <ul className="grid gap-1">
-          {training.proposed_slots.map((s) => (
-            <li key={s} className="font-semibold text-ink">
-              {formatSlot(s)}
-            </li>
-          ))}
-        </ul>
-        <a
-          href="/dashboard/training"
-          className={buttonStyles({
-            variant: "link",
-            className: "h-auto justify-self-start",
-          })}
-        >
-          Change these times
-        </a>
+      <Shell title="Booking sent" icon={<Clock />}>
+        <Part title={TRAINING_NAME}>
+          <p>We&rsquo;ll confirm one of these times soon:</p>
+          <ul className="grid gap-1">
+            {training.proposed_slots.map((s) => (
+              <li key={s} className="font-semibold text-ink">
+                {formatSlot(s)}
+              </li>
+            ))}
+          </ul>
+        </Part>
+        {planned.length > 0 ? (
+          <ClassDays planned={planned} held={held} />
+        ) : (
+          <Part title="Class day">
+            <p className="font-medium text-chilli">
+              Please add your class day to finish booking.
+            </p>
+          </Part>
+        )}
+        {planned.length > 0 ? (
+          <a
+            href="/dashboard/training"
+            className={buttonStyles({
+              variant: "link",
+              className: "h-auto justify-self-start",
+            })}
+          >
+            Change this booking
+          </a>
+        ) : (
+          <ButtonLink
+            href="/dashboard/training"
+            variant="mustard"
+            className="justify-self-start"
+          >
+            Add class day
+          </ButtonLink>
+        )}
       </Shell>
     );
   }
@@ -130,8 +170,9 @@ export function TrainingCard({ training }: { training: Training | null }) {
           )}
         </div>
         <p className="text-sm text-ink-muted">
-          Need to change the time? Please contact us.
+          Need to change the training time? Please contact us.
         </p>
+        <ClassDaysPart planned={planned} held={held} />
       </Shell>
     );
   }
@@ -145,7 +186,131 @@ export function TrainingCard({ training }: { training: Training | null }) {
           : ""}
         .
       </p>
+      <ClassDaysPart planned={planned} held={held} />
     </Shell>
+  );
+}
+
+/** Class days once training is booked: list plus a way to change them. */
+function ClassDaysPart({
+  planned,
+  held,
+}: {
+  planned: ClassDay[];
+  held: ClassDay[];
+}) {
+  if (!planned.length && !held.length)
+    return (
+      <div className="grid gap-3 border-t border-line pt-4">
+        <p className="font-semibold text-ink">Class day</p>
+        <p className="font-medium text-chilli">Please choose your class day.</p>
+        <ButtonLink
+          href="/dashboard/class-days"
+          variant="mustard"
+          className="justify-self-start"
+        >
+          Choose class day
+        </ButtonLink>
+      </div>
+    );
+  return (
+    <>
+      <ClassDays planned={planned} held={held} />
+      {planned.length > 0 && (
+        <a
+          href="/dashboard/class-days"
+          className={buttonStyles({
+            variant: "link",
+            className: "h-auto justify-self-start",
+          })}
+        >
+          Change or add class days
+        </a>
+      )}
+    </>
+  );
+}
+
+function ClassDays({
+  planned,
+  held,
+}: {
+  planned: ClassDay[];
+  held: ClassDay[];
+}) {
+  const today = todayIST();
+  return (
+    <Part
+      title={planned.length + held.length > 1 ? "Class days" : "Class day"}
+      icon={<CalendarDays aria-hidden className="size-4 text-leaf-ink" />}
+    >
+      <ul className="grid gap-2">
+        {planned.map((d) => (
+          <li
+            key={d.id}
+            className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-card bg-cream/60 px-4 py-3"
+          >
+            <span>
+              <span className="font-semibold text-ink">
+                {formatClassDate(d.class_date)}
+              </span>
+              {d.label && <span> · {d.label}</span>}
+              {d.times_moved > 0 && d.first_date && (
+                <span className="block text-sm text-ink-muted">
+                  Moved from{" "}
+                  <span className="line-through">
+                    {formatClassDate(d.first_date)}
+                  </span>
+                </span>
+              )}
+            </span>
+            <span
+              className={
+                d.class_date === today
+                  ? "text-sm font-semibold text-leaf-ink"
+                  : "text-sm text-ink-muted"
+              }
+            >
+              {d.class_date < today ? "Passed" : whenLabel(d.class_date)}
+            </span>
+          </li>
+        ))}
+        {held.map((d) => (
+          <li
+            key={d.id}
+            className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-1 text-ink-muted"
+          >
+            <span>
+              {formatClassDate(d.class_date)}
+              {d.label ? ` · ${d.label}` : ""}
+            </span>
+            <span className="inline-flex items-center gap-1 text-sm text-leaf-ink">
+              <Check aria-hidden className="size-4" /> Done
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Part>
+  );
+}
+
+function Part({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-2 border-t border-line pt-4">
+      <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-ink-muted uppercase">
+        {icon}
+        {title}
+      </p>
+      {children}
+    </div>
   );
 }
 

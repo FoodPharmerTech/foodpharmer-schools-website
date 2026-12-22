@@ -10,6 +10,7 @@ import { TrainingItem } from "@/components/admin/training-item";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { requireAdmin } from "@/lib/auth/account";
 import { googleConnection } from "@/lib/google";
+import { allClassDays } from "@/lib/class-days-data";
 import {
   allTrainings,
   isPostponed,
@@ -31,10 +32,13 @@ const byStart = (a: TrainingWithSchool, b: TrainingWithSchool) =>
 
 async function TrainingList() {
   await requireAdmin();
-  const [all, google] = await Promise.all([
+  const [all, google, classDays] = await Promise.all([
     allTrainings(),
     googleConnection().catch(() => null),
+    allClassDays(),
   ]);
+  const daysOf = (schoolId: string) =>
+    classDays.filter((d) => d.school_id === schoolId);
   const confirmed = all.filter((t) => t.status === "confirmed");
   const groups = [
     {
@@ -114,6 +118,7 @@ async function TrainingList() {
                           : null
                       }
                       requestedBy={t.profiles?.full_name}
+                      classDays={daysOf(t.school_id)}
                     />
                   </li>
                 ))}

@@ -26,7 +26,7 @@ export async function ClassDaysPage() {
 
   return (
     <div className="grid gap-8">
-      <AccountHeading eyebrow="Class days" title="Choose your class days">
+      <AccountHeading eyebrow="Class days" title="Your class days">
         On a class day, your class watches the 30-minute video, then does 30
         minutes of activities. Choose a day after your Teacher&rsquo;s Training
         Session on {formatSlot(training.confirmed_start)}. If sections have

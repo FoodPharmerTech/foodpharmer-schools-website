@@ -43,6 +43,31 @@ export function schoolDateProblem(
   return undefined;
 }
 
+/** The latest date among the training times offered (YYYY-MM-DD), if any. */
+export function lastSlotDate(slots: { date: string }[]) {
+  const dates = slots
+    .map((s) => s.date)
+    .filter(isRealDate)
+    .sort();
+  return dates.at(-1) ?? null;
+}
+
+/**
+ * A class day chosen while booking: after every training time offered, so
+ * it falls after the training whichever time the team confirms.
+ */
+export function bookingDayProblem(
+  date: string,
+  lastTrainingDate: string | null,
+  now = new Date(),
+) {
+  if (!date) return "Please choose a date.";
+  if (!isRealDate(date)) return "Please choose a valid date.";
+  if (lastTrainingDate && date <= lastTrainingDate)
+    return "Please choose a date after your training dates.";
+  return schoolDateProblem(date, lastTrainingDate, now);
+}
+
 /** The team can choose today or any later date. */
 export function teamDateProblem(date: string, now = new Date()) {
   if (!date || !isRealDate(date)) return "Please choose a date.";

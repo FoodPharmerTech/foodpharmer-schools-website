@@ -14,6 +14,13 @@ import {
   describedBy,
 } from "@/components/forms/fields";
 import {
+  LABEL_MAX,
+  MAX_CLASS_DAYS,
+  bookingDayProblem,
+  earliestClassDate,
+  lastSlotDate,
+} from "@/lib/class-days";
+import {
   MAX_SLOTS,
   SCHOOL_DAYS_AHEAD,
   addDays,
@@ -24,6 +31,18 @@ import {
 } from "@/lib/training";
 
 type Slot = { date: string; time: string };
+type Day = { date: string; label: string };
+
+function focusField(key: string | undefined) {
+  if (!key) return;
+  const id =
+    key === "teachers"
+      ? "tr-teachers"
+      : key.startsWith("day-")
+        ? `tr-day-${key.slice(4)}`
+        : `tr-date-${key.slice(5)}`;
+  document.getElementById(id)?.focus();
+}
 
 function without(errors: Record<string, string>, key: string) {
   const next = { ...errors };
@@ -31,15 +50,21 @@ function without(errors: Record<string, string>, key: string) {
   return next;
 }
 
-/** School staff offer 1 to 3 times for the 1-hour online training. */
+/**
+ * School staff book in one go: 1 to 3 times for the 1-hour online training,
+ * and 1 to 5 class days after it.
+ */
 export function TrainingForm({
   initial,
 }: {
-  initial?: { slots: Slot[]; teachers: string; notes: string };
+  initial?: { slots: Slot[]; teachers: string; notes: string; days: Day[] };
 }) {
   const router = useRouter();
   const [slots, setSlots] = useState<Slot[]>(
     initial?.slots.length ? initial.slots : [{ date: "", time: "" }],
+  );
+  const [days, setDays] = useState<Day[]>(
+    initial?.days.length ? initial.days : [{ date: "", label: "" }],
   );
   const [teachers, setTeachers] = useState(initial?.teachers ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
@@ -48,6 +73,14 @@ export function TrainingForm({
   const [busy, start] = useTransition();
   const min = earliestSchoolDate();
   const max = addDays(todayIST(), 365);
+
+  const lastTraining = lastSlotDate(slots);
+  const dayMin = earliestClassDate(lastTraining);
+  const setDay = (i: number, patch: Partial<Day>) => {
+    setDays((d) => d.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+    setErrors((e) => without(e, `day-${i}`));
+    setFormError(undefined);
+  };
 
   const setSlot = (i: number, patch: Partial<Slot>) => {
     setSlots((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -67,24 +100,34 @@ export function TrainingForm({
       if (keys.indexOf(k) !== i && !found[`slot-${i}`])
         found[`slot-${i}`] = "You've chosen this time already.";
     });
+    days.forEach((d, i) => {
+      const p = bookingDayProblem(d.date, lastTraining);
+      if (p) found[`day-${i}`] = p;
+    });
+    const dates = days.map((d) => d.date);
+    dates.forEach((d, i) => {
+      if (d && dates.indexOf(d) !== i && !found[`day-${i}`])
+        found[`day-${i}`] =
+          "You've chosen this date already. Add both sections to one day.";
+    });
     if (teachers && !/^\d{1,3}$/.test(teachers.trim()))
       found.teachers = "Please enter a number, e.g. 6.";
     setErrors(found);
     if (Object.keys(found).length) {
-      document
-        .getElementById(
-          Object.keys(found)[0] === "teachers"
-            ? "tr-teachers"
-            : `tr-date-${Object.keys(found)[0].slice(5)}`,
-        )
-        ?.focus();
+      focusField(Object.keys(found)[0]);
       return;
     }
     start(async () => {
-      const r = await requestTraining({ slots, teachers, notes });
+      const r = await requestTraining({
+        slots,
+        teachers,
+        notes,
+        classDays: days,
+      });
       if (!r.ok) {
         setErrors(r.errors ?? {});
         setFormError(r.errors ? undefined : r.error);
+        if (r.errors) focusField(Object.keys(r.errors)[0]);
         return;
       }
       router.push("/dashboard");
@@ -95,8 +138,8 @@ export function TrainingForm({
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
       <fieldset className="grid gap-4">
-        <legend className="mb-1 text-[15px] font-semibold text-ink">
-          Times that suit you
+        <legend className="mb-1 font-display text-xl font-medium text-ink">
+          1. Teacher&rsquo;s Training Session
         </legend>
         <p className="-mt-2 text-sm text-ink-muted">
           Offer up to {MAX_SLOTS} options, at least {SCHOOL_DAYS_AHEAD} days
@@ -178,6 +221,90 @@ export function TrainingForm({
         )}
       </fieldset>
 
+      <fieldset className="grid gap-4">
+        <legend className="mb-1 font-display text-xl font-medium text-ink">
+          2. Class day
+        </legend>
+        <p className="-mt-2 text-sm text-ink-muted">
+          The day your class watches the 30-minute video, then does 30 minutes
+          of activities. Choose a day after your training dates. If sections
+          have their class on different days, add up to {MAX_CLASS_DAYS} days.
+        </p>
+        {days.map((d, i) => {
+          const error = errors[`day-${i}`];
+          return (
+            <div
+              key={i}
+              className="grid gap-2 rounded-card border border-line bg-cream/50 p-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-ink-soft">
+                  Class day {days.length > 1 ? i + 1 : ""}
+                </span>
+                {days.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDays((x) => x.filter((_, j) => j !== i));
+                      setErrors({});
+                    }}
+                    className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink"
+                  >
+                    <X aria-hidden className="size-4" /> Remove
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <label htmlFor={`tr-day-${i}`} className="text-sm">
+                    Date
+                  </label>
+                  <TextInput
+                    id={`tr-day-${i}`}
+                    type="date"
+                    min={dayMin}
+                    max={max}
+                    value={d.date}
+                    onChange={(e) => setDay(i, { date: e.target.value })}
+                    {...describedBy(`tr-dayx-${i}`, { error })}
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <label htmlFor={`tr-label-${i}`} className="text-sm">
+                    Which classes or sections?{" "}
+                    <span className="text-ink-muted">(optional)</span>
+                  </label>
+                  <TextInput
+                    id={`tr-label-${i}`}
+                    maxLength={LABEL_MAX}
+                    placeholder="e.g. Class 6 A and B"
+                    value={d.label}
+                    onChange={(e) => setDay(i, { label: e.target.value })}
+                  />
+                </div>
+              </div>
+              {error && (
+                <p
+                  id={`tr-dayx-${i}-error`}
+                  className="text-sm font-medium text-chilli"
+                >
+                  {error}
+                </p>
+              )}
+            </div>
+          );
+        })}
+        {days.length < MAX_CLASS_DAYS && (
+          <Button
+            variant="outline"
+            className="justify-self-start"
+            onClick={() => setDays((x) => [...x, { date: "", label: "" }])}
+          >
+            <Plus aria-hidden className="size-4" /> Add another class day
+          </Button>
+        )}
+      </fieldset>
+
       <Field
         id="tr-teachers"
         label="How many teachers will join?"
@@ -216,7 +343,7 @@ export function TrainingForm({
         className="justify-self-start"
         disabled={busy}
       >
-        {busy ? "Sending…" : "Send these times"}
+        {busy ? "Booking…" : "Book training and class day"}
       </Button>
     </form>
   );

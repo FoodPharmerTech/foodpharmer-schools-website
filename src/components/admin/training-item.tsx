@@ -4,6 +4,8 @@ import { dateTimeIST } from "@/lib/admin/csv";
 import { isPostponed, type Training } from "@/lib/training-data";
 import { formatSession, formatSlot, trainingStatusLabel } from "@/lib/training";
 import { cn } from "@/lib/cn";
+import { formatClassDate } from "@/lib/class-days";
+import { todayIST } from "@/lib/training";
 
 const tone: Record<string, string> = {
   requested: "bg-mustard-wash text-mustard-ink",
@@ -33,13 +35,28 @@ export function TrainingItem({
   school,
   requestedBy,
   google,
+  classDays = [],
 }: {
   training: Training;
+  classDays?: { class_date: string; label: string | null; status: string }[];
   google: boolean;
   school?: { id: string; name: string; city: string } | null;
   requestedBy?: string | null;
 }) {
   const t = training;
+  const planned = classDays.filter((d) => d.status === "scheduled");
+  const open = ["requested", "team_proposed", "confirmed"].includes(t.status);
+  // The training day: the confirmed one, or the last time the school offered.
+  const trainingDay =
+    t.status === "confirmed" && t.confirmed_start
+      ? todayIST(new Date(t.confirmed_start))
+      : t.proposed_slots.length
+        ? todayIST(new Date([...t.proposed_slots].sort().at(-1)!))
+        : null;
+  const tooEarly =
+    open && trainingDay
+      ? planned.filter((d) => d.class_date <= trainingDay)
+      : [];
   return (
     <div className="grid gap-3 px-5 py-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
@@ -106,6 +123,35 @@ export function TrainingItem({
             </span>
           </p>
         )}
+
+      {open && (
+        <div className="text-[15px] text-ink-soft">
+          {planned.length > 0 ? (
+            <p>
+              {planned.length > 1 ? "Class days: " : "Class day: "}
+              <span className="text-ink">
+                {planned
+                  .map(
+                    (d) =>
+                      formatClassDate(d.class_date) +
+                      (d.label ? ` (${d.label})` : ""),
+                  )
+                  .join(" · ")}
+              </span>
+            </p>
+          ) : (
+            <p className="font-medium text-chilli">No class day chosen yet</p>
+          )}
+          {tooEarly.length > 0 && (
+            <p className="font-medium text-chilli">
+              {tooEarly.length > 1 ? "Some class days are" : "A class day is"}{" "}
+              on or before the training. Please change{" "}
+              {tooEarly.length > 1 ? "them" : "it"} on the Class days tab or the
+              school&rsquo;s page.
+            </p>
+          )}
+        </div>
+      )}
 
       {t.status === "confirmed" && t.invited_emails.length > 0 && (
         <p className="text-sm break-words text-ink-muted">

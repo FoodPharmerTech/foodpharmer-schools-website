@@ -49,9 +49,9 @@ async function ClassDayList() {
   return (
     <div className="grid gap-8">
       <PageTitle title="Class days">
-        The days schools run the class. Schools choose them after their
-        Teacher&rsquo;s Training Session is booked; you can add, move or cancel
-        any of them.
+        The days schools run the class. Schools choose them when they book their
+        Teacher&rsquo;s Training Session; you can add, move or cancel any of
+        them.
       </PageTitle>
       {groups.map((g) => (
         <section key={g.title}>

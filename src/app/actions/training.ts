@@ -11,6 +11,12 @@ import {
 } from "@/lib/google";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  MAX_CLASS_DAYS,
+  bookingDayProblem,
+  cleanLabel,
+  lastSlotDate,
+} from "@/lib/class-days";
+import {
   MAX_SLOTS,
   cleanMeetLink,
   istIso,
@@ -39,12 +45,18 @@ const isId = (v: unknown): v is string =>
   typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 
 type Slot = { date: string; time: string };
+type Day = { date: string; label: string };
 
-/** Staff: offer 1 to 3 times (or change the times already offered). */
+/**
+ * Staff: book the Teacher's Training Session and class days together
+ * (1 to 3 training times, 1 to 5 class days after the last of them), or
+ * change a booking that is still waiting for the team.
+ */
 export async function requestTraining(input: {
   slots: Slot[];
   teachers: string;
   notes: string;
+  classDays: Day[];
 }): Promise<TrainingResult> {
   const account = await getAccount();
   if (!account?.schoolId)
@@ -66,6 +78,22 @@ export async function requestTraining(input: {
   if (new Set(starts).size !== starts.length)
     errors[`slot-${slots.length - 1}`] = "You've chosen this time already.";
 
+  const days = Array.isArray(input.classDays)
+    ? input.classDays.slice(0, MAX_CLASS_DAYS)
+    : [];
+  const lastTraining = lastSlotDate(slots);
+  days.forEach((d, i) => {
+    const problem = bookingDayProblem(String(d?.date ?? ""), lastTraining);
+    if (problem) errors[`day-${i}`] = problem;
+  });
+  if (!days.length) errors["day-0"] = "Please choose your class day.";
+  const dates = days.map((d) => String(d?.date ?? ""));
+  dates.forEach((d, i) => {
+    if (dates.indexOf(d) !== i && !errors[`day-${i}`])
+      errors[`day-${i}`] =
+        "You've chosen this date already. Add both sections to one day.";
+  });
+
   const teachersText = String(input.teachers ?? "").trim();
   const teachers = teachersText ? Number(teachersText) : null;
   if (
@@ -74,40 +102,29 @@ export async function requestTraining(input: {
   )
     errors.teachers = "Please enter a number, e.g. 6.";
   if (Object.keys(errors).length)
-    return { ok: false, error: "Please check the times.", errors };
+    return { ok: false, error: "Please check the dates.", errors };
 
   const notes =
     String(input.notes ?? "")
       .trim()
       .slice(0, 2000) || null;
-  const db = createAdminClient();
   try {
-    const { data: open, error } = await db
-      .from("training_requests")
-      .select("id, status")
-      .eq("school_id", account.schoolId)
-      .in("status", OPEN)
-      .maybeSingle();
+    const { data, error } = await createAdminClient().rpc("book_training", {
+      p_school: account.schoolId,
+      p_by: account.id,
+      p_slots: starts.sort(),
+      p_teachers: teachers,
+      p_notes: notes,
+      p_dates: dates,
+      p_labels: days.map((d) => cleanLabel(d?.label) ?? ""),
+    });
     if (error) throw error;
-    if (open?.status === "confirmed")
+    if (data === "confirmed")
       return {
         ok: false,
         error:
           "Your training is already confirmed. To change it, please contact us.",
       };
-    const values = {
-      proposed_slots: starts.sort(),
-      teachers,
-      notes,
-      status: "requested",
-      requested_by: account.id,
-    };
-    const { error: saveError } = open
-      ? await db.from("training_requests").update(values).eq("id", open.id)
-      : await db
-          .from("training_requests")
-          .insert({ ...values, school_id: account.schoolId });
-    if (saveError) throw saveError;
     refresh();
     return { ok: true };
   } catch (e) {

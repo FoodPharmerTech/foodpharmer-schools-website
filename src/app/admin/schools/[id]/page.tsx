@@ -179,7 +179,11 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
             <SectionTitle>Teacher&rsquo;s Training Session</SectionTitle>
             {trainingOpen ? (
               <Card className="p-0 sm:p-0">
-                <TrainingItem training={training} google={Boolean(google)} />
+                <TrainingItem
+                  training={training}
+                  google={Boolean(google)}
+                  classDays={classDays}
+                />
               </Card>
             ) : (
               <Card className="grid gap-3">

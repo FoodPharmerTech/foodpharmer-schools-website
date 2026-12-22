@@ -4,7 +4,7 @@ import { AccountShell } from "@/components/account/account-shell";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { TrainingRequestPage } from "@/components/training/training-request-page";
 
-export const metadata: Metadata = { title: "Book Teacher's Training Session" };
+export const metadata: Metadata = { title: "Book training and class day" };
 
 export default function Page() {
   return (

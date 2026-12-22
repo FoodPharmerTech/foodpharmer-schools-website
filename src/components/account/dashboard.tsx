@@ -7,7 +7,6 @@ import {
 } from "@/components/account/account-buttons";
 import { ButtonLink } from "@/components/brand/button";
 import { TrainingCard } from "@/components/training/training-card";
-import { ClassDaysCard } from "@/components/class-days/class-days-card";
 import { roleLabel, schoolLeaderRoles } from "@/content/registration";
 import { getAccount } from "@/lib/auth/account";
 import { schoolPlace } from "@/lib/school-match";
@@ -71,10 +70,6 @@ export async function Dashboard() {
         schoolClassDays(account.schoolId!),
       ])
     : [null, []];
-  const trainingBooked = Boolean(
-    training?.confirmed_start &&
-    ["confirmed", "completed"].includes(training.status),
-  );
   const firstName = account.name.split(" ")[0];
 
   return (
@@ -161,10 +156,7 @@ export async function Dashboard() {
           </h2>
           <ol className="grid gap-3">
             <li>
-              <TrainingCard training={training} />
-            </li>
-            <li>
-              <ClassDaysCard days={classDays} trainingBooked={trainingBooked} />
+              <TrainingCard training={training} classDays={classDays} />
             </li>
             {laterSteps.map((s, i) => (
               <li
@@ -172,7 +164,7 @@ export async function Dashboard() {
                 className="flex items-start gap-4 rounded-card border border-line bg-paper p-5"
               >
                 <span className="font-sans text-sm text-mustard-ink tabular-nums">
-                  0{i + 3}
+                  0{i + 2}
                 </span>
                 <div className="flex-1">
                   <p className="font-semibold text-ink">{s.title}</p>

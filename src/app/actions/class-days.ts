@@ -14,8 +14,9 @@ import { todayIST } from "@/lib/training";
 import { latestTraining } from "@/lib/training-data";
 
 /**
- * Class days. School staff choose them after their Teacher's Training
- * Session is booked (up to 5) and can change them until the day before;
+ * Class days. School staff choose them with their Teacher's Training
+ * Session booking (see requestTraining), then can change or add them (up to
+ * 5, keeping at least one) until the day before;
  * Food Pharmer's team can add, move, mark held or cancel any. Each function
  * checks who is calling.
  */
@@ -165,6 +166,17 @@ export async function removeSchoolClassDay(
       ok: false,
       error:
         "This class day can't be removed on or after the day. Please contact us.",
+    };
+  const { count } = await createAdminClient()
+    .from("class_days")
+    .select("id", { count: "exact", head: true })
+    .eq("school_id", account.schoolId)
+    .eq("status", "scheduled");
+  if ((count ?? 0) <= 1)
+    return {
+      ok: false,
+      error:
+        "You need at least one class day. Change its date instead, or contact us.",
     };
   const { error } = await createAdminClient()
     .from("class_days")
