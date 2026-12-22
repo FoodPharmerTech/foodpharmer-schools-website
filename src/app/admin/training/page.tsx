@@ -4,13 +4,19 @@ import {
   Empty,
   PageTitle,
   SectionTitle,
+  TextLink,
 } from "@/components/admin/admin-ui";
 import { TrainingItem } from "@/components/admin/training-item";
 import { FormSkeleton } from "@/components/account/signup-start";
 import { requireAdmin } from "@/lib/auth/account";
-import { allTrainings, type TrainingWithSchool } from "@/lib/training-data";
+import { googleConnection } from "@/lib/google";
+import {
+  allTrainings,
+  isPostponed,
+  type TrainingWithSchool,
+} from "@/lib/training-data";
 
-export const metadata = { title: "Training" };
+export const metadata = { title: "Training sessions" };
 
 export default function TrainingPage() {
   return (
@@ -20,93 +26,104 @@ export default function TrainingPage() {
   );
 }
 
+const byStart = (a: TrainingWithSchool, b: TrainingWithSchool) =>
+  a.confirmed_start! < b.confirmed_start! ? -1 : 1;
+
 async function TrainingList() {
   await requireAdmin();
-  const all = await allTrainings();
-  const by = (s: string) => all.filter((t) => t.status === s);
-  const booked = by("confirmed").sort((a, b) =>
-    a.confirmed_start! < b.confirmed_start! ? -1 : 1,
-  );
-  const done = by("completed").sort((a, b) =>
-    a.confirmed_start! > b.confirmed_start! ? -1 : 1,
-  );
+  const [all, google] = await Promise.all([
+    allTrainings(),
+    googleConnection().catch(() => null),
+  ]);
+  const confirmed = all.filter((t) => t.status === "confirmed");
+  const groups = [
+    {
+      title: "Waiting for you",
+      items: all.filter((t) =>
+        ["requested", "team_proposed"].includes(t.status),
+      ),
+      empty: "No new requests.",
+    },
+    {
+      title: "Booked",
+      items: confirmed.filter((t) => !isPostponed(t)).sort(byStart),
+      empty: "Nothing booked yet.",
+    },
+    {
+      title: "Postponed",
+      items: confirmed.filter(isPostponed).sort(byStart),
+      empty: "No sessions have been moved.",
+    },
+    {
+      title: "Done",
+      items: all
+        .filter((t) => t.status === "completed")
+        .sort((a, b) => byStart(b, a)),
+      empty: "No sessions done yet.",
+    },
+    {
+      title: "Cancelled",
+      items: all.filter((t) => t.status === "cancelled"),
+      empty: "Nothing cancelled.",
+    },
+  ];
 
   return (
     <div className="grid gap-8">
-      <PageTitle title="Teacher training">
-        Schools offer times; confirm one and add the Google Meet link. The
-        school sees it on their dashboard straight away.
+      <PageTitle title="Teacher's Training Sessions">
+        Schools offer times; confirm one, or set any time you&rsquo;ve agreed
+        with them on the phone. You can change a booked time at any point and
+        the school sees it straight away.
       </PageTitle>
 
-      <Group
-        title="Waiting for you"
-        items={by("requested")}
-        empty="No new requests."
-      />
-      <Group title="Booked" items={booked} empty="Nothing booked yet." />
-      <Group
-        title="Waiting for the school"
-        items={by("team_proposed")}
-        hideEmpty
-      />
+      <p className="-mt-4 text-sm text-ink-muted">
+        {google ? (
+          <>
+            Google Meet links and calendar invites are made automatically from{" "}
+            <strong className="text-ink">{google.email}</strong>.
+          </>
+        ) : (
+          <>
+            Meet links are pasted by hand.{" "}
+            <TextLink href="/admin/settings">Connect Google</TextLink> to make
+            them automatically and email calendar invites.
+          </>
+        )}
+      </p>
 
-      {(done.length > 0 || by("cancelled").length > 0) && (
-        <details className="group">
-          <summary className="cursor-pointer eyebrow text-ink-muted">
-            Done and cancelled ({done.length + by("cancelled").length})
-          </summary>
-          <div className="mt-4 grid gap-8">
-            <Group title="Done" items={done} hideEmpty />
-            <Group title="Cancelled" items={by("cancelled")} hideEmpty />
-          </div>
-        </details>
-      )}
+      {groups.map((g) => (
+        <section key={g.title}>
+          <SectionTitle>
+            {g.title} {g.items.length > 0 && `(${g.items.length})`}
+          </SectionTitle>
+          {g.items.length ? (
+            <Card className="p-0 sm:p-0">
+              <ul className="divide-y divide-line">
+                {g.items.map((t) => (
+                  <li key={t.id}>
+                    <TrainingItem
+                      training={t}
+                      google={Boolean(google)}
+                      school={
+                        t.schools
+                          ? {
+                              id: t.school_id,
+                              name: t.schools.name,
+                              city: t.schools.city,
+                            }
+                          : null
+                      }
+                      requestedBy={t.profiles?.full_name}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : (
+            <Empty>{g.empty}</Empty>
+          )}
+        </section>
+      ))}
     </div>
-  );
-}
-
-function Group({
-  title,
-  items,
-  empty,
-  hideEmpty,
-}: {
-  title: string;
-  items: TrainingWithSchool[];
-  empty?: string;
-  hideEmpty?: boolean;
-}) {
-  if (!items.length && hideEmpty) return null;
-  return (
-    <section>
-      <SectionTitle>
-        {title} {items.length > 0 && `(${items.length})`}
-      </SectionTitle>
-      {items.length ? (
-        <Card className="p-0 sm:p-0">
-          <ul className="divide-y divide-line">
-            {items.map((t) => (
-              <li key={t.id}>
-                <TrainingItem
-                  training={t}
-                  school={
-                    t.schools
-                      ? {
-                          id: t.school_id,
-                          name: t.schools.name,
-                          city: t.schools.city,
-                        }
-                      : null
-                  }
-                  requestedBy={t.profiles?.full_name}
-                />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : (
-        <Empty>{empty}</Empty>
-      )}
-    </section>
   );
 }

@@ -23,7 +23,7 @@ export async function TrainingRequestPage() {
   return (
     <div className="grid gap-8">
       <AccountHeading
-        eyebrow="Teacher training"
+        eyebrow="Teacher's Training Session"
         title="Choose times that suit you"
       >
         A 1-hour live session on Google Meet with Food Pharmer&rsquo;s trainer,

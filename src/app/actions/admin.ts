@@ -213,3 +213,15 @@ export async function addTeamMember(input: {
     return SOMETHING_WRONG;
   }
 }
+
+/** Disconnects the Google account used for Meet links and invites. */
+export async function disconnectGoogle(): Promise<AdminResult> {
+  if (!(await adminOrNull())) return NOT_ALLOWED;
+  const { error } = await createAdminClient()
+    .from("google_connection")
+    .delete()
+    .eq("id", 1);
+  if (error) return SOMETHING_WRONG;
+  refresh();
+  return { ok: true };
+}

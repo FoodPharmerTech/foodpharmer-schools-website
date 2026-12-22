@@ -5,17 +5,21 @@ import {
   closeTraining,
   confirmTraining,
   saveMeetLink,
-  suggestTime,
   type TrainingResult,
 } from "@/app/actions/training";
 import { Button } from "@/components/brand/button";
-import { Field, Notice, TextArea, TextInput } from "@/components/forms/fields";
+import { Field, Notice, TextInput } from "@/components/forms/fields";
 import type { Training } from "@/lib/training-data";
 import { formatSlot, splitIST, todayIST } from "@/lib/training";
 
 type Mode =
-  | { kind: "confirm"; date: string; time: string; fixed: boolean }
-  | { kind: "suggest" }
+  | {
+      kind: "confirm";
+      date: string;
+      time: string;
+      fixed: boolean;
+      change?: boolean;
+    }
   | { kind: "link" };
 
 const MEET_HINT =
@@ -26,10 +30,17 @@ const MEET_HINT =
  * can be confirmed with one tap; any other time can be confirmed or
  * suggested to the school.
  */
-export function TrainingActions({ training }: { training: Training }) {
+export function TrainingActions({
+  training,
+  google,
+}: {
+  training: Training;
+  google: boolean;
+}) {
   const [mode, setMode] = useState<Mode | null>(null);
   const [busy, start] = useTransition();
   const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<string>();
   const status = training.status;
   const open = ["requested", "team_proposed", "confirmed"].includes(status);
   if (!open) return null;
@@ -37,23 +48,17 @@ export function TrainingActions({ training }: { training: Training }) {
   const run = (fn: () => Promise<TrainingResult>, after?: () => void) =>
     start(async () => {
       setError(undefined);
+      setNotice(undefined);
       const r = await fn();
       if (!r.ok) setError(r.error);
       else {
         setMode(null);
+        setNotice(r.notice);
         after?.();
       }
     });
 
-  const offered =
-    status === "confirmed"
-      ? []
-      : [
-          ...training.proposed_slots,
-          ...(training.team_proposed_start
-            ? [training.team_proposed_start]
-            : []),
-        ];
+  const offered = status === "confirmed" ? [] : training.proposed_slots;
 
   return (
     <div className="grid gap-3">
@@ -77,6 +82,7 @@ export function TrainingActions({ training }: { training: Training }) {
       {mode?.kind === "confirm" && (
         <ConfirmForm
           mode={mode}
+          google={google}
           meetLink={training.meet_link ?? ""}
           busy={busy}
           onCancel={() => {
@@ -86,14 +92,6 @@ export function TrainingActions({ training }: { training: Training }) {
           onSubmit={(v) =>
             run(() => confirmTraining({ id: training.id, ...v }))
           }
-        />
-      )}
-
-      {mode?.kind === "suggest" && (
-        <SuggestForm
-          busy={busy}
-          onCancel={() => setMode(null)}
-          onSubmit={(v) => run(() => suggestTime({ id: training.id, ...v }))}
         />
       )}
 
@@ -107,20 +105,41 @@ export function TrainingActions({ training }: { training: Training }) {
       )}
 
       {error && <Notice tone="error">{error}</Notice>}
+      {notice && !error && <Notice>{notice}</Notice>}
 
       {!mode && (
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {status === "confirmed" && (
             <>
-              <SmallButton onClick={() => setMode({ kind: "link" })}>
-                {training.meet_link ? "Change Meet link" : "Add Meet link"}
-              </SmallButton>
+              {google && !training.google_event_id ? (
+                <SmallButton
+                  disabled={busy}
+                  onClick={() =>
+                    run(() =>
+                      confirmTraining({
+                        id: training.id,
+                        ...splitIST(training.confirmed_start!),
+                        meetLink: "",
+                      }),
+                    )
+                  }
+                >
+                  {busy ? "Creating…" : "Create Meet link and send invite"}
+                </SmallButton>
+              ) : (
+                !google && (
+                  <SmallButton onClick={() => setMode({ kind: "link" })}>
+                    {training.meet_link ? "Change Meet link" : "Add Meet link"}
+                  </SmallButton>
+                )
+              )}
               <SmallButton
                 onClick={() =>
                   setMode({
                     kind: "confirm",
                     ...splitIST(training.confirmed_start!),
                     fixed: false,
+                    change: true,
                   })
                 }
               >
@@ -146,9 +165,6 @@ export function TrainingActions({ training }: { training: Training }) {
               >
                 Confirm another time
               </SmallButton>
-              <SmallButton onClick={() => setMode({ kind: "suggest" })}>
-                Suggest a time to the school
-              </SmallButton>
             </>
           )}
           <SmallButton
@@ -156,11 +172,11 @@ export function TrainingActions({ training }: { training: Training }) {
             disabled={busy}
             onClick={() =>
               window.confirm(
-                "Cancel this training? The school will be able to choose new times.",
+                "Cancel this session? The school will be able to choose new times.",
               ) && run(() => closeTraining(training.id, "cancelled"))
             }
           >
-            Cancel training
+            Cancel session
           </SmallButton>
         </div>
       )}
@@ -169,20 +185,27 @@ export function TrainingActions({ training }: { training: Training }) {
 }
 
 /** Book training for a school that hasn't asked on the site. */
-export function BookForSchool({ schoolId }: { schoolId: string }) {
+export function BookForSchool({
+  schoolId,
+  google,
+}: {
+  schoolId: string;
+  google: boolean;
+}) {
   const [openForm, setOpen] = useState(false);
   const [busy, start] = useTransition();
   const [error, setError] = useState<string>();
   if (!openForm)
     return (
       <Button variant="outline" onClick={() => setOpen(true)}>
-        Book training for this school
+        Book a session for this school
       </Button>
     );
   return (
     <div className="grid gap-3">
       <ConfirmForm
         mode={{ date: "", time: "", fixed: false }}
+        google={google}
         meetLink=""
         busy={busy}
         onCancel={() => setOpen(false)}
@@ -200,12 +223,14 @@ export function BookForSchool({ schoolId }: { schoolId: string }) {
 
 function ConfirmForm({
   mode,
+  google,
   meetLink,
   busy,
   onCancel,
   onSubmit,
 }: {
-  mode: { date: string; time: string; fixed: boolean };
+  mode: { date: string; time: string; fixed: boolean; change?: boolean };
+  google: boolean;
   meetLink: string;
   busy: boolean;
   onCancel: () => void;
@@ -234,60 +259,41 @@ function ConfirmForm({
           onChange={(p) => setV((x) => ({ ...x, ...p }))}
         />
       )}
-      <Field id="meet-link" label="Google Meet link" optional hint={MEET_HINT}>
-        <TextInput
+      {mode.change && (
+        <p className="text-sm text-ink-muted">
+          The school sees the new time on their dashboard straight away
+          {google
+            ? ", and everyone invited gets an updated calendar invite"
+            : ""}
+          . It will be listed under Postponed.
+        </p>
+      )}
+      {google ? (
+        !mode.change && (
+          <p className="text-sm text-ink-muted">
+            A Google Meet link is made automatically and a calendar invite is
+            emailed to the school.
+          </p>
+        )
+      ) : (
+        <Field
           id="meet-link"
-          inputMode="url"
-          placeholder="https://meet.google.com/abc-defg-hij"
-          value={v.meetLink}
-          onChange={(e) => setV((x) => ({ ...x, meetLink: e.target.value }))}
-          aria-describedby="meet-link-hint"
-        />
-      </Field>
+          label="Google Meet link"
+          optional
+          hint={MEET_HINT}
+        >
+          <TextInput
+            id="meet-link"
+            inputMode="url"
+            placeholder="https://meet.google.com/abc-defg-hij"
+            value={v.meetLink}
+            onChange={(e) => setV((x) => ({ ...x, meetLink: e.target.value }))}
+            aria-describedby="meet-link-hint"
+          />
+        </Field>
+      )}
       <PanelButtons busy={busy} onCancel={onCancel}>
-        {busy ? "Confirming…" : "Confirm training"}
-      </PanelButtons>
-    </Panel>
-  );
-}
-
-function SuggestForm({
-  busy,
-  onCancel,
-  onSubmit,
-}: {
-  busy: boolean;
-  onCancel: () => void;
-  onSubmit: (v: { date: string; time: string; message: string }) => void;
-}) {
-  const [v, setV] = useState({ date: "", time: "", message: "" });
-  return (
-    <Panel
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit(v);
-      }}
-    >
-      <p className="text-sm text-ink-muted">
-        The school sees this time on their dashboard and can accept it or offer
-        other times.
-      </p>
-      <WhenFields
-        date={v.date}
-        time={v.time}
-        onChange={(p) => setV((x) => ({ ...x, ...p }))}
-      />
-      <Field id="suggest-message" label="Message to the school" optional>
-        <TextArea
-          id="suggest-message"
-          className="min-h-20"
-          placeholder="e.g. Our trainer is free on Tuesday morning. Does this work?"
-          value={v.message}
-          onChange={(e) => setV((x) => ({ ...x, message: e.target.value }))}
-        />
-      </Field>
-      <PanelButtons busy={busy} onCancel={onCancel}>
-        {busy ? "Sending…" : "Suggest this time"}
+        {busy ? "Saving…" : mode.change ? "Save new time" : "Confirm session"}
       </PanelButtons>
     </Panel>
   );

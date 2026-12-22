@@ -20,6 +20,7 @@ import { requireAdmin } from "@/lib/auth/account";
 import { BookForSchool } from "@/components/admin/training-actions";
 import { TrainingItem } from "@/components/admin/training-item";
 import { latestTraining } from "@/lib/training-data";
+import { googleConnection } from "@/lib/google";
 import { schoolPlace } from "@/lib/school-match";
 
 export const metadata = { title: "School" };
@@ -41,7 +42,10 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const school = await getSchool(id);
   if (!school) notFound();
-  const training = await latestTraining(school.id);
+  const [training, google] = await Promise.all([
+    latestTraining(school.id),
+    googleConnection().catch(() => null),
+  ]);
   const trainingOpen =
     training &&
     ["requested", "team_proposed", "confirmed", "completed"].includes(
@@ -168,19 +172,19 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
 
         <aside className="order-first grid gap-8 lg:sticky lg:top-6 lg:order-none">
           <section>
-            <SectionTitle>Teacher training</SectionTitle>
+            <SectionTitle>Teacher&rsquo;s Training Session</SectionTitle>
             {trainingOpen ? (
               <Card className="p-0 sm:p-0">
-                <TrainingItem training={training} />
+                <TrainingItem training={training} google={Boolean(google)} />
               </Card>
             ) : (
               <Card className="grid gap-3">
                 <p className="text-[15px] text-ink-soft">
                   {training?.status === "cancelled"
                     ? "The last booking was cancelled."
-                    : "This school hasn't asked for training yet."}
+                    : "This school hasn't asked for a session yet."}
                 </p>
-                <BookForSchool schoolId={school.id} />
+                <BookForSchool schoolId={school.id} google={Boolean(google)} />
               </Card>
             )}
           </section>

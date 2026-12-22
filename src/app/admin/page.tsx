@@ -84,7 +84,7 @@ async function Overview() {
               waiting > 0 &&
                 `${waiting} training ${waiting === 1 ? "request is" : "requests are"} waiting for you`,
               noLink > 0 &&
-                `${noLink} booked ${noLink === 1 ? "training needs" : "trainings need"} a Meet link`,
+                `${noLink} booked ${noLink === 1 ? "session needs" : "sessions need"} a Meet link`,
             ]
               .filter(Boolean)
               .join(" · ")}

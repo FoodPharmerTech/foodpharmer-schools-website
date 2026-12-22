@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TrainingActions } from "@/components/admin/training-actions";
 import { dateTimeIST } from "@/lib/admin/csv";
-import type { Training } from "@/lib/training-data";
+import { isPostponed, type Training } from "@/lib/training-data";
 import { formatSession, formatSlot, trainingStatusLabel } from "@/lib/training";
 import { cn } from "@/lib/cn";
 
@@ -10,6 +10,7 @@ const tone: Record<string, string> = {
   team_proposed: "bg-cream text-ink-soft",
   confirmed: "bg-leaf/15 text-leaf-ink",
   completed: "bg-leaf text-paper",
+  postponed: "bg-turmeric/25 text-ink",
   cancelled: "bg-ink/5 text-ink-muted line-through",
 };
 
@@ -31,8 +32,10 @@ export function TrainingItem({
   training,
   school,
   requestedBy,
+  google,
 }: {
   training: Training;
+  google: boolean;
   school?: { id: string; name: string; city: string } | null;
   requestedBy?: string | null;
 }) {
@@ -59,7 +62,7 @@ export function TrainingItem({
             {dateTimeIST(t.created_at)}
           </p>
         </div>
-        <TrainingStatus status={t.status} />
+        <TrainingStatus status={isPostponed(t) ? "postponed" : t.status} />
       </div>
 
       {(t.status === "confirmed" || t.status === "completed") &&
@@ -68,6 +71,15 @@ export function TrainingItem({
             <p className="font-semibold text-ink">
               {formatSession(t.confirmed_start)}
             </p>
+            {isPostponed(t) && t.first_confirmed_start && (
+              <p className="text-sm text-ink-muted">
+                Moved from{" "}
+                <span className="line-through">
+                  {formatSlot(t.first_confirmed_start)}
+                </span>
+                {t.times_moved > 1 ? ` (moved ${t.times_moved} times)` : ""}
+              </p>
+            )}
             {t.meet_link ? (
               <a
                 href={t.meet_link}
@@ -85,26 +97,20 @@ export function TrainingItem({
           </div>
         )}
 
-      {(t.status === "requested" || t.status === "team_proposed") && (
-        <div className="grid gap-1 text-[15px]">
-          {t.proposed_slots.length > 0 && (
-            <p className="text-ink-soft">
-              School offered:{" "}
-              <span className="text-ink">
-                {t.proposed_slots.map(formatSlot).join(" · ")}
-              </span>
-            </p>
-          )}
-          {t.status === "team_proposed" && t.team_proposed_start && (
-            <p className="text-ink-soft">
-              We suggested:{" "}
-              <span className="font-semibold text-ink">
-                {formatSlot(t.team_proposed_start)}
-              </span>{" "}
-              (waiting for the school)
-            </p>
-          )}
-        </div>
+      {(t.status === "requested" || t.status === "team_proposed") &&
+        t.proposed_slots.length > 0 && (
+          <p className="text-[15px] text-ink-soft">
+            School offered:{" "}
+            <span className="text-ink">
+              {t.proposed_slots.map(formatSlot).join(" · ")}
+            </span>
+          </p>
+        )}
+
+      {t.status === "confirmed" && t.invited_emails.length > 0 && (
+        <p className="text-sm break-words text-ink-muted">
+          Invite sent to {t.invited_emails.join(", ")}
+        </p>
       )}
 
       {(t.teachers || t.notes) && (
@@ -114,7 +120,11 @@ export function TrainingItem({
         </p>
       )}
 
-      <TrainingActions key={`${t.status}-${t.updated_at}`} training={t} />
+      <TrainingActions
+        key={`${t.status}-${t.updated_at}`}
+        training={t}
+        google={google}
+      />
     </div>
   );
 }

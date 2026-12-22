@@ -1,0 +1,120 @@
+import { Suspense } from "react";
+import { GoogleDisconnect } from "@/components/admin/google-disconnect";
+import { Card, PageTitle, SectionTitle } from "@/components/admin/admin-ui";
+import { FormSkeleton } from "@/components/account/signup-start";
+import { buttonStyles } from "@/components/brand/button";
+import { Notice } from "@/components/forms/fields";
+import { dateTimeIST } from "@/lib/admin/csv";
+import { requireAdmin } from "@/lib/auth/account";
+import { googleConfigured, googleConnection } from "@/lib/google";
+
+export const metadata = { title: "Settings" };
+
+const messages: Record<string, { tone: "info" | "error"; text: string }> = {
+  connected: {
+    tone: "info",
+    text: "Google is connected. New sessions get a Meet link and calendar invite automatically.",
+  },
+  cancelled: {
+    tone: "error",
+    text: "Google wasn't connected because access wasn't allowed. Please try again.",
+  },
+  "no-calendar": {
+    tone: "error",
+    text: "Google didn't give access to Calendar. Please try again and tick the box that allows Calendar access.",
+  },
+  failed: {
+    tone: "error",
+    text: "Something went wrong while connecting Google. Please try again.",
+  },
+  "missing-keys": {
+    tone: "error",
+    text: "The Google keys aren't set up on this site yet (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_TOKEN_KEY).",
+  },
+};
+
+export default function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ google?: string }>;
+}) {
+  return (
+    <Suspense fallback={<FormSkeleton rows={3} />}>
+      <Settings searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Settings({
+  searchParams,
+}: {
+  searchParams: Promise<{ google?: string }>;
+}) {
+  await requireAdmin();
+  const { google: result } = await searchParams;
+  const configured = googleConfigured();
+  const connection = await googleConnection().catch(() => null);
+  const message =
+    result && !(result === "missing-keys" && !configured)
+      ? messages[result]
+      : undefined;
+
+  return (
+    <div className="grid gap-8">
+      <PageTitle title="Settings" />
+      <section>
+        <SectionTitle>Google Meet and Calendar</SectionTitle>
+        <Card className="grid gap-4">
+          {message && <Notice tone={message.tone}>{message.text}</Notice>}
+          {connection ? (
+            <>
+              <p className="text-[15px] text-ink-soft">
+                Connected to{" "}
+                <strong className="text-ink">{connection.email}</strong> since{" "}
+                {dateTimeIST(connection.connected_at)}. When the team confirms a
+                Teacher&rsquo;s Training Session, a Google Calendar event with a
+                Meet link is made on this account and the school is emailed an
+                invite. Changing the time or cancelling updates the invite.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="/api/google/connect"
+                  className={buttonStyles({ variant: "outline" })}
+                >
+                  Connect a different account
+                </a>
+                <GoogleDisconnect />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-[15px] text-ink-soft">
+                Connect Food Pharmer&rsquo;s Google account once. After that,
+                confirming a Teacher&rsquo;s Training Session makes the Google
+                Meet link and emails a calendar invite to the school
+                automatically. Until then, the team pastes Meet links by hand.
+              </p>
+              {configured ? (
+                <a
+                  href="/api/google/connect"
+                  className={buttonStyles({
+                    variant: "mustard",
+                    className: "justify-self-start",
+                  })}
+                >
+                  Connect Google account
+                </a>
+              ) : (
+                <Notice tone="error">
+                  The Google keys aren&rsquo;t set up on this site yet. Add
+                  GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_TOKEN_KEY,
+                  then reload this page.
+                </Notice>
+              )}
+            </>
+          )}
+        </Card>
+      </section>
+    </div>
+  );
+}

@@ -1,20 +1,22 @@
 import { CalendarCheck, Clock, Video } from "lucide-react";
+import type { ReactNode } from "react";
 import { ButtonLink, buttonStyles } from "@/components/brand/button";
-import { AcceptButton } from "@/components/training/accept-button";
 import type { Training } from "@/lib/training-data";
 import { addToCalendarUrl, formatSession, formatSlot } from "@/lib/training";
 
+export const TRAINING_NAME = "Teacher's Training Session";
+
 /**
- * Step 01 on the school dashboard. Changes with the training request:
- * nothing yet → book; requested → waiting; team suggested a time → accept;
- * confirmed → date, Meet link, add to calendar; completed → done.
+ * Step 01 on the school dashboard. Changes with the booking:
+ * nothing yet → book; requested → waiting; confirmed → date, Meet link,
+ * add to calendar (and "moved from" if it was postponed); completed → done.
  */
 export function TrainingCard({ training }: { training: Training | null }) {
   const status = training?.status;
 
   if (!training || status === "cancelled") {
     return (
-      <Shell title="Book teacher training">
+      <Shell title={`Book ${TRAINING_NAME}`}>
         <p>
           Pick a few times that suit you for the 1-hour online session. Our team
           confirms one and sends a Google Meet link.
@@ -35,9 +37,9 @@ export function TrainingCard({ training }: { training: Training | null }) {
     );
   }
 
-  if (status === "requested") {
+  if (status === "requested" || status === "team_proposed") {
     return (
-      <Shell title="Teacher training: request sent" icon={<Clock />}>
+      <Shell title={`${TRAINING_NAME}: request sent`} icon={<Clock />}>
         <p>We&rsquo;ll confirm one of these times soon:</p>
         <ul className="grid gap-1">
           {training.proposed_slots.map((s) => (
@@ -59,44 +61,29 @@ export function TrainingCard({ training }: { training: Training | null }) {
     );
   }
 
-  if (status === "team_proposed" && training.team_proposed_start) {
+  if (status === "confirmed" && training.confirmed_start) {
+    const moved =
+      training.times_moved > 0 && training.first_confirmed_start
+        ? training.first_confirmed_start
+        : null;
     return (
       <Shell
-        title="Teacher training: does this time work?"
-        icon={<Clock />}
-        highlight
+        title={
+          moved
+            ? `${TRAINING_NAME} has a new time`
+            : `${TRAINING_NAME} is booked`
+        }
+        icon={<CalendarCheck />}
+        done
       >
-        <p>
-          Our team suggested{" "}
-          <strong className="text-ink">
-            {formatSession(training.team_proposed_start)}
-          </strong>
-          .
-        </p>
-        {training.team_message && (
-          <p className="rounded-card bg-cream px-4 py-3 text-ink-soft">
-            &ldquo;{training.team_message}&rdquo;
-          </p>
-        )}
-        <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
-          <AcceptButton id={training.id} />
-          <a
-            href="/dashboard/training"
-            className={buttonStyles({ variant: "link", className: "h-11" })}
-          >
-            Suggest other times
-          </a>
-        </div>
-      </Shell>
-    );
-  }
-
-  if (status === "confirmed" && training.confirmed_start) {
-    return (
-      <Shell title="Teacher training is booked" icon={<CalendarCheck />} done>
         <p className="font-display text-2xl font-medium text-ink">
           {formatSession(training.confirmed_start)}
         </p>
+        {moved && (
+          <p className="text-ink-muted">
+            Moved from <span className="line-through">{formatSlot(moved)}</span>
+          </p>
+        )}
         {training.meet_link ? (
           <p className="break-all">
             Join on Google Meet:{" "}
@@ -112,6 +99,11 @@ export function TrainingCard({ training }: { training: Training | null }) {
         ) : (
           <p>We&rsquo;ll add the Google Meet link here before the session.</p>
         )}
+        {training.google_event_id && (
+          <p className="text-sm text-ink-muted">
+            A Google Calendar invite has been emailed to your school.
+          </p>
+        )}
         <div className="flex flex-wrap gap-3">
           {training.meet_link && (
             <a
@@ -123,17 +115,19 @@ export function TrainingCard({ training }: { training: Training | null }) {
               <Video aria-hidden className="size-4" /> Open Google Meet
             </a>
           )}
-          <a
-            href={addToCalendarUrl(
-              training.confirmed_start,
-              training.meet_link,
-            )}
-            target="_blank"
-            rel="noreferrer"
-            className={buttonStyles({ variant: "outline" })}
-          >
-            Add to Google Calendar
-          </a>
+          {!training.google_event_id && (
+            <a
+              href={addToCalendarUrl(
+                training.confirmed_start,
+                training.meet_link,
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonStyles({ variant: "outline" })}
+            >
+              Add to Google Calendar
+            </a>
+          )}
         </div>
         <p className="text-sm text-ink-muted">
           Need to change the time? Please contact us.
@@ -143,7 +137,7 @@ export function TrainingCard({ training }: { training: Training | null }) {
   }
 
   return (
-    <Shell title="Teacher training done" icon={<CalendarCheck />} done>
+    <Shell title={`${TRAINING_NAME} done`} icon={<CalendarCheck />} done>
       <p>
         Thank you for joining the training
         {training.confirmed_start
@@ -158,24 +152,16 @@ export function TrainingCard({ training }: { training: Training | null }) {
 function Shell({
   title,
   icon,
-  highlight,
   done,
   children,
 }: {
   title: string;
-  icon?: React.ReactNode;
-  highlight?: boolean;
+  icon?: ReactNode;
   done?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <div
-      className={
-        highlight
-          ? "flex items-start gap-4 rounded-card border-2 border-mustard bg-mustard-wash p-5"
-          : "flex items-start gap-4 rounded-card border border-line bg-paper p-5"
-      }
-    >
+    <div className="flex items-start gap-4 rounded-card border border-line bg-paper p-5">
       <span className="font-sans text-sm text-mustard-ink tabular-nums">
         01
       </span>

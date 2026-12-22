@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Supabase CLI cache
 supabase/.temp/
+
+# local test logins
+*.local.txt

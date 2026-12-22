@@ -2,6 +2,13 @@
 
 import { refresh } from "next/cache";
 import { adminOrNull, getAccount } from "@/lib/auth/account";
+import {
+  GoogleError,
+  cancelTrainingEvent,
+  createTrainingEvent,
+  googleConnection,
+  moveTrainingEvent,
+} from "@/lib/google";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   MAX_SLOTS,
@@ -12,13 +19,16 @@ import {
 } from "@/lib/training";
 
 /**
- * Booking teacher training. School staff offer times and accept the team's
- * suggestion; Food Pharmer's team confirms, suggests, changes, completes or
- * cancels. Each function checks who is calling.
+ * Booking the Teacher's Training Session. School staff offer times; Food
+ * Pharmer's team confirms one (or any other time agreed on the phone),
+ * changes it, completes or cancels. When the Google account is connected,
+ * confirming creates a Calendar event with a Meet link and emails the
+ * invites. Each function checks who is calling.
  */
 
 export type TrainingResult =
-  { ok: true } | { ok: false; error: string; errors?: Record<string, string> };
+  | { ok: true; notice?: string }
+  | { ok: false; error: string; errors?: Record<string, string> };
 
 const SOMETHING_WRONG: TrainingResult = {
   ok: false,
@@ -90,7 +100,6 @@ export async function requestTraining(input: {
       teachers,
       notes,
       status: "requested",
-      team_proposed_start: null,
       requested_by: account.id,
     };
     const { error: saveError } = open
@@ -105,32 +114,6 @@ export async function requestTraining(input: {
     console.error("[requestTraining]", e);
     return SOMETHING_WRONG;
   }
-}
-
-/** Staff: accept the time the team suggested. */
-export async function acceptSuggestedTime(id: string): Promise<TrainingResult> {
-  const account = await getAccount();
-  if (!account?.schoolId || !isId(id)) return SOMETHING_WRONG;
-  const db = createAdminClient();
-  const { data: row } = await db
-    .from("training_requests")
-    .select("id, status, team_proposed_start")
-    .eq("id", id)
-    .eq("school_id", account.schoolId)
-    .maybeSingle();
-  if (!row || row.status !== "team_proposed" || !row.team_proposed_start)
-    return { ok: false, error: "This suggestion has changed. Please reload." };
-  const { error } = await db
-    .from("training_requests")
-    .update({ status: "confirmed", confirmed_start: row.team_proposed_start })
-    .eq("id", id);
-  if (error) {
-    console.error("[acceptSuggestedTime]", error);
-    return SOMETHING_WRONG;
-  }
-  await moveSchoolTo(account.schoolId, "confirmed");
-  refresh();
-  return { ok: true };
 }
 
 /** Moves a school forward to a stage, never back. */
@@ -167,8 +150,9 @@ function teamTime(date: string, time: string) {
 }
 
 /**
- * Team: confirm a time. Used for a time the school offered, the team's own
- * suggestion, a time agreed on the phone, or to change a confirmed time.
+ * Team: confirm a time, or change the time of a booked session straight
+ * away (no need for the school to accept: the team has agreed it with them).
+ * A booked session moved to another time counts as postponed.
  */
 export async function confirmTraining(input: {
   id?: string;
@@ -182,92 +166,175 @@ export async function confirmTraining(input: {
   const when = teamTime(input.date, input.time);
   if ("problem" in when)
     return { ok: false, error: when.problem!, errors: { when: when.problem! } };
-  const meet = cleanMeetLink(input.meetLink);
-  if ("error" in meet)
-    return { ok: false, error: meet.error!, errors: { meetLink: meet.error! } };
 
   const db = createAdminClient();
+  let row: TeamRow | null = null;
+  if (input.id) {
+    row = await fullRow(input.id);
+    if (!row || !OPEN.includes(row.status))
+      return { ok: false, error: "This request has changed. Please reload." };
+  } else {
+    if (!isId(input.schoolId)) return SOMETHING_WRONG;
+    const { data: open } = await db
+      .from("training_requests")
+      .select("id")
+      .eq("school_id", input.schoolId)
+      .in("status", OPEN)
+      .maybeSingle();
+    if (open)
+      return {
+        ok: false,
+        error: "This school already has a request. Please reload.",
+      };
+  }
+  const schoolId = row?.school_id ?? input.schoolId!;
+  const wasBooked = row?.status === "confirmed" && row.confirmed_start;
+  const moved =
+    wasBooked &&
+    new Date(row!.confirmed_start!).getTime() !== new Date(when.iso).getTime();
+  if (wasBooked && !moved && !input.meetLink && row!.google_event_id)
+    return { ok: true };
+
+  // Meet link: from Google when connected, otherwise pasted by the team.
+  let meetLink = row?.meet_link ?? null;
+  let eventId = row?.google_event_id ?? null;
+  let invited = row?.invited_emails ?? [];
+  let createdEvent: string | null = null;
+  const google = await googleConnection().catch(() => null);
+  try {
+    if (google) {
+      const details = await schoolForInvite(schoolId, row?.requested_by);
+      invited = details.emails;
+      if (eventId) {
+        const updated = await moveTrainingEvent(eventId, when.iso, invited);
+        if (updated) meetLink = updated.meetLink ?? meetLink;
+        else eventId = null; // deleted in Calendar: make a new one
+      }
+      if (!eventId) {
+        const made = await createTrainingEvent({
+          start: when.iso,
+          schoolName: details.name,
+          description: details.description,
+          attendees: invited,
+        });
+        eventId = createdEvent = made.eventId;
+        meetLink = made.meetLink ?? meetLink;
+      }
+    } else {
+      const meet = cleanMeetLink(input.meetLink);
+      if ("error" in meet)
+        return {
+          ok: false,
+          error: meet.error!,
+          errors: { meetLink: meet.error! },
+        };
+      meetLink = meet.link ?? meetLink;
+    }
+  } catch (e) {
+    if (e instanceof GoogleError) return { ok: false, error: e.message };
+    console.error("[confirmTraining] google", e);
+    return SOMETHING_WRONG;
+  }
+
   const values = {
     status: "confirmed",
     confirmed_start: when.iso,
-    meet_link: meet.link,
-    team_proposed_start: null,
+    first_confirmed_start: row?.first_confirmed_start ?? when.iso,
+    times_moved: (row?.times_moved ?? 0) + (moved ? 1 : 0),
+    meet_link: meetLink,
+    google_event_id: eventId,
+    invited_emails: invited,
     handled_by: me.id,
   };
-  try {
-    let schoolId: string;
-    if (input.id) {
-      const row = await teamRow(input.id);
-      if (!row || !OPEN.includes(row.status))
-        return { ok: false, error: "This request has changed. Please reload." };
-      const { error } = await db
+  const { error } = row
+    ? await db.from("training_requests").update(values).eq("id", row.id)
+    : await db
         .from("training_requests")
-        .update(values)
-        .eq("id", row.id);
-      if (error) throw error;
-      schoolId = row.school_id;
-    } else {
-      // Booking for a school that hasn't asked on the site.
-      if (!isId(input.schoolId)) return SOMETHING_WRONG;
-      const { data: open } = await db
-        .from("training_requests")
-        .select("id")
-        .eq("school_id", input.schoolId)
-        .in("status", OPEN)
-        .maybeSingle();
-      if (open)
-        return {
-          ok: false,
-          error: "This school already has a request. Please reload.",
-        };
-      const { error } = await db
-        .from("training_requests")
-        .insert({ ...values, school_id: input.schoolId });
-      if (error) throw error;
-      schoolId = input.schoolId;
-    }
-    await moveSchoolTo(schoolId, "confirmed");
-    refresh();
-    return { ok: true };
-  } catch (e) {
-    console.error("[confirmTraining]", e);
+        .insert({ ...values, school_id: schoolId });
+  if (error) {
+    console.error("[confirmTraining]", error);
+    if (createdEvent) await cancelTrainingEvent(createdEvent).catch(() => {});
     return SOMETHING_WRONG;
   }
+  await moveSchoolTo(schoolId, "confirmed");
+  refresh();
+  return {
+    ok: true,
+    notice: google
+      ? invited.length
+        ? `Calendar invite sent to ${invited.join(", ")}.`
+        : "Added to Google Calendar. We had no school email to invite."
+      : undefined,
+  };
 }
 
-/** Team: suggest a different time for the school to accept. */
-export async function suggestTime(input: {
+type TeamRow = {
   id: string;
-  date: string;
-  time: string;
-  message: string;
-}): Promise<TrainingResult> {
-  const me = await adminOrNull();
-  if (!me) return NOT_TEAM;
-  const row = await teamRow(input.id);
-  if (!row || !["requested", "team_proposed"].includes(row.status))
-    return { ok: false, error: "This request has changed. Please reload." };
-  const when = teamTime(input.date, input.time);
-  if ("problem" in when)
-    return { ok: false, error: when.problem!, errors: { when: when.problem! } };
-  const { error } = await createAdminClient()
+  school_id: string;
+  status: string;
+  requested_by: string | null;
+  confirmed_start: string | null;
+  first_confirmed_start: string | null;
+  times_moved: number;
+  meet_link: string | null;
+  google_event_id: string | null;
+  invited_emails: string[];
+};
+
+async function fullRow(id: string) {
+  if (!isId(id)) return null;
+  const { data } = await createAdminClient()
     .from("training_requests")
-    .update({
-      status: "team_proposed",
-      team_proposed_start: when.iso,
-      team_message:
-        String(input.message ?? "")
-          .trim()
-          .slice(0, 1000) || null,
-      handled_by: me.id,
-    })
-    .eq("id", row.id);
-  if (error) {
-    console.error("[suggestTime]", error);
-    return SOMETHING_WRONG;
-  }
-  refresh();
-  return { ok: true };
+    .select(
+      "id, school_id, status, requested_by, confirmed_start, first_confirmed_start, times_moved, meet_link, google_event_id, invited_emails",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  return data as TeamRow | null;
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** School name, place and who to invite: the person who asked, plus the
+ *  principal and coordinator emails from the school form. */
+async function schoolForInvite(schoolId: string, requestedBy?: string | null) {
+  const db = createAdminClient();
+  const [{ data: school }, { data: priv }, { data: asker }] = await Promise.all(
+    [
+      db.from("schools").select("name, area, city").eq("id", schoolId).single(),
+      db
+        .from("school_private")
+        .select("answers")
+        .eq("school_id", schoolId)
+        .maybeSingle(),
+      requestedBy
+        ? db
+            .from("profiles")
+            .select("email")
+            .eq("id", requestedBy)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ],
+  );
+  const answers = (priv?.answers ?? {}) as Record<string, unknown>;
+  const emails = [asker?.email, answers.dmEmail, answers.coEmail]
+    .map((e) =>
+      String(e ?? "")
+        .trim()
+        .toLowerCase(),
+    )
+    .filter((e) => EMAIL.test(e));
+  const name = school?.name ?? "School";
+  const place = [school?.area, school?.city].filter(Boolean).join(", ");
+  return {
+    name,
+    emails: [...new Set(emails)],
+    description: [
+      `Teacher's Training Session for ${name}${place ? `, ${place}` : ""}.`,
+      "A 1-hour live session with Food Pharmer's trainer for the teachers who will run the Label Padhega India class.",
+      "Join with the Google Meet link in this invite.",
+    ].join("\n\n"),
+  };
 }
 
 /** Team: save or change the meeting link of a confirmed training. */
@@ -306,6 +373,19 @@ export async function closeTraining(
       : !OPEN.includes(row.status))
   )
     return { ok: false, error: "This request has changed. Please reload." };
+  let notice: string | undefined;
+  if (outcome === "cancelled") {
+    const full = await fullRow(row.id);
+    if (full?.google_event_id) {
+      try {
+        await cancelTrainingEvent(full.google_event_id);
+        notice = "The Calendar invite was cancelled and guests were told.";
+      } catch {
+        notice =
+          "Cancelled here, but Google Calendar couldn't be updated. Please delete the event in Google Calendar.";
+      }
+    }
+  }
   const { error } = await createAdminClient()
     .from("training_requests")
     .update({
@@ -319,5 +399,5 @@ export async function closeTraining(
   }
   if (outcome === "completed") await moveSchoolTo(row.school_id, "trained");
   refresh();
-  return { ok: true };
+  return { ok: true, notice };
 }

@@ -154,7 +154,8 @@ export function cleanMeetLink(raw: unknown) {
 
 export const trainingStatusLabel: Record<string, string> = {
   requested: "Waiting for us",
-  team_proposed: "Waiting for the school",
+  team_proposed: "Waiting for us",
+  postponed: "Postponed",
   confirmed: "Confirmed",
   completed: "Done",
   cancelled: "Cancelled",

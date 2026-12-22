@@ -10,6 +10,7 @@ const tabs = [
   { href: "/admin/training", label: "Training" },
   { href: "/admin/people", label: "People" },
   { href: "/admin/team", label: "Team" },
+  { href: "/admin/settings", label: "Settings" },
 ];
 
 /** The tabs, with the current page underlined. */
