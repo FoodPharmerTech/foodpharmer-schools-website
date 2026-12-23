@@ -159,11 +159,11 @@ export const classDayReminder = (c: {
   documentsOpen: boolean;
 }) =>
   render({
-    subject: `Tomorrow: your class day, ${formatClassDate(c.day.date)}`,
-    preview: `${c.school} runs the class tomorrow.`,
-    title: "Your class day is tomorrow",
+    subject: `In 2 days: your class day, ${formatClassDate(c.day.date)}`,
+    preview: `${c.school} runs the class in 2 days.`,
+    title: "Your class day is in 2 days",
     body: [
-      `A reminder that ${c.school} runs the Label Padhega India class tomorrow.`,
+      `A reminder that ${c.school} runs the Label Padhega India class in 2 days.`,
       {
         facts: [
           ["Class day", formatClassDate(c.day.date)],
@@ -177,7 +177,7 @@ export const classDayReminder = (c: {
         : "Before the day: check the projector or TV and its sound.",
     ],
     button: dashboard,
-    note: "Need to change the date? You can do it on your dashboard today. From tomorrow, please contact us.",
+    note: "Need to change the date? You can do it on your dashboard until the day before. On the day, please contact us.",
   });
 
 export const documentsReady = (s: { school: string; folders: string[] }) =>

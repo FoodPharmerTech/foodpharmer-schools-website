@@ -127,10 +127,10 @@ async function Settings({
                 <strong className="break-all text-ink">
                   {process.env.EMAIL_FROM}
                 </strong>
-                : booking received, documents ready, and reminders the day
-                before each training and class day. Google Calendar tells
-                schools when a training is confirmed, moved or cancelled; if
-                Google isn&rsquo;t connected, we email them instead.
+                : booking received, documents ready, and reminders 1 day before
+                each training and 2 days before each class day. Google Calendar
+                tells schools when a training is confirmed, moved or cancelled;
+                if Google isn&rsquo;t connected, we email them instead.
               </p>
               <EmailTest />
             </>

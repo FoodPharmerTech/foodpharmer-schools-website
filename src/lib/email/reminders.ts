@@ -7,12 +7,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { addDays, istIso, todayIST } from "@/lib/training";
 import { latestTraining } from "@/lib/training-data";
 
+/** Class day reminders go out this many days before, to leave time to print. */
+const CLASS_DAY_NOTICE = 2;
 /** How long after a training the daily job still sends "documents ready". */
 const DOCUMENTS_DAYS = 30;
 
 /**
- * The daily job: reminders for tomorrow's (IST) trainings and class days,
- * then any "documents ready" emails still owed. Safe to run again: each
+ * The daily job (dates in IST): reminders for tomorrow's trainings and for
+ * class days in 2 days, then any "documents ready" emails still owed. Safe to run again: each
  * email goes out once (sendOnce). One school's problem never stops the rest.
  */
 export async function sendDailyEmails(now = new Date()) {
@@ -57,7 +59,7 @@ export async function sendDailyEmails(now = new Date()) {
     .from("class_days")
     .select("id, school_id, class_date, label, source, created_by")
     .eq("status", "scheduled")
-    .eq("class_date", tomorrow);
+    .eq("class_date", addDays(todayIST(now), CLASS_DAY_NOTICE));
   if (days.error) throw days.error;
   for (const day of days.data)
     await run("class-day-reminder", async () => {

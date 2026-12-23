@@ -2,9 +2,10 @@ import { isCronRequest } from "@/lib/cron-auth";
 import { sendDailyEmails } from "@/lib/email/reminders";
 
 /**
- * Day-before reminders. Vercel Cron calls this once a day (vercel.json, in
- * UTC): 04:00 UTC is 9:30 am IST, and on the Hobby plan it can start any
- * time in the following hour. Running it twice doesn't send twice.
+ * Reminders: trainings 1 day before, class days 2 days before. Vercel Cron
+ * calls this once a day (vercel.json, in UTC): 04:00 UTC is 9:30 am IST, and
+ * on the Hobby plan it can start any time in the following hour. Running it
+ * twice doesn't send twice.
  */
 export const maxDuration = 300;
 

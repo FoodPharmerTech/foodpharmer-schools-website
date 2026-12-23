@@ -1,4 +1,4 @@
--- Emails that must go out only once (PRD 5.11): day-before reminders and
+-- Emails that must go out only once (PRD 5.11): reminders and
 -- "documents ready". The daily job writes the row before it sends, and the
 -- unique key stops a second run from sending the same email again. The row
 -- is removed if the email provider refuses the email, so it can be retried.
