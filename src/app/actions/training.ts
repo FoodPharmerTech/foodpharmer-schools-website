@@ -217,11 +217,13 @@ export async function confirmTraining(input: {
   let eventId = row?.google_event_id ?? null;
   let invited = row?.invited_emails ?? [];
   let createdEvent: string | null = null;
+  let schoolInvited = true;
   const google = await googleConnection().catch(() => null);
   try {
     if (google) {
       const details = await schoolForInvite(schoolId, row?.requested_by);
-      invited = details.emails;
+      schoolInvited = details.emails.length > 0;
+      invited = [...new Set([...details.emails, ...teamInvitees()])];
       if (eventId) {
         const updated = await moveTrainingEvent(eventId, when.iso, invited);
         if (updated) meetLink = updated.meetLink ?? meetLink;
@@ -278,9 +280,14 @@ export async function confirmTraining(input: {
   return {
     ok: true,
     notice: google
-      ? invited.length
-        ? `Calendar invite sent to ${invited.join(", ")}.`
-        : "Added to Google Calendar. We had no school email to invite."
+      ? [
+          invited.length
+            ? `Calendar invite sent to ${invited.join(", ")}.`
+            : "Added to Google Calendar.",
+          schoolInvited ? "" : "We had no school email to invite.",
+        ]
+          .join(" ")
+          .trim()
       : undefined,
   };
 }
@@ -311,6 +318,15 @@ async function fullRow(id: string) {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Food Pharmer addresses invited to every training, from the private
+ *  setting TRAINING_INVITE_EMAILS (comma-separated; the code is public). */
+function teamInvitees() {
+  return (process.env.TRAINING_INVITE_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => EMAIL.test(e));
+}
 
 /** School name, place and who to invite: the person who asked, plus the
  *  principal and coordinator emails from the school form. */
