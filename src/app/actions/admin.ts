@@ -4,6 +4,8 @@ import { randomInt } from "node:crypto";
 import { refresh } from "next/cache";
 import { schoolStatuses } from "@/content/registration";
 import { adminOrNull } from "@/lib/auth/account";
+import { sendEmail } from "@/lib/email/send";
+import { testEmail } from "@/lib/email/templates";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isEmail, isIndianMobile, mobileDigits } from "@/lib/validate";
 
@@ -224,4 +226,19 @@ export async function disconnectGoogle(): Promise<AdminResult> {
   if (error) return SOMETHING_WRONG;
   refresh();
   return { ok: true };
+}
+
+/** Sends a test email to the team member's own address. */
+export async function sendTestEmail(): Promise<AdminResult> {
+  const me = await adminOrNull();
+  if (!me) return NOT_ALLOWED;
+  const result = await sendEmail([me.email], testEmail(), "test");
+  if (result === "sent") return { ok: true };
+  return {
+    ok: false,
+    error:
+      result === "skipped"
+        ? "Emails aren't set up on this copy of the site yet, so nothing was sent."
+        : "Brevo didn't accept the email. Check in Brevo that the key works, the sender's domain is authenticated, and unknown IP addresses aren't blocked.",
+  };
 }

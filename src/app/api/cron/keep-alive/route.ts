@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { isCronRequest } from "@/lib/cron-auth";
 
 /**
  * Daily keep-alive for the Supabase free plan, which pauses a project after
@@ -10,11 +10,7 @@ import { timingSafeEqual } from "node:crypto";
  * first database migration (Phase 2).
  */
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
-  if (
-    !cronSecret ||
-    !isAuthorized(request.headers.get("authorization"), cronSecret)
-  ) {
+  if (!isCronRequest(request)) {
     return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
@@ -53,13 +49,4 @@ export async function GET(request: Request) {
       { status: 502 },
     );
   }
-}
-
-function isAuthorized(header: string | null, secret: string): boolean {
-  if (!header) return false;
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const received = Buffer.from(header);
-  return (
-    expected.length === received.length && timingSafeEqual(expected, received)
-  );
 }

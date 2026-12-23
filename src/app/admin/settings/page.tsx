@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { EmailTest } from "@/components/admin/email-test";
 import { GoogleDisconnect } from "@/components/admin/google-disconnect";
 import { Card, PageTitle, SectionTitle } from "@/components/admin/admin-ui";
 import { FormSkeleton } from "@/components/account/signup-start";
@@ -6,6 +7,7 @@ import { buttonStyles } from "@/components/brand/button";
 import { Notice } from "@/components/forms/fields";
 import { dateTimeIST } from "@/lib/admin/csv";
 import { requireAdmin } from "@/lib/auth/account";
+import { emailConfigured } from "@/lib/email/send";
 import { googleConfigured, googleConnection } from "@/lib/google";
 
 export const metadata = { title: "Settings" };
@@ -112,6 +114,32 @@ async function Settings({
                 </Notice>
               )}
             </>
+          )}
+        </Card>
+      </section>
+      <section>
+        <SectionTitle>Emails to schools</SectionTitle>
+        <Card className="grid gap-4">
+          {emailConfigured() ? (
+            <>
+              <p className="text-[15px] text-ink-soft">
+                Emails are sent from{" "}
+                <strong className="break-all text-ink">
+                  {process.env.EMAIL_FROM}
+                </strong>
+                : booking received, documents ready, and reminders the day
+                before each training and class day. Google Calendar tells
+                schools when a training is confirmed, moved or cancelled; if
+                Google isn&rsquo;t connected, we email them instead.
+              </p>
+              <EmailTest />
+            </>
+          ) : (
+            <Notice tone="error">
+              Emails aren&rsquo;t set up on this site yet, so schools
+              aren&rsquo;t emailed. Add BREVO_API_KEY and EMAIL_FROM, then
+              deploy again.
+            </Notice>
           )}
         </Card>
       </section>

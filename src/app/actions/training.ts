@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { adminOrNull, getAccount } from "@/lib/auth/account";
 import {
   GoogleError,
@@ -9,6 +10,12 @@ import {
   googleConnection,
   moveTrainingEvent,
 } from "@/lib/google";
+import {
+  emailBooking,
+  emailDocumentsReady,
+  emailTraining,
+} from "@/lib/email/notify";
+import { schoolContacts, teamEmails } from "@/lib/school-contacts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   MAX_CLASS_DAYS,
@@ -29,7 +36,8 @@ import {
  * Pharmer's team confirms one (or any other time agreed on the phone),
  * changes it, completes or cancels. When the Google account is connected,
  * confirming creates a Calendar event with a Meet link and emails the
- * invites. Each function checks who is calling.
+ * invites; when it isn't, the school gets our own email instead. Each
+ * function checks who is calling.
  */
 
 export type TrainingResult =
@@ -109,7 +117,14 @@ export async function requestTraining(input: {
       .trim()
       .slice(0, 2000) || null;
   try {
-    const { data, error } = await createAdminClient().rpc("book_training", {
+    const db = createAdminClient();
+    const { data: waiting } = await db
+      .from("training_requests")
+      .select("id")
+      .eq("school_id", account.schoolId)
+      .in("status", OPEN)
+      .maybeSingle();
+    const { data, error } = await db.rpc("book_training", {
       p_school: account.schoolId,
       p_by: account.id,
       p_slots: starts.sort(),
@@ -125,6 +140,17 @@ export async function requestTraining(input: {
         error:
           "Your training is already confirmed. To change it, please contact us.",
       };
+    // After the reply, so a slow email never holds up the booking.
+    const schoolId = account.schoolId;
+    after(() =>
+      emailBooking(schoolId, account, {
+        changed: Boolean(waiting),
+        slots: starts,
+        teachers,
+        notes,
+        days: days.map((d) => ({ date: d.date, label: cleanLabel(d.label) })),
+      }),
+    );
     refresh();
     return { ok: true };
   } catch (e) {
@@ -150,16 +176,6 @@ const NOT_TEAM: TrainingResult = {
   ok: false,
   error: "Please log in with a team account.",
 };
-
-async function teamRow(id: string) {
-  if (!isId(id)) return null;
-  const { data } = await createAdminClient()
-    .from("training_requests")
-    .select("id, school_id, status")
-    .eq("id", id)
-    .maybeSingle();
-  return data;
-}
 
 function teamTime(date: string, time: string) {
   const problem = teamSlotProblem(String(date ?? ""), String(time ?? ""));
@@ -223,7 +239,7 @@ export async function confirmTraining(input: {
     if (google) {
       const details = await schoolForInvite(schoolId, row?.requested_by);
       schoolInvited = details.emails.length > 0;
-      invited = [...new Set([...details.emails, ...teamInvitees()])];
+      invited = [...new Set([...details.emails, ...teamEmails()])];
       if (eventId) {
         const updated = await moveTrainingEvent(eventId, when.iso, invited);
         if (updated) meetLink = updated.meetLink ?? meetLink;
@@ -276,6 +292,23 @@ export async function confirmTraining(input: {
     return SOMETHING_WRONG;
   }
   await moveSchoolTo(schoolId, "confirmed");
+  // Google has emailed the invite or the new time; otherwise we do.
+  const news = !wasBooked
+    ? "confirmed"
+    : moved
+      ? "moved"
+      : meetLink && meetLink !== row!.meet_link
+        ? "link"
+        : null;
+  const emailed =
+    !google &&
+    news !== null &&
+    (await emailTraining(news, {
+      schoolId,
+      bookedBy: row?.requested_by ?? null,
+      start: when.iso,
+      meetLink,
+    })) === "sent";
   refresh();
   return {
     ok: true,
@@ -288,9 +321,13 @@ export async function confirmTraining(input: {
         ]
           .join(" ")
           .trim()
-      : undefined,
+      : emailed
+        ? SCHOOL_EMAILED
+        : undefined,
   };
 }
+
+const SCHOOL_EMAILED = "We've emailed the school.";
 
 type TeamRow = {
   id: string;
@@ -317,51 +354,12 @@ async function fullRow(id: string) {
   return data as TeamRow | null;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Food Pharmer addresses invited to every training, from the private
- *  setting TRAINING_INVITE_EMAILS (comma-separated; the code is public). */
-function teamInvitees() {
-  return (process.env.TRAINING_INVITE_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter((e) => EMAIL.test(e));
-}
-
-/** School name, place and who to invite: the person who asked, plus the
- *  principal and coordinator emails from the school form. */
+/** School name, who to invite, and the words in the calendar event. */
 async function schoolForInvite(schoolId: string, requestedBy?: string | null) {
-  const db = createAdminClient();
-  const [{ data: school }, { data: priv }, { data: asker }] = await Promise.all(
-    [
-      db.from("schools").select("name, area, city").eq("id", schoolId).single(),
-      db
-        .from("school_private")
-        .select("answers")
-        .eq("school_id", schoolId)
-        .maybeSingle(),
-      requestedBy
-        ? db
-            .from("profiles")
-            .select("email")
-            .eq("id", requestedBy)
-            .maybeSingle()
-        : Promise.resolve({ data: null }),
-    ],
-  );
-  const answers = (priv?.answers ?? {}) as Record<string, unknown>;
-  const emails = [asker?.email, answers.dmEmail, answers.coEmail]
-    .map((e) =>
-      String(e ?? "")
-        .trim()
-        .toLowerCase(),
-    )
-    .filter((e) => EMAIL.test(e));
-  const name = school?.name ?? "School";
-  const place = [school?.area, school?.city].filter(Boolean).join(", ");
+  const { name, place, emails } = await schoolContacts(schoolId, requestedBy);
   return {
     name,
-    emails: [...new Set(emails)],
+    emails,
     description: [
       `Teacher's Training Session for ${name}${place ? `, ${place}` : ""}.`,
       "A 1-hour live session with Food Pharmer's trainer for the teachers who will run the Label Padhega India class.",
@@ -376,7 +374,7 @@ export async function saveMeetLink(
   rawLink: string,
 ): Promise<TrainingResult> {
   if (!(await adminOrNull())) return NOT_TEAM;
-  const row = await teamRow(id);
+  const row = await fullRow(id);
   if (!row || row.status !== "confirmed")
     return { ok: false, error: "This request has changed. Please reload." };
   const meet = cleanMeetLink(rawLink);
@@ -387,8 +385,17 @@ export async function saveMeetLink(
     .update({ meet_link: meet.link })
     .eq("id", row.id);
   if (error) return SOMETHING_WRONG;
+  const emailed =
+    meet.link &&
+    meet.link !== row.meet_link &&
+    (await emailTraining("link", {
+      schoolId: row.school_id,
+      bookedBy: row.requested_by,
+      start: row.confirmed_start,
+      meetLink: meet.link,
+    })) === "sent";
   refresh();
-  return { ok: true };
+  return { ok: true, notice: emailed ? SCHOOL_EMAILED : undefined };
 }
 
 /** Team: mark a confirmed training done, or cancel an open one. */
@@ -398,7 +405,7 @@ export async function closeTraining(
 ): Promise<TrainingResult> {
   const me = await adminOrNull();
   if (!me) return NOT_TEAM;
-  const row = await teamRow(id);
+  const row = await fullRow(id);
   if (
     !row ||
     (outcome === "completed"
@@ -407,16 +414,16 @@ export async function closeTraining(
   )
     return { ok: false, error: "This request has changed. Please reload." };
   let notice: string | undefined;
-  if (outcome === "cancelled") {
-    const full = await fullRow(row.id);
-    if (full?.google_event_id) {
-      try {
-        await cancelTrainingEvent(full.google_event_id);
-        notice = "The Calendar invite was cancelled and guests were told.";
-      } catch {
-        notice =
-          "Cancelled here, but Google Calendar couldn't be updated. Please delete the event in Google Calendar.";
-      }
+  let googleTold = false;
+  if (outcome === "cancelled" && row.google_event_id) {
+    try {
+      googleTold = await cancelTrainingEvent(row.google_event_id);
+      notice = googleTold
+        ? "The Calendar invite was cancelled and guests were told."
+        : "The event was already gone from Google Calendar.";
+    } catch {
+      notice =
+        "Cancelled here, but Google Calendar couldn't be updated. Please delete the event in Google Calendar.";
     }
   }
   const { error } = await createAdminClient()
@@ -430,7 +437,29 @@ export async function closeTraining(
     console.error("[closeTraining]", error);
     return SOMETHING_WRONG;
   }
-  if (outcome === "completed") await moveSchoolTo(row.school_id, "trained");
+  let emailed = false;
+  if (outcome === "completed") {
+    await moveSchoolTo(row.school_id, "trained");
+    emailed =
+      (await emailDocumentsReady({
+        id: row.id,
+        schoolId: row.school_id,
+        bookedBy: row.requested_by,
+      })) === "sent";
+  } else if (!googleTold) {
+    emailed =
+      (await emailTraining("cancelled", {
+        schoolId: row.school_id,
+        bookedBy: row.requested_by,
+        start: row.confirmed_start,
+        meetLink: null,
+      })) === "sent";
+  }
   refresh();
-  return { ok: true, notice };
+  return {
+    ok: true,
+    notice:
+      [notice, emailed && SCHOOL_EMAILED].filter(Boolean).join(" ") ||
+      undefined,
+  };
 }

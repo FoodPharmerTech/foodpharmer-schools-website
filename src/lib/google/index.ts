@@ -237,9 +237,13 @@ export async function moveTrainingEvent(
   return event ? { meetLink: event.hangoutLink ?? null } : null;
 }
 
-/** Cancels the event; Google emails everyone. */
+/** Cancels the event; Google emails everyone. False if it was already gone. */
 export async function cancelTrainingEvent(eventId: string) {
-  await calendar(`/${encodeURIComponent(eventId)}?sendUpdates=all`, {
-    method: "DELETE",
-  });
+  const done = await calendar(
+    `/${encodeURIComponent(eventId)}?sendUpdates=all`,
+    {
+      method: "DELETE",
+    },
+  );
+  return done !== null;
 }
