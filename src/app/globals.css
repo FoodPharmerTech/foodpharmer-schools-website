@@ -59,6 +59,9 @@
   --animate-grow: grow 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-draw: draw 500ms ease-out both;
   --animate-ring: ring 1.8s ease-out 3;
+  /* Overview loading screen: the glass stops at each row of the label. */
+  --animate-read: read 5s ease-in-out infinite;
+  --animate-read-inside: read-inside 5s ease-in-out infinite;
 
   @keyframes rise {
     from {
@@ -87,6 +90,50 @@
     to {
       transform: scale(1.9);
       opacity: 0;
+    }
+  }
+
+  @keyframes read {
+    0%,
+    14% {
+      transform: translateY(0);
+    }
+    24%,
+    38% {
+      transform: translateY(30px);
+    }
+    48%,
+    62% {
+      transform: translateY(60px);
+    }
+    72%,
+    86% {
+      transform: translateY(90px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes read-inside {
+    0%,
+    14% {
+      transform: translateY(0);
+    }
+    24%,
+    38% {
+      transform: translateY(-30px);
+    }
+    48%,
+    62% {
+      transform: translateY(-60px);
+    }
+    72%,
+    86% {
+      transform: translateY(-90px);
+    }
+    100% {
+      transform: translateY(0);
     }
   }
 

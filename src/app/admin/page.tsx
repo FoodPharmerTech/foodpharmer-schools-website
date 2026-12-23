@@ -7,7 +7,7 @@ import {
   StatusBadge,
   TextLink,
 } from "@/components/admin/admin-ui";
-import { FormSkeleton } from "@/components/account/signup-start";
+import { LabelLoader } from "@/components/admin/label-loader";
 import { LogOutButton } from "@/components/account/account-buttons";
 import { schoolStatuses } from "@/content/registration";
 import { dateIST } from "@/lib/admin/csv";
@@ -22,7 +22,7 @@ export const metadata = { title: "Overview" };
 
 export default function AdminHome() {
   return (
-    <Suspense fallback={<FormSkeleton rows={4} />}>
+    <Suspense fallback={<LabelLoader />}>
       <Overview />
     </Suspense>
   );
