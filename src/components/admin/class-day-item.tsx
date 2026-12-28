@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ClassDayActions } from "@/components/admin/class-day-actions";
+import { dateTimeIST } from "@/lib/admin/csv";
 import { cn } from "@/lib/cn";
 import type { ClassDay } from "@/lib/class-days-data";
 import { formatClassDate, whenLabel } from "@/lib/class-days";
@@ -26,6 +27,22 @@ export function classDayState(d: ClassDay, today = todayIST()) {
   return d.class_date < today ? "check" : "upcoming";
 }
 
+/** What the class video's play tracking says, once the day has come. */
+function videoLine(d: ClassDay, today = todayIST()) {
+  if (d.status === "cancelled" || d.class_date > today) return null;
+  const plays = d.video_plays;
+  if (!plays.length)
+    return d.class_date < today ? "Video not played" : "Video not played yet";
+  const finished = plays.filter((p) => p.completed_at).length;
+  if (finished)
+    return `Video finished${finished > 1 ? ` ${finished} times` : ""}`;
+  const minutes = Math.floor(
+    Math.max(...plays.map((p) => p.watched_seconds)) / 60,
+  );
+  const first = plays.map((p) => p.started_at).sort()[0];
+  return `Video started ${dateTimeIST(first)}, ${minutes < 1 ? "less than 1" : minutes} min watched`;
+}
+
 /** One class day with what the team can do with it. */
 export function ClassDayItem({
   day,
@@ -35,6 +52,7 @@ export function ClassDayItem({
   school?: { id: string; name: string; city: string } | null;
 }) {
   const state = classDayState(day);
+  const video = videoLine(day);
   return (
     <div className="grid gap-2 px-5 py-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
@@ -71,6 +89,16 @@ export function ClassDayItem({
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {video && (
+            <p
+              className={cn(
+                "text-sm font-semibold",
+                state === "check" ? "text-chilli" : "text-ink-soft",
+              )}
+            >
+              {video}
+            </p>
+          )}
           {day.times_moved > 0 && day.first_date && (
             <p className="text-sm text-ink-muted">
               Moved from{" "}

@@ -51,7 +51,8 @@ async function ClassDayList() {
       <PageTitle title="Class days">
         The days schools run the class. Schools choose them when they book their
         Teacher&rsquo;s Training Session; you can add, move or cancel any of
-        them.
+        them. A day is marked held by itself once the class video has been
+        played (80% or more).
       </PageTitle>
       {groups.map((g) => (
         <section key={g.title}>

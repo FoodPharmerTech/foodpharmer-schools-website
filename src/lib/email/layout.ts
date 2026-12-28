@@ -101,7 +101,7 @@ export function renderEmail(c: Content): Email {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${color.paper};border:1px solid ${color.line};border-radius:6px;">
 <tr><td style="padding:18px 24px;border-bottom:4px solid ${color.mustard};">
 <span style="font:700 19px/1.2 ${serif};color:${color.ink};">Food Pharmer</span>
-<span style="font:12px/1.2 ${mono};letter-spacing:.06em;text-transform:uppercase;color:${color.inkMuted};">&nbsp; Health in Schools</span>
+<span style="font:12px/1.2 ${mono};letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:${color.inkMuted};">&nbsp; Health in Schools</span>
 </td></tr>
 <tr><td style="padding:28px 24px 12px;">
 <h1 style="margin:0 0 16px;font:500 26px/1.25 ${serif};color:${color.ink};">${escape(c.title)}</h1>

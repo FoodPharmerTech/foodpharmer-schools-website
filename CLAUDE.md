@@ -9,4 +9,6 @@
 - Database: change tables only by adding a new numbered SQL file in `supabase/migrations/`, then run `npm run db:push` (needs `DATABASE_URL` in `.env.local`). Never edit a migration that has been applied.
 - Team (admin) accounts: add from Admin → Team, or make an existing account a team account with `npm run team:add -- email`.
 - Demo school login for trying the site as a school: `npm run test:school` (login saved in `test-school-login.local.txt`, not committed); remove with `npm run test:school -- --remove`.
+- Codes and emails go through Brevo (`src/lib/email/`); only the live site emails real people. WhatsApp codes come later (change `deliver` in `src/lib/auth/codes.ts`).
+- Class video: `src/lib/mux.ts` and `src/app/actions/video.ts`; playing 80% marks the class day held.
 - Sign-up and school form questions live in `src/content/signup-questions.ts` and `src/content/school-questions.ts`; answers are stored by question key in jsonb, so changing questions needs no migration.

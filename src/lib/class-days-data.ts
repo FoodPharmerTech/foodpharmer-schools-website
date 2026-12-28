@@ -14,10 +14,15 @@ export type ClassDay = {
   first_date: string | null;
   times_moved: number;
   created_at: string;
+  video_plays: {
+    started_at: string;
+    watched_seconds: number;
+    completed_at: string | null;
+  }[];
 };
 
 const COLUMNS =
-  "id, school_id, class_date, label, status, source, first_date, times_moved, created_at";
+  "id, school_id, class_date, label, status, source, first_date, times_moved, created_at, video_plays(started_at, watched_seconds, completed_at)";
 
 export async function schoolClassDays(schoolId: string) {
   const { data, error } = await createAdminClient()

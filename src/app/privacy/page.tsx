@@ -79,6 +79,10 @@ const sections: LegalSection[] = [
         <h3>Automatically</h3>
         <ul>
           <li>
+            When your school plays the class video: which account played it,
+            when, and how much was played
+          </li>
+          <li>
             Basic technical records our hosting providers keep for security,
             such as your IP address, browser type and the time of a visit
           </li>
@@ -120,6 +124,7 @@ const sections: LegalSection[] = [
             to count how many schools and staff take part, so we can plan and
             improve the programme
           </li>
+          <li>to know whether your school&rsquo;s class took place</li>
           <li>to meet our legal duties</li>
         </ul>
         <p>
@@ -178,7 +183,8 @@ const sections: LegalSection[] = [
             only on our instructions and only to provide their service: Supabase
             (database and logins, stored in Mumbai, India), Vercel (website
             hosting), our email provider (to send login codes and programme
-            emails) and Google (to send meeting links for teacher training).
+            emails), Mux (to play the class video) and Google (to send meeting
+            links for teacher training).
           </li>
           <li>
             <strong>Authorities</strong>, if the law requires us to share it.

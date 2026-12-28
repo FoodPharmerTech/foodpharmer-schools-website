@@ -3,12 +3,14 @@ import { EmailTest } from "@/components/admin/email-test";
 import { GoogleDisconnect } from "@/components/admin/google-disconnect";
 import { Card, PageTitle, SectionTitle } from "@/components/admin/admin-ui";
 import { FormSkeleton } from "@/components/account/signup-start";
+import { ClassVideo } from "@/components/dashboard/class-video";
 import { buttonStyles } from "@/components/brand/button";
 import { Notice } from "@/components/forms/fields";
 import { dateTimeIST } from "@/lib/admin/csv";
 import { requireAdmin } from "@/lib/auth/account";
 import { emailConfigured } from "@/lib/email/send";
 import { googleConfigured, googleConnection } from "@/lib/google";
+import { muxConfigured } from "@/lib/mux";
 
 export const metadata = { title: "Settings" };
 
@@ -140,6 +142,26 @@ async function Settings({
               Emails aren&rsquo;t set up on this site yet, so nobody can sign up
               and schools aren&rsquo;t emailed. Add BREVO_API_KEY and
               EMAIL_FROM, then deploy again.
+            </Notice>
+          )}
+        </Card>
+      </section>
+      <section>
+        <SectionTitle>Class video</SectionTitle>
+        <Card className="grid gap-4">
+          {muxConfigured() ? (
+            <>
+              <p className="text-[15px] text-ink-soft">
+                This is the video schools play on their class day. Playing it
+                here is a preview and isn&rsquo;t counted.
+              </p>
+              <ClassVideo />
+            </>
+          ) : (
+            <Notice tone="error">
+              The class video isn&rsquo;t set up on this site yet. Add
+              MUX_CLASS_PLAYBACK_ID, MUX_SIGNING_KEY_ID and
+              MUX_SIGNING_PRIVATE_KEY, then deploy again.
             </Notice>
           )}
         </Card>
