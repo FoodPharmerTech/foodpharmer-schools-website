@@ -181,7 +181,7 @@ const sections: LegalSection[] = [
           <li>
             <strong>Companies that help us run the website</strong> process data
             only on our instructions and only to provide their service: Supabase
-            (database and logins, stored in Mumbai, India), Vercel (website
+            (database and logins, stored in Seoul, South Korea), Vercel (website
             hosting), our email provider (to send login codes and programme
             emails), Mux (to play the class video) and Google (to send meeting
             links for teacher training).
@@ -199,8 +199,9 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Our database is in Mumbai, India. Some of the companies above may
-          process data outside India, as the DPDP Act allows.
+          Our database is in Seoul, South Korea, so your data is stored outside
+          India. Some of the companies above may also process data in other
+          countries, as the DPDP Act allows.
         </p>
         <p>
           We keep your data while your account is open and the programme is
