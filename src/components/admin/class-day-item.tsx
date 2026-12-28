@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ClassDayActions } from "@/components/admin/class-day-actions";
 import { dateTimeIST } from "@/lib/admin/csv";
 import { cn } from "@/lib/cn";
+import { LEVELS, classesAndLabel, levelsFor } from "@/lib/classes";
 import type { ClassDay } from "@/lib/class-days-data";
 import { formatClassDate, whenLabel } from "@/lib/class-days";
 import { todayIST } from "@/lib/training";
@@ -30,17 +31,40 @@ export function classDayState(d: ClassDay, today = todayIST()) {
 /** What the class video's play tracking says, once the day has come. */
 function videoLine(d: ClassDay, today = todayIST()) {
   if (d.status === "cancelled" || d.class_date > today) return null;
-  const plays = d.video_plays;
+  // Days for juniors and seniors have two videos, each with its own line.
+  const levels = LEVELS.filter((l) => levelsFor(d.classes).includes(l.level));
+  if (levels.length < 2 || !d.video_plays.length)
+    return playsLine(d, d.video_plays, "Video", today);
+  return levels
+    .map((l) =>
+      playsLine(
+        d,
+        d.video_plays.filter((p) => p.level === l.level),
+        `${l.name} video`,
+        today,
+      ),
+    )
+    .join(" · ");
+}
+
+function playsLine(
+  d: ClassDay,
+  plays: ClassDay["video_plays"],
+  name: string,
+  today: string,
+) {
   if (!plays.length)
-    return d.class_date < today ? "Video not played" : "Video not played yet";
+    return d.class_date < today
+      ? `${name} not played`
+      : `${name} not played yet`;
   const finished = plays.filter((p) => p.completed_at).length;
   if (finished)
-    return `Video finished${finished > 1 ? ` ${finished} times` : ""}`;
+    return `${name} finished${finished > 1 ? ` ${finished} times` : ""}`;
   const minutes = Math.floor(
     Math.max(...plays.map((p) => p.watched_seconds)) / 60,
   );
   const first = plays.map((p) => p.started_at).sort()[0];
-  return `Video started ${dateTimeIST(first)}, ${minutes < 1 ? "less than 1" : minutes} min watched`;
+  return `${name} started ${dateTimeIST(first)}, ${minutes < 1 ? "less than 1" : minutes} min watched`;
 }
 
 /** One class day with what the team can do with it. */
@@ -80,7 +104,7 @@ export function ClassDayItem({
           </p>
           <p className="text-sm text-ink-muted">
             {[
-              day.label,
+              classesAndLabel(day),
               school?.city,
               day.source === "team"
                 ? "Added by the team"
@@ -118,7 +142,7 @@ export function ClassDayItem({
         </span>
       </div>
       <ClassDayActions
-        key={`${day.status}-${day.class_date}-${day.label}`}
+        key={`${day.status}-${day.class_date}-${day.label}-${day.classes}`}
         day={day}
       />
     </div>

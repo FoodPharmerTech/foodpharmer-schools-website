@@ -185,8 +185,10 @@ const sections: LegalSection[] = [
             only on our instructions and only to provide their service: Supabase
             (database and logins, stored in Seoul, South Korea), Vercel (website
             hosting), our email provider (to send login codes and programme
-            emails), Mux (to play the class video) and Google (to send meeting
-            links for teacher training).
+            emails), Mux (to play the class videos) and Google (to send meeting
+            links for teacher training, and for the button that plays a class
+            video on a TV, which loads a small Google program when the video
+            opens).
           </li>
           <li>
             <strong>Authorities</strong>, if the law requires us to share it.

@@ -1,4 +1,5 @@
 import "server-only";
+import { classesAndLabel } from "@/lib/classes";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Reads for certificates. Callers check who is asking first. */
@@ -6,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export type CertificateDay = {
   id: string;
   class_date: string;
+  /** The classes and sections it was for. */
   label: string | null;
   students_attended: number | null;
   /** Certificates made so far for this day. */
@@ -33,7 +35,7 @@ export async function schoolCertificates(
     db
       .from("class_days")
       .select(
-        "id, class_date, label, students_attended, certificate_batches(student_count, created_at, profiles(full_name))",
+        "id, class_date, label, classes, students_attended, certificate_batches(student_count, created_at, profiles(full_name))",
       )
       .eq("school_id", schoolId)
       .eq("status", "held")
@@ -42,6 +44,7 @@ export async function schoolCertificates(
   if (school.error) throw school.error;
   if (days.error) throw days.error;
   type Row = Omit<CertificateDay, "made" | "batches"> & {
+    classes: number[];
     certificate_batches: {
       student_count: number;
       created_at: string;
@@ -52,8 +55,9 @@ export async function schoolCertificates(
     schoolName: school.data.name,
     blocked: school.data.certificates_blocked,
     days: (days.data as unknown as Row[]).map(
-      ({ certificate_batches, ...d }) => ({
+      ({ certificate_batches, classes, ...d }) => ({
         ...d,
+        label: classesAndLabel({ classes, label: d.label }),
         made: certificate_batches.reduce((n, b) => n + b.student_count, 0),
         batches: certificate_batches
           .map((b) => ({

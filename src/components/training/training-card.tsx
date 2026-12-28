@@ -5,6 +5,7 @@ import { CalendarArt } from "@/components/dashboard/art";
 import { JourneyStep, type StepState } from "@/components/dashboard/journey";
 import type { Training } from "@/lib/training-data";
 import type { ClassDay } from "@/lib/class-days-data";
+import { classesAndLabel } from "@/lib/classes";
 import { formatClassDate, whenLabel } from "@/lib/class-days";
 import {
   addToCalendarUrl,
@@ -257,7 +258,7 @@ function ClassDays({
               <span className="font-semibold text-ink">
                 {formatClassDate(d.class_date)}
               </span>
-              {d.label && <span> · {d.label}</span>}
+              {classesAndLabel(d) && <span> · {classesAndLabel(d)}</span>}
               {d.times_moved > 0 && d.first_date && (
                 <span className="block text-sm text-ink-muted">
                   Moved from{" "}
@@ -285,7 +286,7 @@ function ClassDays({
           >
             <span>
               {formatClassDate(d.class_date)}
-              {d.label ? ` · ${d.label}` : ""}
+              {classesAndLabel(d) ? ` · ${classesAndLabel(d)}` : ""}
             </span>
             <span className="inline-flex items-center gap-1 text-sm text-leaf-ink">
               <Check aria-hidden className="size-4" /> Done

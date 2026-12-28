@@ -10,6 +10,7 @@ import { dateTimeIST } from "@/lib/admin/csv";
 import { requireAdmin } from "@/lib/auth/account";
 import { emailConfigured } from "@/lib/email/send";
 import { googleConfigured, googleConnection } from "@/lib/google";
+import { LEVELS, formatClasses } from "@/lib/classes";
 import { muxConfigured } from "@/lib/mux";
 
 export const metadata = { title: "Settings" };
@@ -147,23 +148,34 @@ async function Settings({
         </Card>
       </section>
       <section>
-        <SectionTitle>Class video</SectionTitle>
-        <Card className="grid gap-4">
-          {muxConfigured() ? (
-            <>
-              <p className="text-[15px] text-ink-soft">
-                This is the video schools play on their class day. Playing it
-                here is a preview and isn&rsquo;t counted.
-              </p>
-              <ClassVideo />
-            </>
-          ) : (
-            <Notice tone="error">
-              The class video isn&rsquo;t set up on this site yet. Add
-              MUX_CLASS_PLAYBACK_ID, MUX_SIGNING_KEY_ID and
-              MUX_SIGNING_PRIVATE_KEY, then deploy again.
-            </Notice>
-          )}
+        <SectionTitle>Class videos</SectionTitle>
+        <Card className="grid gap-6">
+          <p className="text-[15px] text-ink-soft">
+            Schools play these on their class day, for the classes they booked.
+            Playing one here is a preview and isn&rsquo;t counted.
+          </p>
+          {LEVELS.map((l) => (
+            <div key={l.level} className="grid gap-3">
+              <h3 className="font-semibold text-ink">
+                {l.name}{" "}
+                <span className="font-normal text-ink-muted">
+                  · {formatClasses(l.classes)}
+                </span>
+              </h3>
+              {muxConfigured(l.level) ? (
+                <ClassVideo level={l.level} />
+              ) : (
+                <Notice tone="error">
+                  This video isn&rsquo;t set up on this site yet. Add{" "}
+                  {l.level === "junior"
+                    ? "MUX_JUNIOR_PLAYBACK_ID"
+                    : "MUX_SENIOR_PLAYBACK_ID"}
+                  , MUX_SIGNING_KEY_ID and MUX_SIGNING_PRIVATE_KEY, then deploy
+                  again.
+                </Notice>
+              )}
+            </div>
+          ))}
         </Card>
       </section>
     </div>

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type StartResult, startClassVideo } from "@/app/actions/video";
+import type { Level } from "@/lib/classes";
 import { Notice } from "@/components/forms/fields";
 
 // Loaded only when someone presses play: it is a large script.
@@ -16,7 +17,7 @@ type Started = Extract<StartResult, { ok: true }>;
 type Stopped = { at: number; pending: number };
 
 /** A big play button, then the video. Links are made when it is pressed. */
-export function ClassVideo() {
+export function ClassVideo({ level }: { level: Level }) {
   const [busy, start] = useTransition();
   const [started, setStarted] = useState<Started>();
   const [error, setError] = useState<string>();
@@ -26,7 +27,7 @@ export function ClassVideo() {
   function open() {
     setError(undefined);
     start(async () => {
-      const result = await startClassVideo().catch(() => null);
+      const result = await startClassVideo(level).catch(() => null);
       if (result?.ok) setStarted(result);
       else
         setError(

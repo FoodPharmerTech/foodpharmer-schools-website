@@ -45,7 +45,11 @@ export async function TrainingRequestPage() {
                   notes: open.notes ?? "",
                   days: classDays
                     .filter((d) => d.status === "scheduled")
-                    .map((d) => ({ date: d.class_date, label: d.label ?? "" })),
+                    .map((d) => ({
+                      date: d.class_date,
+                      label: d.label ?? "",
+                      classes: d.classes,
+                    })),
                 }
               : undefined
           }

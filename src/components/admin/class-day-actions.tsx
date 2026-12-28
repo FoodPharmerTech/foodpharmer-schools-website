@@ -7,6 +7,7 @@ import {
   type ClassDayResult,
 } from "@/app/actions/class-days";
 import { Button } from "@/components/brand/button";
+import { ClassPicker } from "@/components/class-days/class-picker";
 import { Field, Notice, TextInput } from "@/components/forms/fields";
 import { LABEL_MAX } from "@/lib/class-days";
 import { todayIST } from "@/lib/training";
@@ -15,6 +16,7 @@ type Day = {
   id: string;
   class_date: string;
   label: string | null;
+  classes: number[];
   status: string;
 };
 
@@ -36,8 +38,8 @@ export function ClassDayActions({ day }: { day: Day }) {
       <DayForm
         day={day}
         onDone={() => setEditing(false)}
-        submitLabel="Save new date"
-        note="The school sees the new date on their dashboard straight away."
+        submitLabel="Save changes"
+        note="The school sees the change on their dashboard straight away."
       />
     );
 
@@ -48,7 +50,7 @@ export function ClassDayActions({ day }: { day: Day }) {
         {day.status === "scheduled" ? (
           <>
             <Small onClick={() => setEditing(true)} disabled={busy}>
-              Change date
+              Change date or classes
             </Small>
             {day.class_date <= today && (
               <Small
@@ -119,6 +121,7 @@ function DayForm({
 }) {
   const [date, setDate] = useState(day?.class_date ?? "");
   const [label, setLabel] = useState(day?.label ?? "");
+  const [classes, setClasses] = useState(day?.classes ?? []);
   const [error, setError] = useState<string>();
   const [busy, start] = useTransition();
   const id = day?.id ?? `new-${schoolId}`;
@@ -126,7 +129,13 @@ function DayForm({
   function submit(e: FormEvent) {
     e.preventDefault();
     start(async () => {
-      const r = await saveTeamClassDay({ id: day?.id, schoolId, date, label });
+      const r = await saveTeamClassDay({
+        id: day?.id,
+        schoolId,
+        date,
+        label,
+        classes,
+      });
       if (r.ok) onDone();
       else setError(r.error);
     });
@@ -151,16 +160,24 @@ function DayForm({
             }}
           />
         </Field>
-        <Field id={`tcd-label-${id}`} label="Classes or sections" optional>
+        <Field id={`tcd-label-${id}`} label="Sections" optional>
           <TextInput
             id={`tcd-label-${id}`}
             maxLength={LABEL_MAX}
-            placeholder="e.g. Class 6 A and B"
+            placeholder="e.g. 6 A and 6 B"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
           />
         </Field>
       </div>
+      <ClassPicker
+        id={`tcd-classes-${id}`}
+        value={classes}
+        onChange={(c) => {
+          setClasses(c);
+          setError(undefined);
+        }}
+      />
       {note && <p className="text-sm text-ink-muted">{note}</p>}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex flex-wrap gap-3">

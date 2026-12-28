@@ -7,6 +7,7 @@ import {
   saveSchoolClassDay,
 } from "@/app/actions/class-days";
 import { Button } from "@/components/brand/button";
+import { ClassPicker } from "@/components/class-days/class-picker";
 import {
   Field,
   Notice,
@@ -22,12 +23,14 @@ import {
   schoolDateProblem,
   whenLabel,
 } from "@/lib/class-days";
+import { NO_CLASSES, classesAndLabel } from "@/lib/classes";
 import { addDays, todayIST } from "@/lib/training";
 
 type Day = {
   id: string;
   class_date: string;
   label: string | null;
+  classes: number[];
   times_moved: number;
   first_date: string | null;
 };
@@ -85,8 +88,10 @@ export function ClassDaysManager({
                       · {whenLabel(d.class_date)}
                     </span>
                   </span>
-                  {d.label && (
-                    <span className="block text-ink-soft">{d.label}</span>
+                  {classesAndLabel(d) && (
+                    <span className="block text-ink-soft">
+                      {classesAndLabel(d)}
+                    </span>
                   )}
                   {d.times_moved > 0 && d.first_date && (
                     <span className="block text-sm text-ink-muted">
@@ -171,7 +176,9 @@ function DayForm({
 }) {
   const [date, setDate] = useState(day?.class_date ?? "");
   const [label, setLabel] = useState(day?.label ?? "");
+  const [classes, setClasses] = useState(day?.classes ?? []);
   const [error, setError] = useState<string>();
+  const [classError, setClassError] = useState<string>();
   const [formError, setFormError] = useState<string>();
   const [busy, start] = useTransition();
   const id = day?.id ?? "new";
@@ -179,17 +186,27 @@ function DayForm({
   function submit(e: FormEvent) {
     e.preventDefault();
     const problem = schoolDateProblem(date, trainingDate);
+    const noClasses = classes.length ? undefined : NO_CLASSES;
     setError(problem);
-    if (problem) {
-      document.getElementById(`cd-date-${id}`)?.focus();
+    setClassError(noClasses);
+    if (problem || noClasses) {
+      document
+        .getElementById(problem ? `cd-date-${id}` : `cd-classes-${id}`)
+        ?.focus();
       return;
     }
     start(async () => {
-      const r = await saveSchoolClassDay({ id: day?.id, date, label });
+      const r = await saveSchoolClassDay({
+        id: day?.id,
+        date,
+        label,
+        classes,
+      });
       if (r.ok) onDone();
       else {
         setError(r.errors?.date);
-        setFormError(r.errors?.date ? undefined : r.error);
+        setClassError(r.errors?.classes);
+        setFormError(r.errors ? undefined : r.error);
       }
     });
   }
@@ -218,20 +235,25 @@ function DayForm({
             {...describedBy(`cd-date-${id}`, { error })}
           />
         </Field>
-        <Field
-          id={`cd-label-${id}`}
-          label="Which classes or sections?"
-          optional
-        >
+        <Field id={`cd-label-${id}`} label="Sections" optional>
           <TextInput
             id={`cd-label-${id}`}
             maxLength={LABEL_MAX}
-            placeholder="e.g. Class 6 A and B"
+            placeholder="e.g. 6 A and 6 B"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
           />
         </Field>
       </div>
+      <ClassPicker
+        id={`cd-classes-${id}`}
+        value={classes}
+        onChange={(c) => {
+          setClasses(c);
+          setClassError(undefined);
+        }}
+        error={classError}
+      />
       {formError && <Notice tone="error">{formError}</Notice>}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="mustard" disabled={busy}>

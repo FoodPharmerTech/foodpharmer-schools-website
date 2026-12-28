@@ -9,6 +9,7 @@ import {
   schoolDateProblem,
   teamDateProblem,
 } from "@/lib/class-days";
+import { NO_CLASSES, cleanClasses } from "@/lib/classes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todayIST } from "@/lib/training";
 import { latestTraining } from "@/lib/training-data";
@@ -71,13 +72,14 @@ async function dateTaken(schoolId: string, date: string, exceptId?: string) {
 }
 
 const TAKEN =
-  "You already have a class day on this date. Add more sections to its label instead.";
+  "You already have a class day on this date. Add the other classes to that day instead.";
 
 /** Staff: add a class day, or change one (id). */
 export async function saveSchoolClassDay(input: {
   id?: string;
   date: string;
   label: string;
+  classes: number[];
 }): Promise<ClassDayResult> {
   const account = await getAccount();
   if (!account?.schoolId)
@@ -93,6 +95,9 @@ export async function saveSchoolClassDay(input: {
   const date = String(input.date ?? "");
   const problem = schoolDateProblem(date, trainingDate);
   if (problem) return { ok: false, error: problem, errors: { date: problem } };
+  const classes = cleanClasses(input.classes);
+  if (!classes.length)
+    return { ok: false, error: NO_CLASSES, errors: { classes: NO_CLASSES } };
   const label = cleanLabel(input.label);
   const db = createAdminClient();
 
@@ -115,6 +120,7 @@ export async function saveSchoolClassDay(input: {
         .update({
           class_date: date,
           label,
+          classes,
           times_moved: row.times_moved + (moved ? 1 : 0),
           updated_by: account.id,
         })
@@ -138,6 +144,7 @@ export async function saveSchoolClassDay(input: {
         class_date: date,
         first_date: date,
         label,
+        classes,
         source: "school",
         created_by: account.id,
         updated_by: account.id,
@@ -198,12 +205,16 @@ export async function saveTeamClassDay(input: {
   schoolId?: string;
   date: string;
   label: string;
+  classes: number[];
 }): Promise<ClassDayResult> {
   const me = await adminOrNull();
   if (!me) return NOT_TEAM;
   const date = String(input.date ?? "");
   const problem = teamDateProblem(date);
   if (problem) return { ok: false, error: problem, errors: { date: problem } };
+  const classes = cleanClasses(input.classes);
+  if (!classes.length)
+    return { ok: false, error: NO_CLASSES, errors: { classes: NO_CLASSES } };
   const label = cleanLabel(input.label);
   const db = createAdminClient();
   try {
@@ -222,6 +233,7 @@ export async function saveTeamClassDay(input: {
         .update({
           class_date: date,
           label,
+          classes,
           status: "scheduled",
           times_moved: row.times_moved + (moved ? 1 : 0),
           updated_by: me.id,
@@ -241,6 +253,7 @@ export async function saveTeamClassDay(input: {
         class_date: date,
         first_date: date,
         label,
+        classes,
         source: "team",
         created_by: me.id,
         updated_by: me.id,

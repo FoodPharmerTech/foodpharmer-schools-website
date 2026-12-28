@@ -3,6 +3,7 @@ import { emailDocumentsReady } from "@/lib/email/notify";
 import { emailConfigured, sendOnce } from "@/lib/email/send";
 import { classDayReminder, trainingReminder } from "@/lib/email/templates";
 import { schoolContacts } from "@/lib/school-contacts";
+import { classesAndLabel } from "@/lib/classes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { addDays, istIso, todayIST } from "@/lib/training";
 import { latestTraining } from "@/lib/training-data";
@@ -57,7 +58,7 @@ export async function sendDailyEmails(now = new Date()) {
 
   const days = await db
     .from("class_days")
-    .select("id, school_id, class_date, label, source, created_by")
+    .select("id, school_id, class_date, label, classes, source, created_by")
     .eq("status", "scheduled")
     .eq("class_date", addDays(todayIST(now), CLASS_DAY_NOTICE));
   if (days.error) throw days.error;
@@ -79,7 +80,7 @@ export async function sendDailyEmails(now = new Date()) {
         school.emails,
         classDayReminder({
           school: school.name,
-          day: { date: day.class_date, label: day.label },
+          day: { date: day.class_date, label: classesAndLabel(day) },
           documentsOpen: status === "completed",
         }),
         "class-day-reminder",

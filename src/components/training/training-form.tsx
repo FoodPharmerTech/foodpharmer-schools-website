@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState, useTransition } from "react";
 import { requestTraining } from "@/app/actions/training";
 import { Button } from "@/components/brand/button";
+import { ClassPicker } from "@/components/class-days/class-picker";
 import {
   Field,
   Notice,
@@ -20,6 +21,7 @@ import {
   earliestClassDate,
   lastSlotDate,
 } from "@/lib/class-days";
+import { NO_CLASSES } from "@/lib/classes";
 import {
   MAX_SLOTS,
   SCHOOL_DAYS_AHEAD,
@@ -31,7 +33,8 @@ import {
 } from "@/lib/training";
 
 type Slot = { date: string; time: string };
-type Day = { date: string; label: string };
+type Day = { date: string; label: string; classes: number[] };
+const NEW_DAY: Day = { date: "", label: "", classes: [] };
 
 function focusField(key: string | undefined) {
   if (!key) return;
@@ -40,7 +43,9 @@ function focusField(key: string | undefined) {
       ? "tr-teachers"
       : key.startsWith("day-")
         ? `tr-day-${key.slice(4)}`
-        : `tr-date-${key.slice(5)}`;
+        : key.startsWith("classes-")
+          ? `tr-${key}`
+          : `tr-date-${key.slice(5)}`;
   document.getElementById(id)?.focus();
 }
 
@@ -64,7 +69,7 @@ export function TrainingForm({
     initial?.slots.length ? initial.slots : [{ date: "", time: "" }],
   );
   const [days, setDays] = useState<Day[]>(
-    initial?.days.length ? initial.days : [{ date: "", label: "" }],
+    initial?.days.length ? initial.days : [NEW_DAY],
   );
   const [teachers, setTeachers] = useState(initial?.teachers ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
@@ -78,7 +83,7 @@ export function TrainingForm({
   const dayMin = earliestClassDate(lastTraining);
   const setDay = (i: number, patch: Partial<Day>) => {
     setDays((d) => d.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-    setErrors((e) => without(e, `day-${i}`));
+    setErrors((e) => without(e, `${patch.classes ? "classes" : "day"}-${i}`));
     setFormError(undefined);
   };
 
@@ -103,12 +108,13 @@ export function TrainingForm({
     days.forEach((d, i) => {
       const p = bookingDayProblem(d.date, lastTraining);
       if (p) found[`day-${i}`] = p;
+      if (!d.classes.length) found[`classes-${i}`] = NO_CLASSES;
     });
     const dates = days.map((d) => d.date);
     dates.forEach((d, i) => {
       if (d && dates.indexOf(d) !== i && !found[`day-${i}`])
         found[`day-${i}`] =
-          "You've chosen this date already. Add both sections to one day.";
+          "You've chosen this date already. Add all the classes to one day.";
     });
     if (teachers && !/^\d{1,3}$/.test(teachers.trim()))
       found.teachers = "Please enter a number, e.g. 6.";
@@ -227,8 +233,8 @@ export function TrainingForm({
         </legend>
         <p className="-mt-2 text-sm text-ink-muted">
           The day your class watches the 30-minute video, then does 30 minutes
-          of activities. Choose a day after your training dates. If sections
-          have their class on different days, add up to {MAX_CLASS_DAYS} days.
+          of activities. Choose a day after your training dates. If classes have
+          it on different days, add up to {MAX_CLASS_DAYS} days.
         </p>
         {days.map((d, i) => {
           const error = errors[`day-${i}`];
@@ -271,13 +277,12 @@ export function TrainingForm({
                 </div>
                 <div className="grid gap-1.5">
                   <label htmlFor={`tr-label-${i}`} className="text-sm">
-                    Which classes or sections?{" "}
-                    <span className="text-ink-muted">(optional)</span>
+                    Sections <span className="text-ink-muted">(optional)</span>
                   </label>
                   <TextInput
                     id={`tr-label-${i}`}
                     maxLength={LABEL_MAX}
-                    placeholder="e.g. Class 6 A and B"
+                    placeholder="e.g. 6 A and 6 B"
                     value={d.label}
                     onChange={(e) => setDay(i, { label: e.target.value })}
                   />
@@ -291,6 +296,14 @@ export function TrainingForm({
                   {error}
                 </p>
               )}
+              <div className="mt-2">
+                <ClassPicker
+                  id={`tr-classes-${i}`}
+                  value={d.classes}
+                  onChange={(classes) => setDay(i, { classes })}
+                  error={errors[`classes-${i}`]}
+                />
+              </div>
             </div>
           );
         })}
@@ -298,7 +311,7 @@ export function TrainingForm({
           <Button
             variant="outline"
             className="justify-self-start"
-            onClick={() => setDays((x) => [...x, { date: "", label: "" }])}
+            onClick={() => setDays((x) => [...x, NEW_DAY])}
           >
             <Plus aria-hidden className="size-4" /> Add another class day
           </Button>

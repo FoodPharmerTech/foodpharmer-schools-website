@@ -23,6 +23,7 @@ import {
   cleanLabel,
   lastSlotDate,
 } from "@/lib/class-days";
+import { NO_CLASSES, classesAndLabel, cleanClasses } from "@/lib/classes";
 import {
   MAX_SLOTS,
   cleanMeetLink,
@@ -53,7 +54,7 @@ const isId = (v: unknown): v is string =>
   typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 
 type Slot = { date: string; time: string };
-type Day = { date: string; label: string };
+type Day = { date: string; label: string; classes: number[] };
 
 /**
  * Staff: book the Teacher's Training Session and class days together
@@ -93,13 +94,14 @@ export async function requestTraining(input: {
   days.forEach((d, i) => {
     const problem = bookingDayProblem(String(d?.date ?? ""), lastTraining);
     if (problem) errors[`day-${i}`] = problem;
+    if (!cleanClasses(d?.classes).length) errors[`classes-${i}`] = NO_CLASSES;
   });
   if (!days.length) errors["day-0"] = "Please choose your class day.";
   const dates = days.map((d) => String(d?.date ?? ""));
   dates.forEach((d, i) => {
     if (dates.indexOf(d) !== i && !errors[`day-${i}`])
       errors[`day-${i}`] =
-        "You've chosen this date already. Add both sections to one day.";
+        "You've chosen this date already. Add all the classes to one day.";
   });
 
   const teachersText = String(input.teachers ?? "").trim();
@@ -110,7 +112,7 @@ export async function requestTraining(input: {
   )
     errors.teachers = "Please enter a number, e.g. 6.";
   if (Object.keys(errors).length)
-    return { ok: false, error: "Please check the dates.", errors };
+    return { ok: false, error: "Please check the dates and classes.", errors };
 
   const notes =
     String(input.notes ?? "")
@@ -132,6 +134,7 @@ export async function requestTraining(input: {
       p_notes: notes,
       p_dates: dates,
       p_labels: days.map((d) => cleanLabel(d?.label) ?? ""),
+      p_classes: days.map((d) => cleanClasses(d?.classes).join(",")),
     });
     if (error) throw error;
     if (data === "confirmed")
@@ -148,7 +151,13 @@ export async function requestTraining(input: {
         slots: starts,
         teachers,
         notes,
-        days: days.map((d) => ({ date: d.date, label: cleanLabel(d.label) })),
+        days: days.map((d) => ({
+          date: d.date,
+          label: classesAndLabel({
+            classes: cleanClasses(d.classes),
+            label: cleanLabel(d.label),
+          }),
+        })),
       }),
     );
     refresh();

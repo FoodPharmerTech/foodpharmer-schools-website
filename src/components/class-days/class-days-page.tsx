@@ -29,9 +29,9 @@ export async function ClassDaysPage() {
       <AccountHeading eyebrow="Class days" title="Your class days">
         On a class day, your class watches the 30-minute video, then does 30
         minutes of activities. Choose a day after your Teacher&rsquo;s Training
-        Session on {formatSlot(training.confirmed_start)}. If sections have
-        their class on different days, add up to 5 days. You can change a day
-        until the day before.
+        Session on {formatSlot(training.confirmed_start)}. If classes have it on
+        different days, add up to 5 days. You can change a day until the day
+        before.
       </AccountHeading>
       <ClassDaysManager
         days={planned}

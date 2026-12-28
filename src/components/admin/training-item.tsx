@@ -4,6 +4,7 @@ import { dateTimeIST } from "@/lib/admin/csv";
 import { isPostponed, type Training } from "@/lib/training-data";
 import { formatSession, formatSlot, trainingStatusLabel } from "@/lib/training";
 import { cn } from "@/lib/cn";
+import { classesAndLabel } from "@/lib/classes";
 import { formatClassDate } from "@/lib/class-days";
 import { todayIST } from "@/lib/training";
 
@@ -38,7 +39,12 @@ export function TrainingItem({
   classDays = [],
 }: {
   training: Training;
-  classDays?: { class_date: string; label: string | null; status: string }[];
+  classDays?: {
+    class_date: string;
+    label: string | null;
+    classes: number[];
+    status: string;
+  }[];
   google: boolean;
   school?: { id: string; name: string; city: string } | null;
   requestedBy?: string | null;
@@ -134,7 +140,7 @@ export function TrainingItem({
                   .map(
                     (d) =>
                       formatClassDate(d.class_date) +
-                      (d.label ? ` (${d.label})` : ""),
+                      (classesAndLabel(d) ? ` (${classesAndLabel(d)})` : ""),
                   )
                   .join(" · ")}
               </span>
