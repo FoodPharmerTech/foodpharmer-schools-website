@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * "Still watching": the class video page sends the seconds played since its
  * last update. The play's id is a random one given only to the person who
  * pressed play, so no login is needed (it may run out during a long class).
- * The database limits what can be added (migration 0010).
+ * The database limits what can be added (migration 0011).
  */
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {

@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Certificates are drawn in the teacher's browser. These only check the
- * rules and record how many were made (migration 0011): no student names
+ * rules and record how many were made (migration 0010): no student names
  * are ever sent here.
  */
 
