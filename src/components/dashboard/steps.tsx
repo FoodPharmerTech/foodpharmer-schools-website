@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/brand/button";
-import { FolderArt, ScreenArt } from "@/components/dashboard/art";
+import {
+  CertificateArt,
+  FolderArt,
+  ScreenArt,
+} from "@/components/dashboard/art";
 import { JourneyStep, type StepState } from "@/components/dashboard/journey";
 import { formatClassDate, whenLabel } from "@/lib/class-days";
 import { DOC_FOLDERS, folderTone } from "@/lib/docs";
@@ -65,7 +69,6 @@ export function VideoStep({
   return (
     <JourneyStep
       n={3}
-      last
       title="Class video"
       state={state}
       art={
@@ -107,6 +110,45 @@ export function VideoStep({
             "."
           )}
         </p>
+      )}
+    </JourneyStep>
+  );
+}
+
+/** Step 4: certificates, open once a class day has taken place. */
+export function CertificatesStep({
+  state,
+  blocked,
+}: {
+  state: StepState;
+  blocked: boolean;
+}) {
+  const open = state !== "locked" && !blocked;
+  return (
+    <JourneyStep
+      n={4}
+      last
+      title="Student certificates"
+      state={state}
+      art={<CertificateArt locked={!open} className="w-full" />}
+    >
+      <p>
+        {blocked
+          ? "Certificates are paused for your school. Please contact us."
+          : state === "locked"
+            ? "Opens after your class day: a Label Detective certificate for every student who attended."
+            : state === "current"
+              ? "Add your list of students and download a certificate for each one, ready to print."
+              : "Your students' certificates have been made. You can open this again to correct a name."}
+      </p>
+      {open && (
+        <ButtonLink
+          href="/dashboard/certificates"
+          variant={state === "current" ? "mustard" : "outline"}
+          className="justify-self-start"
+        >
+          {state === "current" ? "Make certificates" : "Open certificates"}
+        </ButtonLink>
       )}
     </JourneyStep>
   );

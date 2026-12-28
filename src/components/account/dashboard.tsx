@@ -1,7 +1,11 @@
 import { School } from "lucide-react";
 import { redirect } from "next/navigation";
 import { FormCard } from "@/components/account/account-shell";
-import { DocsStep, VideoStep } from "@/components/dashboard/steps";
+import {
+  CertificatesStep,
+  DocsStep,
+  VideoStep,
+} from "@/components/dashboard/steps";
 import { JourneyProgress } from "@/components/dashboard/journey";
 import { greeting, journeyStates, nextAction } from "@/lib/journey";
 import {
@@ -16,6 +20,7 @@ import { schoolPlace } from "@/lib/school-match";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { latestTraining } from "@/lib/training-data";
 import { schoolClassDays } from "@/lib/class-days-data";
+import { schoolCertificates } from "@/lib/certificates-data";
 
 const joinedOn = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -39,7 +44,7 @@ export async function Dashboard() {
   const schoolId = account.schoolId;
   const isLeader = schoolLeaderRoles.includes(account.role);
   // Everything at once: one round trip to the database, not four.
-  const [school, staff, training, classDays] = schoolId
+  const [school, staff, training, classDays, certificates] = schoolId
     ? await Promise.all([
         db
           .from("schools")
@@ -59,11 +64,12 @@ export async function Dashboard() {
           : Promise.resolve([]),
         latestTraining(schoolId),
         schoolClassDays(schoolId),
+        schoolCertificates(schoolId),
       ])
-    : [null, [], null, []];
+    : [null, [], null, [], { blocked: false, days: [] }];
   const firstName = account.name.split(" ")[0];
   const status = school?.status;
-  const steps = journeyStates(training, classDays);
+  const steps = journeyStates(training, classDays, certificates);
   const nextLine = nextAction(steps, training, classDays);
 
   return (
@@ -116,6 +122,7 @@ export async function Dashboard() {
             />
             <DocsStep state={steps[1]} />
             <VideoStep state={steps[2]} days={classDays} />
+            <CertificatesStep state={steps[3]} blocked={certificates.blocked} />
           </ol>
         </section>
       )}

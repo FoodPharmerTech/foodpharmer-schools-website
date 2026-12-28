@@ -176,6 +176,49 @@ export function CalendarArt({
   );
 }
 
+/** Certificate with a rosette: the students' certificates. */
+export function CertificateArt({
+  className,
+  locked,
+}: {
+  className?: string;
+  locked?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 96 96" aria-hidden className={className}>
+      <rect
+        x="8"
+        y="18"
+        width="80"
+        height="56"
+        rx="5"
+        className={cn(locked ? "fill-cream" : "fill-paper", "stroke-ink")}
+        strokeWidth="2.5"
+      />
+      {locked ? (
+        <Padlock x={38} y={33} />
+      ) : (
+        <>
+          <path
+            d="M19 32h34M19 42h44M19 52h26"
+            className="stroke-ink/25"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <path d="M60 66v20l8-5 8 5V66Z" className="fill-ink" />
+          <circle
+            cx="68"
+            cy="60"
+            r="12"
+            className="fill-mustard stroke-ink"
+            strokeWidth="2.5"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /** Projector screen with a play mark: the class video. */
 export function ScreenArt({
   className,

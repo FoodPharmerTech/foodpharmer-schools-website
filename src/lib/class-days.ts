@@ -96,9 +96,15 @@ const longDay = new Intl.DateTimeFormat("en-IN", {
   year: "numeric",
 });
 
-/** "Wed, 13 Jan 2027" */
-export const formatClassDate = (date: string) =>
-  longDay.format(new Date(`${date}T00:00:00Z`));
+/**
+ * "Wed, 13 Jan 2027". Put together from its parts because browsers and the
+ * server punctuate the full format differently.
+ */
+export function formatClassDate(date: string) {
+  const parts = longDay.formatToParts(new Date(`${date}T00:00:00Z`));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value;
+  return `${get("weekday")}, ${get("day")} ${get("month")} ${get("year")}`;
+}
 
 /** Days from today (IST) to a date: 0 = today, 1 = tomorrow. */
 export function daysUntil(date: string, now = new Date()) {

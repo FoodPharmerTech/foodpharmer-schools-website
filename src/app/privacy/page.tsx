@@ -98,8 +98,10 @@ const sections: LegalSection[] = [
         <p>
           When a school makes certificates, the students&rsquo; names are typed
           into the page and the certificates are made on the teacher&rsquo;s own
-          device. The names are never sent to us or saved; we only record that
-          certificates were made, for which school, how many and when.
+          device. The names and the school logo are never sent to us or saved.
+          We only record that certificates were made: for which school and class
+          day, by which account, how many students attended, how many
+          certificates and when.
         </p>
       </>
     ),

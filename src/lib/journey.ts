@@ -1,7 +1,8 @@
 /**
- * The school's three steps and where each stands: 1 book and attend the
+ * The school's four steps and where each stands: 1 book and attend the
  * Teacher's Training Session (with class days), 2 school documents (open
- * once training is done), 3 class video (opens on a class day). Dates in IST.
+ * once training is done), 3 class video (opens on a class day), 4 student
+ * certificates (open once a class day has taken place). Dates in IST.
  */
 import type { StepState } from "@/components/dashboard/journey";
 import { formatClassDate, whenLabel } from "@/lib/class-days";
@@ -9,6 +10,8 @@ import { formatSlot, todayIST } from "@/lib/training";
 
 type T = { status: string; confirmed_start: string | null } | null;
 type D = { class_date: string; status: string };
+/** Certificates made so far for each class day that took place. */
+type C = { blocked: boolean; days: { made: number }[] };
 
 export function classDayToday(days: D[], today = todayIST()) {
   return days.some((d) => d.status !== "cancelled" && d.class_date === today);
@@ -23,7 +26,11 @@ export function nextClassDay(days: D[], today = todayIST()) {
   );
 }
 
-export function journeyStates(training: T, days: D[]): StepState[] {
+export function journeyStates(
+  training: T,
+  days: D[],
+  certificates: C,
+): StepState[] {
   const today = todayIST();
   const trainingDone = training?.status === "completed";
   const isToday = classDayToday(days, today);
@@ -40,11 +47,19 @@ export function journeyStates(training: T, days: D[]): StepState[] {
     trainingDone ? "done" : "current",
     !trainingDone ? "locked" : started ? "done" : "current",
     isToday ? "current" : allHeld ? "done" : "locked",
+    certificates.blocked || !certificates.days.length
+      ? "locked"
+      : certificates.days.some((d) => !d.made)
+        ? "current"
+        : "done",
   ];
 }
 
 export function nextAction(states: StepState[], training: T, days: D[]) {
   const next = nextClassDay(days);
+  const stillToday = classDayToday(days.filter((d) => d.status !== "held"));
+  if (states[3] === "current" && !stillToday)
+    return "Next: make your students' certificates.";
   if (states[2] === "current")
     return "Today is your class day: open the class video.";
   if (states.every((s) => s === "done"))

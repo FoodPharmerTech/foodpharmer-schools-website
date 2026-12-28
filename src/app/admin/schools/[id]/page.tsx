@@ -24,6 +24,8 @@ import { googleConnection } from "@/lib/google";
 import { schoolClassDays } from "@/lib/class-days-data";
 import { ClassDayItem } from "@/components/admin/class-day-item";
 import { AddClassDay } from "@/components/admin/class-day-actions";
+import { SchoolCertificates } from "@/components/admin/school-certificates";
+import { schoolCertificates } from "@/lib/certificates-data";
 import { schoolPlace } from "@/lib/school-match";
 
 export const metadata = { title: "School" };
@@ -45,10 +47,11 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const school = await getSchool(id);
   if (!school) notFound();
-  const [training, google, classDays] = await Promise.all([
+  const [training, google, classDays, certificates] = await Promise.all([
     latestTraining(school.id),
     googleConnection().catch(() => null),
     schoolClassDays(school.id),
+    schoolCertificates(school.id),
   ]);
   const trainingOpen =
     training &&
@@ -216,6 +219,12 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
                 )}
                 <AddClassDay schoolId={school.id} />
               </div>
+            </Card>
+          </section>
+          <section>
+            <SectionTitle>Certificates</SectionTitle>
+            <Card className="p-0 sm:p-0">
+              <SchoolCertificates schoolId={school.id} data={certificates} />
             </Card>
           </section>
           <section>
