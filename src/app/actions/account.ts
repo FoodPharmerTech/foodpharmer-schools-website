@@ -3,7 +3,7 @@
 import { signupQuestions } from "@/content/signup-questions";
 import { staffRoles } from "@/content/registration";
 import { type Account, getAccount, startSessionFor } from "@/lib/auth/account";
-import { checkPhoneCode, sendPhoneCode } from "@/lib/auth/phone-codes";
+import { checkCode, sendCode } from "@/lib/auth/codes";
 import { problemsWith, readAnswers, splitAnswers } from "@/lib/questions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -36,12 +36,19 @@ const SWITCHED_OFF =
 const SOMETHING_WRONG =
   "Something went wrong on our side. Please try again in a minute.";
 
+function cleanEmail(raw: unknown) {
+  const email = String(raw ?? "")
+    .trim()
+    .toLowerCase();
+  return isEmail(email) ? email : null;
+}
+
 function cleanPhone(raw: unknown) {
   const phone = mobileDigits(String(raw ?? ""));
   return isIndianMobile(phone) ? phone : null;
 }
 
-/** Step 1: create the account (not usable yet) and send the WhatsApp code. */
+/** Step 1: create the account (not usable yet) and email a code. */
 export async function startSignup(input: {
   name: string;
   email: string;
@@ -145,7 +152,7 @@ export async function startSignup(input: {
       throw profileError;
     }
 
-    const sent = await sendPhoneCode(phone, "signup");
+    const sent = await sendCode(email, "signup");
     return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
   } catch (e) {
     console.error("[startSignup]", e);
@@ -153,12 +160,13 @@ export async function startSignup(input: {
   }
 }
 
-async function unconfirmedSignup(phone: string | null) {
-  if (!phone) return null;
+/** `phone_verified_at` means "typed the right code": by email for now. */
+async function unconfirmedSignup(email: string | null) {
+  if (!email) return null;
   const { data, error } = await createAdminClient()
     .from("profiles")
     .select("id, email")
-    .eq("phone", phone)
+    .eq("email", email)
     .is("phone_verified_at", null)
     .maybeSingle();
   if (error) throw error;
@@ -166,13 +174,13 @@ async function unconfirmedSignup(phone: string | null) {
 }
 
 export async function resendSignupCode(
-  rawPhone: string,
+  rawEmail: string,
 ): Promise<ActionResult> {
   try {
-    const phone = cleanPhone(rawPhone);
-    if (!(await unconfirmedSignup(phone)) || !phone)
+    const email = cleanEmail(rawEmail);
+    if (!(await unconfirmedSignup(email)) || !email)
       return fail("We couldn't find your sign-up. Please start again.");
-    const sent = await sendPhoneCode(phone, "signup");
+    const sent = await sendCode(email, "signup");
     return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
   } catch (e) {
     console.error("[resendSignupCode]", e);
@@ -182,16 +190,16 @@ export async function resendSignupCode(
 
 /** Step 1b: the code is right, so the account is confirmed and signed in. */
 export async function verifySignupCode(
-  rawPhone: string,
+  rawEmail: string,
   code: string,
 ): Promise<ActionResult> {
   try {
-    const phone = cleanPhone(rawPhone);
-    const signup = await unconfirmedSignup(phone);
-    if (!signup || !phone)
+    const email = cleanEmail(rawEmail);
+    const signup = await unconfirmedSignup(email);
+    if (!signup || !email)
       return fail("We couldn't find your sign-up. Please start again.");
     if (!/^\d{6}$/.test(code)) return fail("Enter all 6 digits.");
-    const checked = await checkPhoneCode(phone, "signup", code);
+    const checked = await checkCode(email, "signup", code);
     if (!checked.ok) return fail(checked.error);
     const { error } = await createAdminClient()
       .from("profiles")
@@ -234,7 +242,7 @@ export async function loginWithPassword(
       if (profile?.phone_verified_at && !profile.is_active)
         return fail(SWITCHED_OFF);
       return fail(
-        "Your mobile number isn't confirmed yet. Please sign up again to get a new code.",
+        "Your email isn't confirmed yet. Please sign up again to get a new code.",
       );
     }
     // Send the team straight to Admin (no extra stop at the dashboard).
@@ -248,12 +256,12 @@ export async function loginWithPassword(
   }
 }
 
-async function confirmedAccountWith(phone: string | null) {
-  if (!phone) return null;
+async function confirmedAccountWith(email: string | null) {
+  if (!email) return null;
   const { data, error } = await createAdminClient()
     .from("profiles")
     .select("email")
-    .eq("phone", phone)
+    .eq("email", email)
     .eq("is_active", true)
     .not("phone_verified_at", "is", null)
     .maybeSingle();
@@ -261,16 +269,16 @@ async function confirmedAccountWith(phone: string | null) {
   return data;
 }
 
-export async function sendLoginCode(rawPhone: string): Promise<ActionResult> {
+export async function sendLoginCode(rawEmail: string): Promise<ActionResult> {
   try {
-    const phone = cleanPhone(rawPhone);
-    if (!phone) return fail("Please enter a 10-digit mobile number.", "phone");
-    if (!(await confirmedAccountWith(phone)))
+    const email = cleanEmail(rawEmail);
+    if (!email) return fail("Please enter a valid email address.", "email");
+    if (!(await confirmedAccountWith(email)))
       return fail(
-        "We couldn't find an account with this number. Please check it, or sign up.",
-        "phone",
+        "We couldn't find an account with this email. Please check it, or sign up.",
+        "email",
       );
-    const sent = await sendPhoneCode(phone, "login");
+    const sent = await sendCode(email, "login");
     return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
   } catch (e) {
     console.error("[sendLoginCode]", e);
@@ -279,15 +287,15 @@ export async function sendLoginCode(rawPhone: string): Promise<ActionResult> {
 }
 
 export async function verifyLoginCode(
-  rawPhone: string,
+  rawEmail: string,
   code: string,
 ): Promise<ActionResult> {
   try {
-    const phone = cleanPhone(rawPhone);
-    const account = await confirmedAccountWith(phone);
-    if (!account || !phone) return fail("Please start again.");
+    const email = cleanEmail(rawEmail);
+    const account = await confirmedAccountWith(email);
+    if (!account || !email) return fail("Please start again.");
     if (!/^\d{6}$/.test(code)) return fail("Enter all 6 digits.");
-    const checked = await checkPhoneCode(phone, "login", code);
+    const checked = await checkCode(email, "login", code);
     if (!checked.ok) return fail(checked.error);
     await startSessionFor(account.email);
     return { ok: true };

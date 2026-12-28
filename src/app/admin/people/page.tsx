@@ -31,13 +31,13 @@ const filters: { value: PeopleFilter; label: string; about: string }[] = [
     value: "no-school",
     label: "No school yet",
     about:
-      "Confirmed their number but didn't join or register a school. Worth a call.",
+      "Confirmed their email but didn't join or register a school. Worth a call.",
   },
   {
     value: "unconfirmed",
-    label: "Didn't confirm number",
+    label: "Didn't confirm email",
     about:
-      "Started sign-up but never typed the WhatsApp code. They can't log in until they sign up again.",
+      "Started sign-up but never typed the code we emailed. They can't log in until they sign up again.",
   },
   {
     value: "off",
@@ -109,7 +109,7 @@ async function People({
                     {roleLabel(p.role) || p.role}
                   </span>
                   {!p.phone_verified_at && (
-                    <Tag tone="warn">Number not confirmed</Tag>
+                    <Tag tone="warn">Email not confirmed</Tag>
                   )}
                   {!p.is_active && <Tag tone="off">Switched off</Tag>}
                 </p>

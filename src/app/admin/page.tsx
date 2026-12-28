@@ -53,7 +53,7 @@ async function Overview() {
       href: "/admin/people?show=no-school",
     },
     {
-      label: "Didn't confirm their number",
+      label: "Didn't confirm their email",
       value: stats.unconfirmed,
       note: "Started sign-up, stopped",
       href: "/admin/people?show=unconfirmed",

@@ -31,7 +31,7 @@ export function LogOutButton() {
   );
 }
 
-/** For people who logged in with a WhatsApp code after forgetting it. */
+/** For people who logged in with an email code after forgetting it. */
 export function ChangePassword() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();

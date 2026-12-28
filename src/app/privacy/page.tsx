@@ -68,10 +68,10 @@ const sections: LegalSection[] = [
             decision maker and Health Day coordinator, if they are not you
           </li>
         </ul>
-        <h3>When you confirm your number or log in</h3>
+        <h3>When you confirm your email or log in</h3>
         <ul>
           <li>
-            A 6-digit code we send on WhatsApp. We keep only a scrambled form of
+            A 6-digit code we send by email. We keep only a scrambled form of
             it, and it stops working after 10 minutes.
           </li>
           <li>Small cookies that keep you logged in</li>
@@ -108,7 +108,7 @@ const sections: LegalSection[] = [
         <p>We use your personal data only to run the programme:</p>
         <ul>
           <li>
-            to create your account and confirm your mobile number is yours
+            to create your account and confirm your email address is yours
           </li>
           <li>to link you to your school and keep your account secure</li>
           <li>
@@ -177,9 +177,8 @@ const sections: LegalSection[] = [
             <strong>Companies that help us run the website</strong> process data
             only on our instructions and only to provide their service: Supabase
             (database and logins, stored in Mumbai, India), Vercel (website
-            hosting), our WhatsApp messaging provider (to send login codes), our
-            email provider (to send programme emails) and Google (to send
-            meeting links for teacher training).
+            hosting), our email provider (to send login codes and programme
+            emails) and Google (to send meeting links for teacher training).
           </li>
           <li>
             <strong>Authorities</strong>, if the law requires us to share it.

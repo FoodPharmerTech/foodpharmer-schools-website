@@ -15,6 +15,24 @@ const render = (c: Omit<Content, "contact">) =>
     contact: { email: site.contactEmail, phone: site.contactPhone },
   });
 
+export const codeEmail = (c: {
+  code: string;
+  purpose: "signup" | "login";
+  minutes: number;
+}) =>
+  render({
+    subject: `${c.code} is your Health in Schools code`,
+    preview: `It works for ${c.minutes} minutes.`,
+    title: c.purpose === "signup" ? "Confirm your email" : "Your login code",
+    body: [
+      c.purpose === "signup"
+        ? "Type this code on the sign-up page to confirm your email address."
+        : "Type this code on the login page to log in.",
+      { code: c.code },
+    ],
+    note: `The code works once, for ${c.minutes} minutes. Please don't share it with anyone. If you didn't ask for it, you can ignore this email.`,
+  });
+
 type Day = { date: string; label: string | null };
 const dayLine = (d: Day) =>
   `${formatClassDate(d.date)}${d.label ? ` (${d.label})` : ""}`;

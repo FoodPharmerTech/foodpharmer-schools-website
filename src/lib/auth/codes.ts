@@ -1,15 +1,18 @@
 import "server-only";
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
+import { canEmail, sendEmail } from "@/lib/email/send";
+import { codeEmail } from "@/lib/email/templates";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * 6-digit codes sent on WhatsApp to confirm a mobile number (sign-up) or to
- * log in. Only a hash of each code is stored.
+ * 6-digit codes sent by email (Brevo) to confirm an email address (sign-up)
+ * or to log in. Only a hash of each code is stored.
  *
- * WhatsApp sending is not connected yet (it needs a WhatsApp Business
- * account and a provider such as MSG91; PRD Q12). Until then, on this
- * computer only, the code is shown on screen in "test mode". The live site
- * refuses to pretend: it says codes can't be sent yet.
+ * WhatsApp comes later (PRD Q12). Then `to` becomes the mobile number again
+ * and `deliver` sends the WhatsApp message.
+ *
+ * On your own computer without email set up, the code is shown on screen in
+ * "test mode". The live site refuses to pretend: it says codes can't be sent.
  */
 
 export type CodePurpose = "signup" | "login";
@@ -21,30 +24,29 @@ const MAX_PER_HOUR = 5;
 
 const hash = (code: string) => createHash("sha256").update(code).digest("hex");
 
-/** True when codes are shown on screen instead of sent (local testing). */
-export const codesInTestMode = () =>
-  !whatsAppConfigured() && process.env.NODE_ENV !== "production";
+/** True when the code is shown on screen instead of sent (local testing). */
+const inTestMode = (to: string) =>
+  !canEmail([to]) && process.env.NODE_ENV !== "production";
 
-function whatsAppConfigured() {
-  return Boolean(process.env.WHATSAPP_PROVIDER);
-}
-
-/**
- * Sends the code on WhatsApp. Fill this in when the provider is chosen:
- * read its keys from environment variables, call its API with the approved
- * authentication template, and return true once it accepts the message.
- */
-async function sendOnWhatsApp(phone: string, code: string): Promise<boolean> {
-  void phone;
-  void code;
-  return false;
+/** True once the code is on its way (or may be: Brevo was slow to answer). */
+async function deliver(to: string, code: string, purpose: CodePurpose) {
+  const result = await sendEmail(
+    [to],
+    codeEmail({ code, purpose, minutes: VALID_MINUTES }),
+    `code-${purpose}`,
+  );
+  return result === "sent" || result === "unknown";
 }
 
 export type SendResult =
   { ok: true; testCode?: string } | { ok: false; error: string };
 
-export async function sendPhoneCode(
-  phone: string,
+/**
+ * Makes and sends a code. Limits are per address, so nobody's inbox can be
+ * flooded. The table's `phone` column holds whatever the code was sent to.
+ */
+export async function sendCode(
+  to: string,
   purpose: CodePurpose,
 ): Promise<SendResult> {
   const db = createAdminClient();
@@ -52,7 +54,7 @@ export async function sendPhoneCode(
   const { data: recent, error } = await db
     .from("phone_codes")
     .select("created_at")
-    .eq("phone", phone)
+    .eq("phone", to)
     .gte("created_at", hourAgo)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -72,17 +74,17 @@ export async function sendPhoneCode(
   }
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  const testMode = codesInTestMode();
-  if (!testMode && !(await sendOnWhatsApp(phone, code))) {
+  const testMode = inTestMode(to);
+  if (!testMode && !(await deliver(to, code, purpose))) {
     return {
       ok: false,
       error:
-        "We can't send WhatsApp codes right now. Please try again later, or contact us.",
+        "We can't send codes by email right now. Please try again later, or contact us.",
     };
   }
 
   const { error: insertError } = await db.from("phone_codes").insert({
-    phone,
+    phone: to,
     purpose,
     code_hash: hash(code),
     expires_at: new Date(Date.now() + VALID_MINUTES * 60_000).toISOString(),
@@ -92,8 +94,8 @@ export async function sendPhoneCode(
 }
 
 /** Checks a code. Each code works once, and only for 10 minutes. */
-export async function checkPhoneCode(
-  phone: string,
+export async function checkCode(
+  to: string,
   purpose: CodePurpose,
   code: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -101,7 +103,7 @@ export async function checkPhoneCode(
   const { data: row, error } = await db
     .from("phone_codes")
     .select("id, code_hash, attempts, expires_at, used_at")
-    .eq("phone", phone)
+    .eq("phone", to)
     .eq("purpose", purpose)
     .order("created_at", { ascending: false })
     .limit(1)

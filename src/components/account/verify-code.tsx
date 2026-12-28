@@ -36,28 +36,23 @@ export function useCountdown(seconds: number, key: number) {
   return state.key === key ? state.left : seconds;
 }
 
-/** Shows a 10-digit Indian mobile as "+91 98765 43210". */
-export function formatMobile(digits: string) {
-  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`.trim();
-}
-
 /**
- * Enter the 6-digit code we sent on WhatsApp. Shared by sign-up and code
+ * Enter the 6-digit code we emailed. Shared by sign-up and code
  * login. `verify` and `resend` ask the server.
  */
 export function CodeForm({
-  phone,
+  email,
   verify,
   resend,
   onVerified,
   testCode,
-  submitLabel = "Verify number",
+  submitLabel = "Confirm email",
 }: {
-  phone: string;
+  email: string;
   verify: (code: string) => Promise<ActionResult>;
   resend: () => Promise<ActionResult>;
   onVerified: () => void;
-  /** Local testing only, while WhatsApp isn't connected. */
+  /** Local testing only, while email isn't connected. */
   testCode?: string;
   submitLabel?: string;
 }) {
@@ -72,7 +67,7 @@ export function CodeForm({
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (code.length !== 6) {
-      setError("Enter all 6 digits from WhatsApp.");
+      setError("Enter all 6 digits from the email.");
       return;
     }
     setBusy(true);
@@ -100,17 +95,17 @@ export function CodeForm({
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
       <Notice>
-        We sent a 6-digit code on WhatsApp to{" "}
-        <strong className="whitespace-nowrap">{formatMobile(phone)}</strong>. It
-        can take a minute to arrive.
+        We emailed a 6-digit code to{" "}
+        <strong className="wrap-anywhere">{email}</strong>. It can take a minute
+        to arrive. Please check your spam folder too.
       </Notice>
       {shownCode && (
         <p className="rounded-card border border-dashed border-ink/30 px-4 py-3 text-sm text-ink-soft">
-          Test mode (this computer only): WhatsApp isn&rsquo;t connected yet, so
-          here is the code: <strong className="font-sans">{shownCode}</strong>
+          Test mode (this computer only): email isn&rsquo;t connected here, so
+          this is the code: <strong className="font-sans">{shownCode}</strong>
         </p>
       )}
-      <Field id="code" label="Code from WhatsApp" error={error}>
+      <Field id="code" label="Code from the email" error={error}>
         <CodeInput
           id="code"
           value={code}
@@ -155,8 +150,8 @@ export function CodeForm({
   );
 }
 
-/** Sign-up: confirm the mobile number before going on to the school. */
-export function VerifyPhone() {
+/** Sign-up: confirm the email address before going on to the school. */
+export function VerifyCode() {
   const router = useRouter();
   const draft = useSignupDraft();
   if (draft === undefined) return <FormSkeleton rows={2} />;
@@ -180,10 +175,10 @@ export function VerifyPhone() {
   return (
     <div className="grid gap-5">
       <CodeForm
-        phone={account.phone}
+        email={account.email}
         testCode={draft.testCode}
-        verify={(code) => verifySignupCode(account.phone, code)}
-        resend={() => resendSignupCode(account.phone)}
+        verify={(code) => verifySignupCode(account.email, code)}
+        resend={() => resendSignupCode(account.email)}
         onVerified={() => {
           saveSignupDraft({ verified: true, testCode: undefined });
           router.push("/signup/school");
@@ -191,7 +186,7 @@ export function VerifyPhone() {
         }}
       />
       <p className="text-center text-sm text-ink-soft">
-        Wrong number?{" "}
+        Wrong email?{" "}
         <Link
           href="/signup"
           className="font-semibold text-ink underline decoration-ink/30 underline-offset-4"

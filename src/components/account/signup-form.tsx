@@ -172,7 +172,7 @@ export function SignupForm({ initial }: { initial?: SignupDraft["account"] }) {
         id="su-phone"
         label="Mobile number"
         error={errors.phone}
-        hint="Use your WhatsApp number. We'll send a 6-digit code there to confirm it's you."
+        hint="So our team can call or message you about your school's booking."
       >
         <PhoneInput
           id="su-phone"

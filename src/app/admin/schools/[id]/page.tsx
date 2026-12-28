@@ -135,7 +135,7 @@ async function School({ params }: { params: Promise<{ id: string }> }) {
                         </span>
                         {p.registered_school && <Tag>Registered it</Tag>}
                         {!p.phone_verified_at && (
-                          <Tag tone="warn">Number not confirmed</Tag>
+                          <Tag tone="warn">Email not confirmed</Tag>
                         )}
                         {!p.is_active && <Tag tone="off">Switched off</Tag>}
                       </p>

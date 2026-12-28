@@ -5,20 +5,19 @@ import {
   FormCard,
   StepTracker,
 } from "@/components/account/account-shell";
-import { VerifyPhone } from "@/components/account/verify-phone";
+import { VerifyCode } from "@/components/account/verify-code";
 
-export const metadata: Metadata = { title: "Check WhatsApp" };
+export const metadata: Metadata = { title: "Check your email" };
 
 export default function VerifyPage() {
   return (
     <AccountShell>
       <StepTracker current={1} />
-      <AccountHeading title="Check WhatsApp">
-        Type in the code we just sent on WhatsApp, so we know this number is
-        yours.
+      <AccountHeading title="Check your email">
+        Type in the code we just emailed you, so we know this address is yours.
       </AccountHeading>
       <FormCard>
-        <VerifyPhone />
+        <VerifyCode />
       </FormCard>
     </AccountShell>
   );

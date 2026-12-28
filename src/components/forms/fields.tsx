@@ -189,7 +189,7 @@ export function PasswordInput({
 }
 
 /**
- * One box for the 6-digit WhatsApp code; phones can fill it in for you. No
+ * One box for the 6-digit code; phones can fill it in for you. No
  * maxLength: it would cut a pasted "123 456" before the space is removed.
  */
 export function CodeInput({

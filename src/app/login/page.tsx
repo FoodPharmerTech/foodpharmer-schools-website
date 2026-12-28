@@ -14,7 +14,7 @@ export default function LoginPage() {
   return (
     <AccountShell aside="signup">
       <AccountHeading title="Welcome back">
-        Log in with your password, or with a code sent on WhatsApp.
+        Log in with your password, or with a code sent to your email.
       </AccountHeading>
       <FormCard>
         <Suspense>

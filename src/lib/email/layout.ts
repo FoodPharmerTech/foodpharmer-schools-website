@@ -21,6 +21,8 @@ export type Email = { subject: string; html: string; text: string };
 
 type Block =
   | string
+  /** A 6-digit code, shown large. */
+  | { code: string }
   /** Label and value rows, like a nutrition label. Links become tappable. */
   | { facts: [label: string, value: string | string[]][] };
 
@@ -53,6 +55,8 @@ const valueHtml = (v: string) =>
 function blockHtml(block: Block) {
   if (typeof block === "string")
     return `<p style="margin:0 0 16px;font:16px/1.55 ${sans};color:${color.inkSoft};">${escape(block)}</p>`;
+  if ("code" in block)
+    return `<p style="margin:0 0 20px;padding:16px;background:${color.cream};border-top:3px solid ${color.ink};text-align:center;font:700 34px/1.2 ${mono};letter-spacing:.2em;color:${color.ink};">${escape(block.code)}</p>`;
   const rows = block.facts
     .map(
       ([label, value]) =>
@@ -68,13 +72,15 @@ function blockHtml(block: Block) {
 const blockText = (block: Block) =>
   typeof block === "string"
     ? block
-    : block.facts
-        .map(([label, value]) =>
-          Array.isArray(value) && value.length > 1
-            ? `${label}:\n${value.map((v) => `- ${v}`).join("\n")}`
-            : `${label}: ${[value].flat().join("")}`,
-        )
-        .join("\n");
+    : "code" in block
+      ? block.code
+      : block.facts
+          .map(([label, value]) =>
+            Array.isArray(value) && value.length > 1
+              ? `${label}:\n${value.map((v) => `- ${v}`).join("\n")}`
+              : `${label}: ${[value].flat().join("")}`,
+          )
+          .join("\n");
 
 export function renderEmail(c: Content): Email {
   const help = [

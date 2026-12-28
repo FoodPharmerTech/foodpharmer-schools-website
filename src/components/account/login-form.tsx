@@ -7,33 +7,30 @@ import {
   sendLoginCode,
   verifyLoginCode,
 } from "@/app/actions/account";
-import { CodeForm } from "@/components/account/verify-phone";
+import { CodeForm } from "@/components/account/verify-code";
 import { Button } from "@/components/brand/button";
 import {
   Field,
   Notice,
   PasswordInput,
-  PhoneInput,
   TextInput,
   describedBy,
 } from "@/components/forms/fields";
 import { cn } from "@/lib/cn";
-import { isEmail, isIndianMobile } from "@/lib/validate";
+import { isEmail } from "@/lib/validate";
 
 type Method = "password" | "code";
 
-/** Log in with email + password, or mobile + a WhatsApp code. */
+/** Log in with email + password, or a code sent to their email. */
 export function LoginForm() {
   const router = useRouter();
   const [method, setMethod] = useState<Method>("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [errors, setErrors] = useState<{
     email?: string;
     password?: string;
-    phone?: string;
   }>({});
   const [forgot, setForgot] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -72,16 +69,16 @@ export function LoginForm() {
 
   async function onSendCode(e: FormEvent) {
     e.preventDefault();
-    if (!isIndianMobile(phone)) {
-      setErrors({ phone: "Please enter a 10-digit mobile number." });
+    if (!isEmail(email)) {
+      setErrors({ email: "Please enter a valid email address." });
       return;
     }
     setErrors({});
     setBusy(true);
-    const result = await sendLoginCode(phone);
+    const result = await sendLoginCode(email);
     setBusy(false);
     if (!result.ok) {
-      setErrors({ phone: result.error });
+      setErrors({ email: result.error });
       return;
     }
     setTestCode(result.testCode);
@@ -115,7 +112,7 @@ export function LoginForm() {
         {(
           [
             ["password", "Password"],
-            ["code", "WhatsApp code"],
+            ["code", "Email code"],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -176,7 +173,7 @@ export function LoginForm() {
               }}
               className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
             >
-              Log in with a WhatsApp code
+              Log in with an email code
             </button>
           </p>
         </form>
@@ -191,26 +188,11 @@ export function LoginForm() {
         >
           {forgot && (
             <Notice>
-              No problem. Log in with a code on WhatsApp, then set a new
+              No problem. Log in with a code sent to your email, then set a new
               password from your account.
             </Notice>
           )}
-          <Field
-            id="li-phone"
-            label="Mobile number"
-            error={errors.phone}
-            hint="The WhatsApp number you signed up with."
-          >
-            <PhoneInput
-              id="li-phone"
-              value={phone}
-              onChange={(digits) => {
-                setPhone(digits);
-                setErrors((er) => ({ ...er, phone: undefined }));
-              }}
-              {...describedBy("li-phone", { hint: true, error: errors.phone })}
-            />
-          </Field>
+          {emailField}
           <Button
             type="submit"
             variant="mustard"
@@ -226,11 +208,11 @@ export function LoginForm() {
       {method === "code" && codeSent && (
         <div className="grid gap-4" role="tabpanel">
           <CodeForm
-            phone={phone}
+            email={email.trim()}
             submitLabel="Log in"
             testCode={testCode}
-            verify={(code) => verifyLoginCode(phone, code)}
-            resend={() => sendLoginCode(phone)}
+            verify={(code) => verifyLoginCode(email, code)}
+            resend={() => sendLoginCode(email)}
             onVerified={() => loggedIn()}
           />
           <button
@@ -238,7 +220,7 @@ export function LoginForm() {
             onClick={() => setCodeSent(false)}
             className="justify-self-center text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4"
           >
-            Use a different number
+            Use a different email
           </button>
         </div>
       )}

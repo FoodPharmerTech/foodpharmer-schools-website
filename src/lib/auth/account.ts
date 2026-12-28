@@ -21,7 +21,7 @@ export type Account = {
 };
 
 /**
- * Who is signed in, or null. Only accounts whose mobile number has been
+ * Who is signed in, or null. Only accounts whose email address has been
  * confirmed, and that the team hasn't switched off, count as signed in.
  * Reads cookies, so pages calling it must render inside <Suspense>.
  *
@@ -76,9 +76,9 @@ export async function adminOrNull(): Promise<Account | null> {
 }
 
 /**
- * Starts a session for an account whose WhatsApp code was just confirmed.
+ * Starts a session for an account whose code was just confirmed.
  * Supabase signs people in with a one-time link; we create that link here
- * and use it straight away, so no email is sent.
+ * and use it straight away, so no link is emailed.
  */
 export async function startSessionFor(email: string) {
   const { data, error } = await createAdminClient().auth.admin.generateLink({

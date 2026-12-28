@@ -79,7 +79,7 @@ export async function GET(
         "School city",
         "School typed at sign-up",
         "Registered the school",
-        "Number confirmed",
+        "Email confirmed",
         "Account on",
       ],
       ...people.map((p) => [

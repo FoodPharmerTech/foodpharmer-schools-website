@@ -127,18 +127,19 @@ async function Settings({
                 <strong className="break-all text-ink">
                   {process.env.EMAIL_FROM}
                 </strong>
-                : booking received, documents ready, and reminders 1 day before
-                each training and 2 days before each class day. Google Calendar
-                tells schools when a training is confirmed, moved or cancelled;
-                if Google isn&rsquo;t connected, we email them instead.
+                : sign-up and login codes, booking received, documents ready,
+                and reminders 1 day before each training and 2 days before each
+                class day. Google Calendar tells schools when a training is
+                confirmed, moved or cancelled; if Google isn&rsquo;t connected,
+                we email them instead.
               </p>
               <EmailTest />
             </>
           ) : (
             <Notice tone="error">
-              Emails aren&rsquo;t set up on this site yet, so schools
-              aren&rsquo;t emailed. Add BREVO_API_KEY and EMAIL_FROM, then
-              deploy again.
+              Emails aren&rsquo;t set up on this site yet, so nobody can sign up
+              and schools aren&rsquo;t emailed. Add BREVO_API_KEY and
+              EMAIL_FROM, then deploy again.
             </Notice>
           )}
         </Card>
