@@ -122,7 +122,9 @@ export function CertificateMaker({
     if (!file) return;
     changed();
     setLogoError(undefined);
+    setBusy("Reading the logo…");
     const data = await readLogo(file);
+    setBusy(undefined);
     if (data) setLogo({ data, name: file.name });
     else setLogoError("Please choose a PNG or JPG picture, up to 10 MB.");
   }

@@ -12,12 +12,16 @@ const MuxPlayer = dynamic(() => import("@mux/mux-player-react"), {
 
 const SEND_EVERY = 30;
 type Started = Extract<StartResult, { ok: true }>;
+/** Where the video stopped, and the seconds played but not sent yet. */
+type Stopped = { at: number; pending: number };
 
 /** A big play button, then the video. Links are made when it is pressed. */
 export function ClassVideo() {
   const [busy, start] = useTransition();
   const [started, setStarted] = useState<Started>();
   const [error, setError] = useState<string>();
+  // After the internet drops, play carries on from here.
+  const [stopped, setStopped] = useState<Stopped>();
 
   function open() {
     setError(undefined);
@@ -36,8 +40,10 @@ export function ClassVideo() {
     return (
       <VideoPlayer
         {...started}
-        onStopped={(message) => {
+        from={stopped}
+        onStopped={(message, where) => {
           setStarted(undefined);
+          setStopped(where);
           setError(message);
         }}
       />
@@ -68,10 +74,18 @@ export function ClassVideo() {
 export function VideoPlayer({
   video,
   playId,
+  from,
   onStopped,
-}: Omit<Started, "ok"> & { onStopped: (message: string) => void }) {
+}: Omit<Started, "ok"> & {
+  from?: Stopped;
+  onStopped: (message: string, where: Stopped) => void;
+}) {
   // Seconds played but not sent yet, the last position, and the length.
-  const watch = useRef({ pending: 0, at: 0, duration: 0 });
+  const watch = useRef({
+    pending: from?.pending ?? 0,
+    at: from?.at ?? 0,
+    duration: 0,
+  });
 
   function send(leaving = false) {
     const w = watch.current;
@@ -112,6 +126,7 @@ export function VideoPlayer({
       tokens={video.tokens}
       streamType="on-demand"
       title="Class video"
+      startTime={from?.at}
       accentColor="var(--color-mustard)"
       autoPlay
       // No viewing data goes to Mux; we count plays ourselves.
@@ -131,9 +146,12 @@ export function VideoPlayer({
       onPause={() => send()}
       onEnded={() => send()}
       onError={() => {
-        send();
+        // Usually the internet is down, so the unsent time is handed on.
+        const { at, pending } = watch.current;
+        watch.current.pending = 0;
         onStopped(
-          "The video stopped. Please check the internet, then press play again.",
+          "The video stopped. Please check the internet, then press play again. It carries on from where it stopped.",
+          { at, pending },
         );
       }}
     />
