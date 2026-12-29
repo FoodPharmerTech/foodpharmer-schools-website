@@ -119,8 +119,7 @@ const sections: LegalSection[] = [
           <li>to link you to your school and keep your account secure</li>
           <li>
             to call, email or message you about your school&rsquo;s
-            participation: teacher training, the class day, the parent QR code
-            and certificates
+            participation: teacher training, the class day and certificates
           </li>
           <li>
             to count how many schools and staff take part, so we can plan and

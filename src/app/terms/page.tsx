@@ -109,8 +109,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <strong>You may</strong> use them at your school to teach the class,
-          and share the parent QR code and pages with your students&rsquo;
-          families.
+          and share the parent pages with your students&rsquo; families.
         </p>
         <p>
           <strong>Please don&rsquo;t</strong> sell them, edit them, upload or
