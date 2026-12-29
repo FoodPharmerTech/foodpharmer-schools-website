@@ -1,3 +1,4 @@
+import { reportProblem } from "@/lib/alerts";
 import { isCronRequest } from "@/lib/cron-auth";
 import { sendDailyEmails } from "@/lib/email/reminders";
 
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
     console.log("[reminders]", JSON.stringify(result));
     return Response.json({ ok: true, ...result });
   } catch (error) {
-    console.error("[reminders]", error);
+    reportProblem("reminders", error);
     return Response.json({ ok: false }, { status: 500 });
   }
 }

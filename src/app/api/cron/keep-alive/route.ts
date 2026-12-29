@@ -1,3 +1,4 @@
+import { reportProblem } from "@/lib/alerts";
 import { isCronRequest } from "@/lib/cron-auth";
 
 /**
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    console.error("[keep-alive] Supabase environment variables are not set");
+    reportProblem("keep-alive", "Supabase environment variables are not set");
     return Response.json(
       { ok: false, error: "supabase not configured" },
       { status: 503 },
@@ -35,15 +36,16 @@ export async function GET(request: Request) {
     );
 
     if (!res.ok) {
-      console.error(
-        `[keep-alive] Supabase responded ${res.status}: ${await res.text()}`,
+      reportProblem(
+        "keep-alive",
+        `Supabase responded ${res.status}: ${await res.text()}`,
       );
       return Response.json({ ok: false, status: res.status }, { status: 502 });
     }
 
     return Response.json({ ok: true, pingedAt: new Date().toISOString() });
   } catch (error) {
-    console.error("[keep-alive] Request to Supabase failed", error);
+    reportProblem("keep-alive Request to Supabase failed", error);
     return Response.json(
       { ok: false, error: "request failed" },
       { status: 502 },

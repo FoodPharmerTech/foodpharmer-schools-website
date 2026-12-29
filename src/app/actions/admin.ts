@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { randomInt } from "node:crypto";
 import { refresh } from "next/cache";
 import { schoolStatuses } from "@/content/registration";
@@ -48,7 +49,7 @@ export async function saveSchool(
     .update({ status, admin_notes: notes || null })
     .eq("id", id);
   if (error) {
-    console.error("[saveSchool]", error);
+    reportProblem("saveSchool", error);
     return SOMETHING_WRONG;
   }
   refresh();
@@ -71,7 +72,7 @@ export async function unlinkFromSchool(
     .eq("id", profileId)
     .neq("account_type", "admin");
   if (error) {
-    console.error("[unlinkFromSchool]", error);
+    reportProblem("unlinkFromSchool", error);
     return SOMETHING_WRONG;
   }
   refresh();
@@ -97,7 +98,7 @@ export async function setAccountOn(
     .update({ is_active: on === true })
     .eq("id", profileId);
   if (error) {
-    console.error("[setAccountOn]", error);
+    reportProblem("setAccountOn", error);
     return SOMETHING_WRONG;
   }
   // Log them out everywhere straight away.
@@ -211,7 +212,7 @@ export async function addTeamMember(input: {
     refresh();
     return { ok: true, tempPassword };
   } catch (e) {
-    console.error("[addTeamMember]", e);
+    reportProblem("addTeamMember", e);
     return SOMETHING_WRONG;
   }
 }

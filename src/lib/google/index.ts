@@ -6,6 +6,7 @@ import {
   randomBytes,
   randomUUID,
 } from "node:crypto";
+import { reportProblem } from "@/lib/alerts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SESSION_MINUTES } from "@/lib/training";
 
@@ -89,10 +90,9 @@ async function accessToken() {
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
-    console.error(
-      "[google] token refresh failed",
-      res.status,
-      await res.text(),
+    reportProblem(
+      "google token refresh",
+      `Google said ${res.status}: ${await res.text()}`,
     );
     throw new GoogleError(RECONNECT);
   }
@@ -159,11 +159,9 @@ async function calendar(
   });
   if (res.status === 404 || res.status === 410) return null;
   if (!res.ok) {
-    console.error(
-      "[google] calendar",
-      init.method,
-      res.status,
-      await res.text(),
+    reportProblem(
+      `google calendar ${init.method}`,
+      `Google said ${res.status}: ${await res.text()}`,
     );
     throw new GoogleError(
       res.status === 401 || res.status === 403

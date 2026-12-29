@@ -4,6 +4,7 @@ import {
   Instrument_Sans,
   Playfair_Display,
 } from "next/font/google";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 // Two fonts across the site: Playfair for headlines, Instrument Sans for
@@ -27,6 +28,19 @@ const bebas = Bebas_Neue({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  // "./" is each page's own address, so copies of the site at other
+  // addresses don't compete with it in search results.
+  alternates: { canonical: "./" },
+  // The preview shown when a link is shared (WhatsApp, Facebook, X). Each
+  // page's own title and description are used; the picture is
+  // opengraph-image.jpg in this folder.
+  openGraph: {
+    type: "website",
+    siteName: "Food Pharmer · Health in Schools",
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image" },
   title: {
     default: "Food Pharmer · Health in Schools",
     template: "%s · Food Pharmer Health in Schools",

@@ -13,3 +13,6 @@
 - Class videos: juniors (Classes 1 to 4) and seniors (5 to 12), split in `src/lib/classes.ts`; `src/lib/mux.ts` and `src/app/actions/video.ts`; playing 80% marks the class day held.
 - Certificates: drawn in the browser by `src/lib/certificates/draw.ts` (fonts and photo in `public/certificates/`); open once a class day is held. Student names and the school logo must never be sent to the server; `certificate_batches` only keeps counts.
 - Sign-up and school form questions live in `src/content/signup-questions.ts` and `src/content/school-questions.ts`; answers are stored by question key in jsonb, so changing questions needs no migration.
+- Problems on the live site are emailed to the team (`src/lib/alerts.ts`; to `ALERT_EMAILS`, or the contact address if empty). In server code, report a caught error with `reportProblem("where", error)`, not `console.error`. Errors in the browser are reported without their message, which could hold a student's name.
+- Tests: `npm test` (rules, part of `npm run check`), `npm run test:pages` (public pages in Chrome, after a build), `npm run test:journey` (a school's whole journey on this computer; uses the real database and removes its own test school).
+- The picture shown when a link is shared is `src/app/opengraph-image.jpg`. New public pages go in `src/app/sitemap.ts`.

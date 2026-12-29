@@ -1,4 +1,5 @@
 import "server-only";
+import { reportProblem } from "@/lib/alerts";
 import { emailDocumentsReady } from "@/lib/email/notify";
 import { emailConfigured, sendOnce } from "@/lib/email/send";
 import { classDayReminder, trainingReminder } from "@/lib/email/templates";
@@ -26,7 +27,7 @@ export async function sendDailyEmails(now = new Date()) {
     try {
       result = await fn();
     } catch (e) {
-      console.error(`[reminders] ${kind}`, e);
+      reportProblem(`reminders ${kind}`, e);
     }
     counts[`${kind}:${result}`] = (counts[`${kind}:${result}`] ?? 0) + 1;
   };

@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { refresh } from "next/cache";
 import { after } from "next/server";
 import { adminOrNull, getAccount } from "@/lib/auth/account";
@@ -163,7 +164,7 @@ export async function requestTraining(input: {
     refresh();
     return { ok: true };
   } catch (e) {
-    console.error("[requestTraining]", e);
+    reportProblem("requestTraining", e);
     return SOMETHING_WRONG;
   }
 }
@@ -276,7 +277,7 @@ export async function confirmTraining(input: {
     }
   } catch (e) {
     if (e instanceof GoogleError) return { ok: false, error: e.message };
-    console.error("[confirmTraining] google", e);
+    reportProblem("confirmTraining google", e);
     return SOMETHING_WRONG;
   }
 
@@ -296,7 +297,7 @@ export async function confirmTraining(input: {
         .from("training_requests")
         .insert({ ...values, school_id: schoolId });
   if (error) {
-    console.error("[confirmTraining]", error);
+    reportProblem("confirmTraining", error);
     if (createdEvent) await cancelTrainingEvent(createdEvent).catch(() => {});
     return SOMETHING_WRONG;
   }
@@ -443,7 +444,7 @@ export async function closeTraining(
     })
     .eq("id", row.id);
   if (error) {
-    console.error("[closeTraining]", error);
+    reportProblem("closeTraining", error);
     return SOMETHING_WRONG;
   }
   let emailed = false;

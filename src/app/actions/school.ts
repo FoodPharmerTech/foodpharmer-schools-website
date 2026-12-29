@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { type ListedSchool, indianStates } from "@/content/registration";
 import {
   answersFromMe,
@@ -38,7 +39,7 @@ export async function schoolsInState(state: string): Promise<ListedSchool[]> {
     .eq("state", state)
     .limit(5000);
   if (error) {
-    console.error("[schoolsInState]", error);
+    reportProblem("schoolsInState", error);
     return [];
   }
   return data;
@@ -70,7 +71,7 @@ export async function joinSchool(schoolId: string): Promise<JoinResult> {
     .eq("id", account.id)
     .is("school_id", null);
   if (error) {
-    console.error("[joinSchool]", error);
+    reportProblem("joinSchool", error);
     return { ok: false, error: SOMETHING_WRONG };
   }
   return { ok: true };
@@ -182,7 +183,7 @@ export async function registerSchool(
     }
     return { ok: true };
   } catch (e) {
-    console.error("[registerSchool]", e);
+    reportProblem("registerSchool", e);
     return { ok: false, error: SOMETHING_WRONG };
   }
 }

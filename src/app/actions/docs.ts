@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { refresh } from "next/cache";
 import { adminOrNull } from "@/lib/auth/account";
 import { DOC_MAX_BYTES, isDocFolder } from "@/lib/docs";
@@ -42,7 +43,7 @@ export async function startDocUpload(input: {
     .storage.from(DOCS_BUCKET)
     .createSignedUploadUrl(path);
   if (error || !data) {
-    console.error("[startDocUpload]", error);
+    reportProblem("startDocUpload", error);
     return { ok: false, error: "Couldn't start the upload. Please try again." };
   }
   return { ok: true, path: data.path, token: data.token };
@@ -84,7 +85,7 @@ export async function finishDocUpload(input: {
     created_by: me.id,
   });
   if (error) {
-    console.error("[finishDocUpload]", error);
+    reportProblem("finishDocUpload", error);
     return { ok: false, error: "Couldn't save the file. Please try again." };
   }
   refresh();

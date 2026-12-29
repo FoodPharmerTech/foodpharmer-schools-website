@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { signupQuestions } from "@/content/signup-questions";
 import { staffRoles } from "@/content/registration";
 import { type Account, getAccount, startSessionFor } from "@/lib/auth/account";
@@ -155,7 +156,7 @@ export async function startSignup(input: {
     const sent = await sendCode(email, "signup");
     return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
   } catch (e) {
-    console.error("[startSignup]", e);
+    reportProblem("startSignup", e);
     return fail(SOMETHING_WRONG);
   }
 }
@@ -183,7 +184,7 @@ export async function resendSignupCode(
     const sent = await sendCode(email, "signup");
     return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
   } catch (e) {
-    console.error("[resendSignupCode]", e);
+    reportProblem("resendSignupCode", e);
     return fail(SOMETHING_WRONG);
   }
 }
@@ -209,7 +210,7 @@ export async function verifySignupCode(
     await startSessionFor(signup.email);
     return { ok: true };
   } catch (e) {
-    console.error("[verifySignupCode]", e);
+    reportProblem("verifySignupCode", e);
     return fail(SOMETHING_WRONG);
   }
 }
@@ -251,7 +252,7 @@ export async function loginWithPassword(
       to: account.accountType === "admin" ? "/admin" : "/dashboard",
     };
   } catch (e) {
-    console.error("[loginWithPassword]", e);
+    reportProblem("loginWithPassword", e);
     return fail(SOMETHING_WRONG);
   }
 }
@@ -281,7 +282,7 @@ export async function sendLoginCode(rawEmail: string): Promise<ActionResult> {
     const sent = await sendCode(email, "login");
     return sent.ok ? { ok: true, testCode: sent.testCode } : fail(sent.error);
   } catch (e) {
-    console.error("[sendLoginCode]", e);
+    reportProblem("sendLoginCode", e);
     return fail(SOMETHING_WRONG);
   }
 }
@@ -300,7 +301,7 @@ export async function verifyLoginCode(
     await startSessionFor(account.email);
     return { ok: true };
   } catch (e) {
-    console.error("[verifyLoginCode]", e);
+    reportProblem("verifyLoginCode", e);
     return fail(SOMETHING_WRONG);
   }
 }
@@ -317,13 +318,11 @@ export async function changePassword(password: string): Promise<ActionResult> {
     return fail(`Use ${PASSWORD_MIN} to 72 characters.`);
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
+  if (error?.code === "same_password")
+    return fail("That's your current password. Please choose a new one.");
   if (error) {
-    console.error("[changePassword]", error);
-    return fail(
-      error.code === "same_password"
-        ? "That's your current password. Please choose a new one."
-        : SOMETHING_WRONG,
-    );
+    reportProblem("changePassword", error);
+    return fail(SOMETHING_WRONG);
   }
   return { ok: true };
 }

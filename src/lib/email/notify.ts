@@ -1,4 +1,5 @@
 import "server-only";
+import { reportProblem } from "@/lib/alerts";
 import { DOC_FOLDERS } from "@/lib/docs";
 import { allDocs, docsUnlocked } from "@/lib/docs-data";
 import type { Email } from "@/lib/email/layout";
@@ -21,7 +22,7 @@ async function safely<T extends string>(
   try {
     return await fn();
   } catch (e) {
-    console.error(`[email] ${kind}`, e);
+    reportProblem(`email ${kind}`, e);
     return "failed";
   }
 }

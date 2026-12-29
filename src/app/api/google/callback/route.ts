@@ -1,3 +1,4 @@
+import { reportProblem } from "@/lib/alerts";
 import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { adminOrNull } from "@/lib/auth/account";
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
       connected_at: new Date().toISOString(),
     });
   if (error) {
-    console.error("[google] save connection", error);
+    reportProblem("google save connection", error);
     return back("failed");
   }
   return back("connected");

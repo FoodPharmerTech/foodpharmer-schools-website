@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { refresh } from "next/cache";
 import { adminOrNull, getAccount } from "@/lib/auth/account";
 import {
@@ -154,7 +155,7 @@ export async function saveSchoolClassDay(input: {
     refresh();
     return { ok: true };
   } catch (e) {
-    console.error("[saveSchoolClassDay]", e);
+    reportProblem("saveSchoolClassDay", e);
     return SOMETHING_WRONG;
   }
 }
@@ -263,7 +264,7 @@ export async function saveTeamClassDay(input: {
     refresh();
     return { ok: true };
   } catch (e) {
-    console.error("[saveTeamClassDay]", e);
+    reportProblem("saveTeamClassDay", e);
     return SOMETHING_WRONG;
   }
 }
@@ -302,7 +303,7 @@ export async function setClassDayStatus(
     .update({ status, updated_by: me.id })
     .eq("id", row.id);
   if (error) {
-    console.error("[setClassDayStatus]", error);
+    reportProblem("setClassDayStatus", error);
     return SOMETHING_WRONG;
   }
   if (status === "held") {

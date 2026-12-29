@@ -1,3 +1,4 @@
+import { reportProblem } from "@/lib/alerts";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
     p_duration: duration,
   });
   if (error) {
-    console.error("[video/watch]", error);
+    reportProblem("video/watch", error);
     return Response.json({ ok: false }, { status: 500 });
   }
   return Response.json({ ok: true });

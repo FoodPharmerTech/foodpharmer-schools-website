@@ -221,3 +221,31 @@ export const testEmail = () =>
     ],
     button: { label: "Open Settings", url: page("/admin/settings") },
   });
+
+/** To Food Pharmer: something on the site broke (lib/alerts.ts). */
+export const problemAlert = (p: {
+  where: string;
+  what: string;
+  at: string;
+  page?: string;
+  code?: string;
+}) =>
+  renderEmail({
+    subject: `Website problem: ${p.where}`,
+    preview: p.what,
+    title: "Something broke on the website",
+    body: [
+      "Someone using the Health in Schools site ran into a problem. Please forward this email to whoever looks after the website.",
+      {
+        facts: [
+          ["When (IST)", formatSlot(p.at)],
+          ["Part of the site", p.where],
+          ...(p.page ? ([["Page", p.page]] as [string, string][]) : []),
+          ["What happened", p.what],
+          ...(p.code ? ([["Error code", p.code]] as [string, string][]) : []),
+        ],
+      },
+    ],
+    note: "You get at most one email a day about the same problem, even if it happens many times.",
+    contact: { email: null, phone: null },
+  });

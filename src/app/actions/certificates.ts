@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { refresh } from "next/cache";
 import { adminOrNull, getAccount } from "@/lib/auth/account";
 import { MAX_STUDENTS } from "@/lib/certificates/students";
@@ -52,7 +53,7 @@ export async function recordCertificates(input: {
     p_attended: input.attended,
   });
   if (error) {
-    console.error("[recordCertificates]", error);
+    reportProblem("recordCertificates", error);
     return SOMETHING_WRONG;
   }
   if (data !== "ok") return fail(refused[data as string] ?? WRONG);
@@ -77,7 +78,7 @@ export async function setStudentsAttended(
     .eq("id", dayId)
     .eq("status", "held");
   if (error) {
-    console.error("[setStudentsAttended]", error);
+    reportProblem("setStudentsAttended", error);
     return SOMETHING_WRONG;
   }
   refresh();
@@ -96,7 +97,7 @@ export async function setCertificatesBlocked(
     .update({ certificates_blocked: blocked })
     .eq("id", schoolId);
   if (error) {
-    console.error("[setCertificatesBlocked]", error);
+    reportProblem("setCertificatesBlocked", error);
     return SOMETHING_WRONG;
   }
   refresh();

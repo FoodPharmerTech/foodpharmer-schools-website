@@ -1,5 +1,6 @@
 "use server";
 
+import { reportProblem } from "@/lib/alerts";
 import { getAccount } from "@/lib/auth/account";
 import { schoolClassDays } from "@/lib/class-days-data";
 import { type Level, isLevel, levelsFor } from "@/lib/classes";
@@ -49,12 +50,12 @@ export async function startClassVideo(level: Level): Promise<StartResult> {
       account.id,
       level,
     ).catch((e) => {
-      console.error("[startClassVideo] couldn't record the play", e);
+      reportProblem("startClassVideo couldn't record the play", e);
       return null;
     });
     return { ok: true, video, playId };
   } catch (e) {
-    console.error("[startClassVideo]", e);
+    reportProblem("startClassVideo", e);
     return fail("The video didn't open. Please try again, or call us.");
   }
 }

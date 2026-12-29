@@ -14,9 +14,15 @@ permissions:
 
 jobs:
   check:
-    name: Lint, typecheck, format, build
+    name: Lint, typecheck, format, tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Made-up values: the build needs these set, but nothing here uses the
+      # database. Never put real ones in this file.
+      NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: made-up
+      SUPABASE_SECRET_KEY: made-up
     steps:
       - uses: actions/checkout@v7
 
@@ -29,4 +35,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
+      - run: npm test
       - run: npm run build
+      # Chrome is already on GitHub's computers.
+      - run: npm run test:pages
