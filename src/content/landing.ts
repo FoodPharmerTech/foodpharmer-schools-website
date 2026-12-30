@@ -119,8 +119,6 @@ export const steps = [
 export const promises = [
   "We never sell or promote any product.",
   "There is no cost to your school.",
-  "Revant teaches on video. Your teachers lead the room.",
-  "Teacher training is online. No one travels.",
   "Videos play safely on this website. Offline copy on request.",
 ];
 

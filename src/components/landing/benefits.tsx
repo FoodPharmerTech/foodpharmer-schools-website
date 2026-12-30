@@ -38,7 +38,7 @@ export function Benefits() {
               </li>
             ))}
           </ol>
-          <PointingKid className="mt-8 ml-auto hidden w-full max-w-[460px] translate-x-[26%] lg:block" />
+          <PointingKid className="mt-4 ml-auto hidden w-full max-w-[380px] translate-x-[26%] lg:block" />
         </div>
 
         <div className="lg:col-span-5 lg:col-start-8">
@@ -61,7 +61,7 @@ export function Benefits() {
             </figcaption>
           </figure>
 
-          <div className="mt-10 border-2 border-ink p-6 sm:p-7">
+          <div className="mt-10 border-2 border-ink p-6 sm:p-7 lg:mt-36 xl:mt-24">
             <h3 className="border-b-8 border-ink pb-3 eyebrow">
               Our promises to schools
             </h3>

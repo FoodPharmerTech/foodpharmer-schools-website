@@ -15,7 +15,7 @@ export function FinalCta() {
             Do you share our vision of a healthier India?
           </h2>
           <p className="mt-3 max-w-lg text-lg leading-snug lg:mt-5 lg:leading-relaxed">
-            Help your students see past the packet. It fits into two periods.
+            Help your students see past the packet.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:justify-end">
