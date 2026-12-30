@@ -19,8 +19,6 @@ export const metadata: Metadata = {
  * site.legalUpdated (src/config/site.ts) whenever it changes.
  */
 
-const us = site.legalName;
-
 const sections: LegalSection[] = [
   {
     id: "who-we-are",
@@ -28,9 +26,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {us} (&ldquo;we&rdquo;, &ldquo;us&rdquo;) runs Label Padhega India,
-          the Health in Schools programme on this website. Under India&rsquo;s
-          Digital Personal Data Protection Act, 2023 (the DPDP Act), we are the
+          {site.legalName}, who runs Food Pharmer (&ldquo;we&rdquo;,
+          &ldquo;us&rdquo;), is responsible for Label Padhega India, the Health
+          in Schools programme on this website. Under India&rsquo;s Digital
+          Personal Data Protection Act, 2023 (the DPDP Act), we are the
           &ldquo;data fiduciary&rdquo; for the personal data you give us here:
           we decide why and how it is used, and we are responsible for it.
         </p>
@@ -52,7 +51,7 @@ const sections: LegalSection[] = [
           <li>Your role at school, and the school name you type</li>
           <li>
             A password. Our login provider stores only a scrambled form of it;
-            no one at {us} can see it.
+            no one at Food Pharmer can see it.
           </li>
           <li>The date and time you agreed to this policy</li>
         </ul>

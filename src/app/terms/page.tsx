@@ -18,8 +18,6 @@ export const metadata: Metadata = {
  * and update site.legalUpdated (src/config/site.ts) whenever they change.
  */
 
-const us = site.legalName;
-
 const sections: LegalSection[] = [
   {
     id: "about",
@@ -28,9 +26,9 @@ const sections: LegalSection[] = [
       <>
         <p>
           These terms apply to this website and to Label Padhega India, the
-          Health in Schools programme run by {us} (&ldquo;we&rdquo;,
-          &ldquo;us&rdquo;). By creating an account or using the website, you
-          agree to them. Our{" "}
+          Health in Schools programme of {site.legalName}, who runs Food Pharmer
+          (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By creating an account or using
+          the website, you agree to them. Our{" "}
           <Link href={site.routes.privacy}>Privacy Policy</Link> explains how we
           handle personal data.
         </p>
@@ -104,7 +102,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           The class video, activities, posters, parent pages, recipes,
-          certificates and the rest of this website belong to {us} or the people
+          certificates and the rest of this website belong to us or the people
           who license them to us.
         </p>
         <p>

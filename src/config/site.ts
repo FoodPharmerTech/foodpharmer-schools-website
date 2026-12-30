@@ -5,9 +5,9 @@
 export const site = {
   name: "Food Pharmer · Health in Schools",
   shortName: "Health in Schools",
-  // Name used in the Privacy Policy and Terms. TODO: the registered legal
-  // name of the company or trust that runs Food Pharmer.
-  legalName: "Food Pharmer",
+  // Who is legally responsible, named in the Privacy Policy and Terms. As on
+  // the GST certificate.
+  legalName: "Revant Himatsingka",
   // Date shown on the Privacy Policy and Terms. Change it when you edit them.
   legalUpdated: "30 December 2026",
   // Public contact details, shown in the footer (PRD Q9).
